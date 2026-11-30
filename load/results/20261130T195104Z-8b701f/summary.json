@@ -1,0 +1,1568 @@
+{
+  "run_id": "20261130T195104Z-8b701f",
+  "project": "rice-p3-demo",
+  "profile": "scoring",
+  "evidence": "автономний",
+  "event": "P3-20261130T195104Z-8b701f",
+  "thresholds": {
+    "read_p95_ms": 200,
+    "technical_error_fraction_exclusive": 0.01,
+    "dropped_iterations_max": 0,
+    "freshness_p95_seconds": 5
+  },
+  "p95_receipt_ms": null,
+  "drain_seconds": null,
+  "windows": [
+    {
+      "phase": "freshness",
+      "repeat": 0,
+      "mode": "redis",
+      "version": 7,
+      "target_rate": 10,
+      "seconds": 18,
+      "starts": 181,
+      "completed": 181,
+      "successes": 181,
+      "started_rps": 10.055555555555555,
+      "achieved_rps": 10.055555555555555,
+      "p50_ms": 2.311245,
+      "p95_ms": 2.650136,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "db_counter_delta": {
+        "xact_commit": 1107,
+        "xact_rollback": 0,
+        "blks_read": 12,
+        "blks_hit": 210535,
+        "tup_returned": 214271,
+        "tup_fetched": 153755,
+        "tup_inserted": 10110,
+        "tup_updated": 45,
+        "tup_deleted": 0
+      },
+      "db_counter_interval_s": 20.4432373046875,
+      "db_tx_s": 54.1499364069003,
+      "api_counter_delta": {
+        "redis": {
+          "competition_snapshot_cache_hits_total": 556,
+          "competition_snapshot_cache_misses_total": 0
+        },
+        "postgres": {
+          "competition_snapshot_cache_hits_total": 0,
+          "competition_snapshot_cache_misses_total": 395
+        }
+      },
+      "route_proven": null,
+      "resources": {
+        "api-a": {
+          "samples": 36,
+          "mean_cpu_percent": 18.810833333333335,
+          "max_cpu_percent": 87.43
+        },
+        "api-db": {
+          "samples": 36,
+          "mean_cpu_percent": 6.36,
+          "max_cpu_percent": 24.82
+        },
+        "postgres": {
+          "samples": 36,
+          "mean_cpu_percent": 7.055555555555555,
+          "max_cpu_percent": 16.65
+        },
+        "redis": {
+          "samples": 36,
+          "mean_cpu_percent": 3.040277777777778,
+          "max_cpu_percent": 5.9
+        },
+        "publisher": {
+          "samples": 36,
+          "mean_cpu_percent": 1.1425,
+          "max_cpu_percent": 2.03
+        },
+        "k6": {
+          "samples": 36,
+          "mean_cpu_percent": 1.9255555555555555,
+          "max_cpu_percent": 10.5
+        }
+      },
+      "passed_read": null,
+      "raw_k6": "freshness-10-0-redis.log",
+      "probe_during_load": true
+    },
+    {
+      "phase": "calibration",
+      "repeat": 0,
+      "mode": "postgres",
+      "version": 31,
+      "target_rate": 10,
+      "seconds": 5,
+      "starts": 51,
+      "completed": 51,
+      "successes": 51,
+      "started_rps": 10.2,
+      "achieved_rps": 10.2,
+      "p50_ms": 3.908006,
+      "p95_ms": 4.7433855000000005,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "db_counter_delta": {
+        "xact_commit": 142,
+        "xact_rollback": 0,
+        "blks_read": 0,
+        "blks_hit": 9909,
+        "tup_returned": 25175,
+        "tup_fetched": 14578,
+        "tup_inserted": 28,
+        "tup_updated": 7,
+        "tup_deleted": 0
+      },
+      "db_counter_interval_s": 7.4409472942352295,
+      "db_tx_s": 19.08359169672019,
+      "api_counter_delta": {
+        "redis": {
+          "competition_snapshot_cache_hits_total": 0,
+          "competition_snapshot_cache_misses_total": 0
+        },
+        "postgres": {
+          "competition_snapshot_cache_hits_total": 0,
+          "competition_snapshot_cache_misses_total": 51
+        }
+      },
+      "route_proven": true,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 16.16,
+          "max_cpu_percent": 80.22
+        },
+        "api-db": {
+          "samples": 10,
+          "mean_cpu_percent": 3.496,
+          "max_cpu_percent": 3.92
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 6.288,
+          "max_cpu_percent": 10.5
+        },
+        "redis": {
+          "samples": 10,
+          "mean_cpu_percent": 2.2359999999999998,
+          "max_cpu_percent": 4.85
+        },
+        "publisher": {
+          "samples": 10,
+          "mean_cpu_percent": 0.46399999999999997,
+          "max_cpu_percent": 0.83
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 3.0460000000000003,
+          "max_cpu_percent": 7.32
+        }
+      },
+      "passed_read": true,
+      "raw_k6": "calibration-10-0-postgres.log"
+    },
+    {
+      "phase": "calibration",
+      "repeat": 0,
+      "mode": "redis",
+      "version": 31,
+      "target_rate": 10,
+      "seconds": 5,
+      "starts": 51,
+      "completed": 51,
+      "successes": 51,
+      "started_rps": 10.2,
+      "achieved_rps": 10.2,
+      "p50_ms": 2.400742,
+      "p95_ms": 2.7657835,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "db_counter_delta": {
+        "xact_commit": 54,
+        "xact_rollback": 0,
+        "blks_read": 1,
+        "blks_hit": 1217,
+        "tup_returned": 2031,
+        "tup_fetched": 457,
+        "tup_inserted": 32,
+        "tup_updated": 8,
+        "tup_deleted": 0
+      },
+      "db_counter_interval_s": 7.413317918777466,
+      "db_tx_s": 7.284187807893874,
+      "api_counter_delta": {
+        "redis": {
+          "competition_snapshot_cache_hits_total": 51,
+          "competition_snapshot_cache_misses_total": 0
+        },
+        "postgres": {
+          "competition_snapshot_cache_hits_total": 0,
+          "competition_snapshot_cache_misses_total": 0
+        }
+      },
+      "route_proven": true,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 13.729999999999999,
+          "max_cpu_percent": 89.88
+        },
+        "api-db": {
+          "samples": 10,
+          "mean_cpu_percent": 0.859,
+          "max_cpu_percent": 3.58
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 7.177,
+          "max_cpu_percent": 24.1
+        },
+        "redis": {
+          "samples": 10,
+          "mean_cpu_percent": 2.341,
+          "max_cpu_percent": 5.22
+        },
+        "publisher": {
+          "samples": 10,
+          "mean_cpu_percent": 0.438,
+          "max_cpu_percent": 0.65
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 2.995,
+          "max_cpu_percent": 10.46
+        }
+      },
+      "passed_read": true,
+      "raw_k6": "calibration-10-0-redis.log"
+    },
+    {
+      "phase": "calibration",
+      "repeat": 0,
+      "mode": "postgres",
+      "version": 31,
+      "target_rate": 50,
+      "seconds": 5,
+      "starts": 250,
+      "completed": 250,
+      "successes": 250,
+      "started_rps": 50.0,
+      "achieved_rps": 50.0,
+      "p50_ms": 3.503716,
+      "p95_ms": 4.2145534499999995,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "db_counter_delta": {
+        "xact_commit": 481,
+        "xact_rollback": 0,
+        "blks_read": 0,
+        "blks_hit": 45223,
+        "tup_returned": 60306,
+        "tup_fetched": 60241,
+        "tup_inserted": 28,
+        "tup_updated": 7,
+        "tup_deleted": 0
+      },
+      "db_counter_interval_s": 7.46746301651001,
+      "db_tx_s": 64.41277297745492,
+      "api_counter_delta": {
+        "redis": {
+          "competition_snapshot_cache_hits_total": 0,
+          "competition_snapshot_cache_misses_total": 0
+        },
+        "postgres": {
+          "competition_snapshot_cache_hits_total": 0,
+          "competition_snapshot_cache_misses_total": 250
+        }
+      },
+      "route_proven": true,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 18.451,
+          "max_cpu_percent": 91.2
+        },
+        "api-db": {
+          "samples": 10,
+          "mean_cpu_percent": 12.131,
+          "max_cpu_percent": 15.3
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 7.290000000000001,
+          "max_cpu_percent": 11.83
+        },
+        "redis": {
+          "samples": 10,
+          "mean_cpu_percent": 2.733,
+          "max_cpu_percent": 5.33
+        },
+        "publisher": {
+          "samples": 10,
+          "mean_cpu_percent": 0.471,
+          "max_cpu_percent": 0.71
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 5.8950000000000005,
+          "max_cpu_percent": 11.71
+        }
+      },
+      "passed_read": true,
+      "raw_k6": "calibration-50-0-postgres.log"
+    },
+    {
+      "phase": "calibration",
+      "repeat": 0,
+      "mode": "redis",
+      "version": 31,
+      "target_rate": 50,
+      "seconds": 5,
+      "starts": 251,
+      "completed": 251,
+      "successes": 251,
+      "started_rps": 50.2,
+      "achieved_rps": 50.2,
+      "p50_ms": 2.299245,
+      "p95_ms": 2.697485,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "db_counter_delta": {
+        "xact_commit": 50,
+        "xact_rollback": 0,
+        "blks_read": 0,
+        "blks_hit": 1000,
+        "tup_returned": 406,
+        "tup_fetched": 343,
+        "tup_inserted": 32,
+        "tup_updated": 8,
+        "tup_deleted": 0
+      },
+      "db_counter_interval_s": 7.423197507858276,
+      "db_tx_s": 6.735641877650361,
+      "api_counter_delta": {
+        "redis": {
+          "competition_snapshot_cache_hits_total": 251,
+          "competition_snapshot_cache_misses_total": 0
+        },
+        "postgres": {
+          "competition_snapshot_cache_hits_total": 0,
+          "competition_snapshot_cache_misses_total": 0
+        }
+      },
+      "route_proven": true,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 26.168,
+          "max_cpu_percent": 87.33
+        },
+        "api-db": {
+          "samples": 10,
+          "mean_cpu_percent": 0.8379999999999999,
+          "max_cpu_percent": 3.65
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 5.66,
+          "max_cpu_percent": 10.09
+        },
+        "redis": {
+          "samples": 10,
+          "mean_cpu_percent": 3.6659999999999995,
+          "max_cpu_percent": 5.87
+        },
+        "publisher": {
+          "samples": 10,
+          "mean_cpu_percent": 0.442,
+          "max_cpu_percent": 0.63
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 5.744,
+          "max_cpu_percent": 11.67
+        }
+      },
+      "passed_read": true,
+      "raw_k6": "calibration-50-0-redis.log"
+    },
+    {
+      "phase": "calibration",
+      "repeat": 0,
+      "mode": "postgres",
+      "version": 31,
+      "target_rate": 100,
+      "seconds": 5,
+      "starts": 500,
+      "completed": 500,
+      "successes": 500,
+      "started_rps": 100.0,
+      "achieved_rps": 100.0,
+      "p50_ms": 3.1391245000000003,
+      "p95_ms": 3.71484595,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "db_counter_delta": {
+        "xact_commit": 1051,
+        "xact_rollback": 0,
+        "blks_read": 0,
+        "blks_hit": 121065,
+        "tup_returned": 136737,
+        "tup_fetched": 136663,
+        "tup_inserted": 32,
+        "tup_updated": 8,
+        "tup_deleted": 0
+      },
+      "db_counter_interval_s": 7.45170783996582,
+      "db_tx_s": 141.04149311425778,
+      "api_counter_delta": {
+        "redis": {
+          "competition_snapshot_cache_hits_total": 0,
+          "competition_snapshot_cache_misses_total": 0
+        },
+        "postgres": {
+          "competition_snapshot_cache_hits_total": 0,
+          "competition_snapshot_cache_misses_total": 500
+        }
+      },
+      "route_proven": true,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 15.09,
+          "max_cpu_percent": 89.87
+        },
+        "api-db": {
+          "samples": 10,
+          "mean_cpu_percent": 23.772,
+          "max_cpu_percent": 26.75
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 9.946000000000002,
+          "max_cpu_percent": 15.11
+        },
+        "redis": {
+          "samples": 10,
+          "mean_cpu_percent": 2.6689999999999996,
+          "max_cpu_percent": 4.96
+        },
+        "publisher": {
+          "samples": 10,
+          "mean_cpu_percent": 0.368,
+          "max_cpu_percent": 0.39
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 9.577,
+          "max_cpu_percent": 16.78
+        }
+      },
+      "passed_read": true,
+      "raw_k6": "calibration-100-0-postgres.log"
+    },
+    {
+      "phase": "calibration",
+      "repeat": 0,
+      "mode": "redis",
+      "version": 31,
+      "target_rate": 100,
+      "seconds": 5,
+      "starts": 501,
+      "completed": 501,
+      "successes": 501,
+      "started_rps": 100.2,
+      "achieved_rps": 100.2,
+      "p50_ms": 1.975152,
+      "p95_ms": 2.48694,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "db_counter_delta": {
+        "xact_commit": 47,
+        "xact_rollback": 0,
+        "blks_read": 1,
+        "blks_hit": 969,
+        "tup_returned": 395,
+        "tup_fetched": 339,
+        "tup_inserted": 28,
+        "tup_updated": 7,
+        "tup_deleted": 0
+      },
+      "db_counter_interval_s": 7.476845741271973,
+      "db_tx_s": 6.286073248851633,
+      "api_counter_delta": {
+        "redis": {
+          "competition_snapshot_cache_hits_total": 501,
+          "competition_snapshot_cache_misses_total": 0
+        },
+        "postgres": {
+          "competition_snapshot_cache_hits_total": 0,
+          "competition_snapshot_cache_misses_total": 0
+        }
+      },
+      "route_proven": true,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 29.968,
+          "max_cpu_percent": 71.67
+        },
+        "api-db": {
+          "samples": 10,
+          "mean_cpu_percent": 0.8299999999999998,
+          "max_cpu_percent": 3.59
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 4.032,
+          "max_cpu_percent": 8.78
+        },
+        "redis": {
+          "samples": 10,
+          "mean_cpu_percent": 3.2960000000000003,
+          "max_cpu_percent": 6.52
+        },
+        "publisher": {
+          "samples": 10,
+          "mean_cpu_percent": 0.366,
+          "max_cpu_percent": 0.38
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 9.719999999999999,
+          "max_cpu_percent": 12.34
+        }
+      },
+      "passed_read": true,
+      "raw_k6": "calibration-100-0-redis.log"
+    },
+    {
+      "phase": "calibration",
+      "repeat": 0,
+      "mode": "postgres",
+      "version": 31,
+      "target_rate": 250,
+      "seconds": 5,
+      "starts": 1231,
+      "completed": 1231,
+      "successes": 1231,
+      "started_rps": 246.2,
+      "achieved_rps": 246.2,
+      "p50_ms": 21.373885,
+      "p95_ms": 340.1034975,
+      "dropped_iterations": 20,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "db_counter_delta": {
+        "xact_commit": 2346,
+        "xact_rollback": 0,
+        "blks_read": 3,
+        "blks_hit": 281041,
+        "tup_returned": 316229,
+        "tup_fetched": 316160,
+        "tup_inserted": 32,
+        "tup_updated": 8,
+        "tup_deleted": 0
+      },
+      "db_counter_interval_s": 7.615628004074097,
+      "db_tx_s": 308.05076071795673,
+      "api_counter_delta": {
+        "redis": {
+          "competition_snapshot_cache_hits_total": 0,
+          "competition_snapshot_cache_misses_total": 0
+        },
+        "postgres": {
+          "competition_snapshot_cache_hits_total": 0,
+          "competition_snapshot_cache_misses_total": 1231
+        }
+      },
+      "route_proven": true,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 11.547,
+          "max_cpu_percent": 90.22
+        },
+        "api-db": {
+          "samples": 10,
+          "mean_cpu_percent": 62.605,
+          "max_cpu_percent": 101.66
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 16.447,
+          "max_cpu_percent": 23.4
+        },
+        "redis": {
+          "samples": 10,
+          "mean_cpu_percent": 2.771,
+          "max_cpu_percent": 5.23
+        },
+        "publisher": {
+          "samples": 10,
+          "mean_cpu_percent": 0.382,
+          "max_cpu_percent": 0.41
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 18.595999999999997,
+          "max_cpu_percent": 28.45
+        }
+      },
+      "passed_read": false,
+      "raw_k6": "calibration-250-0-postgres.log"
+    },
+    {
+      "phase": "calibration",
+      "repeat": 0,
+      "mode": "redis",
+      "version": 31,
+      "target_rate": 250,
+      "seconds": 5,
+      "starts": 1251,
+      "completed": 1251,
+      "successes": 1251,
+      "started_rps": 250.2,
+      "achieved_rps": 250.2,
+      "p50_ms": 1.763258,
+      "p95_ms": 2.576638,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "db_counter_delta": {
+        "xact_commit": 57,
+        "xact_rollback": 0,
+        "blks_read": 0,
+        "blks_hit": 1117,
+        "tup_returned": 452,
+        "tup_fetched": 380,
+        "tup_inserted": 36,
+        "tup_updated": 9,
+        "tup_deleted": 0
+      },
+      "db_counter_interval_s": 7.503824710845947,
+      "db_tx_s": 7.596126268463177,
+      "api_counter_delta": {
+        "redis": {
+          "competition_snapshot_cache_hits_total": 1251,
+          "competition_snapshot_cache_misses_total": 0
+        },
+        "postgres": {
+          "competition_snapshot_cache_hits_total": 0,
+          "competition_snapshot_cache_misses_total": 0
+        }
+      },
+      "route_proven": true,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 50.766,
+          "max_cpu_percent": 74.46
+        },
+        "api-db": {
+          "samples": 10,
+          "mean_cpu_percent": 1.294,
+          "max_cpu_percent": 5.93
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 6.3,
+          "max_cpu_percent": 12.68
+        },
+        "redis": {
+          "samples": 10,
+          "mean_cpu_percent": 5.636,
+          "max_cpu_percent": 8.42
+        },
+        "publisher": {
+          "samples": 10,
+          "mean_cpu_percent": 0.546,
+          "max_cpu_percent": 0.86
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 19.526,
+          "max_cpu_percent": 37.04
+        }
+      },
+      "passed_read": true,
+      "raw_k6": "calibration-250-0-redis.log"
+    },
+    {
+      "phase": "calibration",
+      "repeat": 0,
+      "mode": "postgres",
+      "version": 31,
+      "target_rate": 175,
+      "seconds": 5,
+      "starts": 876,
+      "completed": 876,
+      "successes": 876,
+      "started_rps": 175.2,
+      "achieved_rps": 175.2,
+      "p50_ms": 2.864531,
+      "p95_ms": 3.9273802499999997,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "db_counter_delta": {
+        "xact_commit": 1717,
+        "xact_rollback": 0,
+        "blks_read": 1,
+        "blks_hit": 205780,
+        "tup_returned": 231239,
+        "tup_fetched": 231187,
+        "tup_inserted": 24,
+        "tup_updated": 6,
+        "tup_deleted": 0
+      },
+      "db_counter_interval_s": 7.444002628326416,
+      "db_tx_s": 230.65548008625856,
+      "api_counter_delta": {
+        "redis": {
+          "competition_snapshot_cache_hits_total": 0,
+          "competition_snapshot_cache_misses_total": 0
+        },
+        "postgres": {
+          "competition_snapshot_cache_hits_total": 0,
+          "competition_snapshot_cache_misses_total": 876
+        }
+      },
+      "route_proven": true,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 13.431000000000001,
+          "max_cpu_percent": 90.06
+        },
+        "api-db": {
+          "samples": 10,
+          "mean_cpu_percent": 36.535000000000004,
+          "max_cpu_percent": 42.85
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 12.915000000000001,
+          "max_cpu_percent": 18.4
+        },
+        "redis": {
+          "samples": 10,
+          "mean_cpu_percent": 2.7,
+          "max_cpu_percent": 4.95
+        },
+        "publisher": {
+          "samples": 10,
+          "mean_cpu_percent": 0.475,
+          "max_cpu_percent": 0.84
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 14.51,
+          "max_cpu_percent": 25.24
+        }
+      },
+      "passed_read": true,
+      "raw_k6": "calibration-175-0-postgres.log"
+    },
+    {
+      "phase": "calibration",
+      "repeat": 0,
+      "mode": "redis",
+      "version": 31,
+      "target_rate": 175,
+      "seconds": 5,
+      "starts": 875,
+      "completed": 875,
+      "successes": 875,
+      "started_rps": 175.0,
+      "achieved_rps": 175.0,
+      "p50_ms": 1.785557,
+      "p95_ms": 2.3537936999999993,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "db_counter_delta": {
+        "xact_commit": 55,
+        "xact_rollback": 0,
+        "blks_read": 0,
+        "blks_hit": 1014,
+        "tup_returned": 421,
+        "tup_fetched": 348,
+        "tup_inserted": 32,
+        "tup_updated": 8,
+        "tup_deleted": 0
+      },
+      "db_counter_interval_s": 7.46126651763916,
+      "db_tx_s": 7.371402679421067,
+      "api_counter_delta": {
+        "redis": {
+          "competition_snapshot_cache_hits_total": 875,
+          "competition_snapshot_cache_misses_total": 0
+        },
+        "postgres": {
+          "competition_snapshot_cache_hits_total": 0,
+          "competition_snapshot_cache_misses_total": 0
+        }
+      },
+      "route_proven": true,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 44.243,
+          "max_cpu_percent": 90.5
+        },
+        "api-db": {
+          "samples": 10,
+          "mean_cpu_percent": 0.8210000000000001,
+          "max_cpu_percent": 3.49
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 4.811,
+          "max_cpu_percent": 9.71
+        },
+        "redis": {
+          "samples": 10,
+          "mean_cpu_percent": 4.17,
+          "max_cpu_percent": 6.93
+        },
+        "publisher": {
+          "samples": 10,
+          "mean_cpu_percent": 0.4640000000000001,
+          "max_cpu_percent": 0.78
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 13.431999999999999,
+          "max_cpu_percent": 17.31
+        }
+      },
+      "passed_read": true,
+      "raw_k6": "calibration-175-0-redis.log"
+    },
+    {
+      "phase": "main",
+      "repeat": 1,
+      "mode": "postgres",
+      "version": 31,
+      "target_rate": 175,
+      "seconds": 60,
+      "starts": 10501,
+      "completed": 10501,
+      "successes": 10501,
+      "started_rps": 175.01666666666668,
+      "achieved_rps": 175.01666666666668,
+      "p50_ms": 2.875931,
+      "p95_ms": 3.678611,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "db_counter_delta": {
+        "xact_commit": 21131,
+        "xact_rollback": 0,
+        "blks_read": 5,
+        "blks_hit": 2541365,
+        "tup_returned": 2861976,
+        "tup_fetched": 2860465,
+        "tup_inserted": 255,
+        "tup_updated": 71,
+        "tup_deleted": 3
+      },
+      "db_counter_interval_s": 62.44100093841553,
+      "db_tx_s": 338.4154591122128,
+      "api_counter_delta": {
+        "redis": {
+          "competition_snapshot_cache_hits_total": 0,
+          "competition_snapshot_cache_misses_total": 0
+        },
+        "postgres": {
+          "competition_snapshot_cache_hits_total": 0,
+          "competition_snapshot_cache_misses_total": 10501
+        }
+      },
+      "route_proven": true,
+      "resources": {
+        "api-a": {
+          "samples": 120,
+          "mean_cpu_percent": 1.1036666666666666,
+          "max_cpu_percent": 93.6
+        },
+        "api-db": {
+          "samples": 120,
+          "mean_cpu_percent": 42.81366666666667,
+          "max_cpu_percent": 48.32
+        },
+        "postgres": {
+          "samples": 120,
+          "mean_cpu_percent": 14.66,
+          "max_cpu_percent": 20.67
+        },
+        "redis": {
+          "samples": 120,
+          "mean_cpu_percent": 2.7368333333333337,
+          "max_cpu_percent": 5.59
+        },
+        "publisher": {
+          "samples": 120,
+          "mean_cpu_percent": 0.39908333333333335,
+          "max_cpu_percent": 0.66
+        },
+        "k6": {
+          "samples": 120,
+          "mean_cpu_percent": 13.545833333333333,
+          "max_cpu_percent": 25.19
+        }
+      },
+      "passed_read": true,
+      "raw_k6": "main-175-1-postgres.log"
+    },
+    {
+      "phase": "main",
+      "repeat": 1,
+      "mode": "redis",
+      "version": 31,
+      "target_rate": 175,
+      "seconds": 60,
+      "starts": 10501,
+      "completed": 10501,
+      "successes": 10501,
+      "started_rps": 175.01666666666668,
+      "achieved_rps": 175.01666666666668,
+      "p50_ms": 1.814156,
+      "p95_ms": 2.438941,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "db_counter_delta": {
+        "xact_commit": 420,
+        "xact_rollback": 0,
+        "blks_read": 6,
+        "blks_hit": 8938,
+        "tup_returned": 6290,
+        "tup_fetched": 4793,
+        "tup_inserted": 248,
+        "tup_updated": 62,
+        "tup_deleted": 0
+      },
+      "db_counter_interval_s": 62.490803480148315,
+      "db_tx_s": 6.720988955333611,
+      "api_counter_delta": {
+        "redis": {
+          "competition_snapshot_cache_hits_total": 10501,
+          "competition_snapshot_cache_misses_total": 0
+        },
+        "postgres": {
+          "competition_snapshot_cache_hits_total": 0,
+          "competition_snapshot_cache_misses_total": 0
+        }
+      },
+      "route_proven": true,
+      "resources": {
+        "api-a": {
+          "samples": 120,
+          "mean_cpu_percent": 32.80683333333334,
+          "max_cpu_percent": 91.32
+        },
+        "api-db": {
+          "samples": 120,
+          "mean_cpu_percent": 0.19591666666666668,
+          "max_cpu_percent": 3.79
+        },
+        "postgres": {
+          "samples": 120,
+          "mean_cpu_percent": 4.623583333333333,
+          "max_cpu_percent": 10.03
+        },
+        "redis": {
+          "samples": 120,
+          "mean_cpu_percent": 4.603666666666667,
+          "max_cpu_percent": 7.36
+        },
+        "publisher": {
+          "samples": 120,
+          "mean_cpu_percent": 0.394,
+          "max_cpu_percent": 0.61
+        },
+        "k6": {
+          "samples": 120,
+          "mean_cpu_percent": 13.50825,
+          "max_cpu_percent": 25.34
+        }
+      },
+      "passed_read": true,
+      "raw_k6": "main-175-1-redis.log"
+    },
+    {
+      "phase": "main",
+      "repeat": 2,
+      "mode": "redis",
+      "version": 31,
+      "target_rate": 175,
+      "seconds": 60,
+      "starts": 10501,
+      "completed": 10501,
+      "successes": 10501,
+      "started_rps": 175.01666666666668,
+      "achieved_rps": 175.01666666666668,
+      "p50_ms": 1.807957,
+      "p95_ms": 2.451541,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "db_counter_delta": {
+        "xact_commit": 451,
+        "xact_rollback": 0,
+        "blks_read": 9,
+        "blks_hit": 9038,
+        "tup_returned": 8018,
+        "tup_fetched": 6515,
+        "tup_inserted": 251,
+        "tup_updated": 70,
+        "tup_deleted": 3
+      },
+      "db_counter_interval_s": 62.51370048522949,
+      "db_tx_s": 7.214418543444898,
+      "api_counter_delta": {
+        "redis": {
+          "competition_snapshot_cache_hits_total": 10501,
+          "competition_snapshot_cache_misses_total": 0
+        },
+        "postgres": {
+          "competition_snapshot_cache_hits_total": 0,
+          "competition_snapshot_cache_misses_total": 0
+        }
+      },
+      "route_proven": true,
+      "resources": {
+        "api-a": {
+          "samples": 120,
+          "mean_cpu_percent": 32.937416666666664,
+          "max_cpu_percent": 90.15
+        },
+        "api-db": {
+          "samples": 120,
+          "mean_cpu_percent": 0.19483333333333333,
+          "max_cpu_percent": 3.84
+        },
+        "postgres": {
+          "samples": 120,
+          "mean_cpu_percent": 4.3269166666666665,
+          "max_cpu_percent": 9.33
+        },
+        "redis": {
+          "samples": 120,
+          "mean_cpu_percent": 4.632583333333333,
+          "max_cpu_percent": 9.98
+        },
+        "publisher": {
+          "samples": 120,
+          "mean_cpu_percent": 0.4075,
+          "max_cpu_percent": 0.67
+        },
+        "k6": {
+          "samples": 120,
+          "mean_cpu_percent": 13.547500000000001,
+          "max_cpu_percent": 20.94
+        }
+      },
+      "passed_read": true,
+      "raw_k6": "main-175-2-redis.log"
+    },
+    {
+      "phase": "main",
+      "repeat": 2,
+      "mode": "postgres",
+      "version": 31,
+      "target_rate": 175,
+      "seconds": 60,
+      "starts": 10501,
+      "completed": 10501,
+      "successes": 10501,
+      "started_rps": 175.01666666666668,
+      "achieved_rps": 175.01666666666668,
+      "p50_ms": 2.89663,
+      "p95_ms": 3.773409,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "db_counter_delta": {
+        "xact_commit": 21094,
+        "xact_rollback": 0,
+        "blks_read": 2,
+        "blks_hit": 2535442,
+        "tup_returned": 2855906,
+        "tup_fetched": 2854391,
+        "tup_inserted": 252,
+        "tup_updated": 63,
+        "tup_deleted": 0
+      },
+      "db_counter_interval_s": 62.41395044326782,
+      "db_tx_s": 337.96931375420206,
+      "api_counter_delta": {
+        "redis": {
+          "competition_snapshot_cache_hits_total": 0,
+          "competition_snapshot_cache_misses_total": 0
+        },
+        "postgres": {
+          "competition_snapshot_cache_hits_total": 0,
+          "competition_snapshot_cache_misses_total": 10501
+        }
+      },
+      "route_proven": true,
+      "resources": {
+        "api-a": {
+          "samples": 120,
+          "mean_cpu_percent": 0.87825,
+          "max_cpu_percent": 45.2
+        },
+        "api-db": {
+          "samples": 120,
+          "mean_cpu_percent": 43.34083333333333,
+          "max_cpu_percent": 49.39
+        },
+        "postgres": {
+          "samples": 120,
+          "mean_cpu_percent": 14.74475,
+          "max_cpu_percent": 22.38
+        },
+        "redis": {
+          "samples": 120,
+          "mean_cpu_percent": 2.7354166666666666,
+          "max_cpu_percent": 5.33
+        },
+        "publisher": {
+          "samples": 120,
+          "mean_cpu_percent": 0.3889166666666667,
+          "max_cpu_percent": 0.64
+        },
+        "k6": {
+          "samples": 120,
+          "mean_cpu_percent": 13.843833333333333,
+          "max_cpu_percent": 20.29
+        }
+      },
+      "passed_read": true,
+      "raw_k6": "main-175-2-postgres.log"
+    },
+    {
+      "phase": "main",
+      "repeat": 3,
+      "mode": "postgres",
+      "version": 31,
+      "target_rate": 175,
+      "seconds": 60,
+      "starts": 10501,
+      "completed": 10501,
+      "successes": 10501,
+      "started_rps": 175.01666666666668,
+      "achieved_rps": 175.01666666666668,
+      "p50_ms": 2.88993,
+      "p95_ms": 3.687511,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "db_counter_delta": {
+        "xact_commit": 21095,
+        "xact_rollback": 0,
+        "blks_read": 1,
+        "blks_hit": 2538379,
+        "tup_returned": 2858715,
+        "tup_fetched": 2857218,
+        "tup_inserted": 251,
+        "tup_updated": 70,
+        "tup_deleted": 3
+      },
+      "db_counter_interval_s": 62.41289734840393,
+      "db_tx_s": 337.99103865091524,
+      "api_counter_delta": {
+        "redis": {
+          "competition_snapshot_cache_hits_total": 0,
+          "competition_snapshot_cache_misses_total": 0
+        },
+        "postgres": {
+          "competition_snapshot_cache_hits_total": 0,
+          "competition_snapshot_cache_misses_total": 10501
+        }
+      },
+      "route_proven": true,
+      "resources": {
+        "api-a": {
+          "samples": 120,
+          "mean_cpu_percent": 0.9934166666666667,
+          "max_cpu_percent": 52.09
+        },
+        "api-db": {
+          "samples": 120,
+          "mean_cpu_percent": 43.00775,
+          "max_cpu_percent": 48.41
+        },
+        "postgres": {
+          "samples": 120,
+          "mean_cpu_percent": 14.697916666666666,
+          "max_cpu_percent": 20.03
+        },
+        "redis": {
+          "samples": 120,
+          "mean_cpu_percent": 2.7603333333333335,
+          "max_cpu_percent": 6.92
+        },
+        "publisher": {
+          "samples": 120,
+          "mean_cpu_percent": 0.3925,
+          "max_cpu_percent": 0.71
+        },
+        "k6": {
+          "samples": 120,
+          "mean_cpu_percent": 13.634666666666668,
+          "max_cpu_percent": 17.54
+        }
+      },
+      "passed_read": true,
+      "raw_k6": "main-175-3-postgres.log"
+    },
+    {
+      "phase": "main",
+      "repeat": 3,
+      "mode": "redis",
+      "version": 31,
+      "target_rate": 175,
+      "seconds": 60,
+      "starts": 10501,
+      "completed": 10501,
+      "successes": 10501,
+      "started_rps": 175.01666666666668,
+      "achieved_rps": 175.01666666666668,
+      "p50_ms": 1.805857,
+      "p95_ms": 2.405442,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "db_counter_delta": {
+        "xact_commit": 427,
+        "xact_rollback": 0,
+        "blks_read": 3,
+        "blks_hit": 9031,
+        "tup_returned": 6326,
+        "tup_fetched": 4816,
+        "tup_inserted": 252,
+        "tup_updated": 63,
+        "tup_deleted": 0
+      },
+      "db_counter_interval_s": 62.45883131027222,
+      "db_tx_s": 6.836503198063745,
+      "api_counter_delta": {
+        "redis": {
+          "competition_snapshot_cache_hits_total": 10501,
+          "competition_snapshot_cache_misses_total": 0
+        },
+        "postgres": {
+          "competition_snapshot_cache_hits_total": 0,
+          "competition_snapshot_cache_misses_total": 0
+        }
+      },
+      "route_proven": true,
+      "resources": {
+        "api-a": {
+          "samples": 120,
+          "mean_cpu_percent": 32.970166666666664,
+          "max_cpu_percent": 90.71
+        },
+        "api-db": {
+          "samples": 120,
+          "mean_cpu_percent": 0.216,
+          "max_cpu_percent": 5.1
+        },
+        "postgres": {
+          "samples": 120,
+          "mean_cpu_percent": 4.468583333333333,
+          "max_cpu_percent": 10.14
+        },
+        "redis": {
+          "samples": 120,
+          "mean_cpu_percent": 4.563,
+          "max_cpu_percent": 7.49
+        },
+        "publisher": {
+          "samples": 120,
+          "mean_cpu_percent": 0.39858333333333335,
+          "max_cpu_percent": 0.67
+        },
+        "k6": {
+          "samples": 120,
+          "mean_cpu_percent": 13.408416666666666,
+          "max_cpu_percent": 19.06
+        }
+      },
+      "passed_read": true,
+      "raw_k6": "main-175-3-redis.log"
+    }
+  ],
+  "environment": {
+    "host": {
+      "os": "Windows-10-10.0.19045-SP0",
+      "logical_cpu": 16,
+      "cpu_model": "AMD Ryzen 7 6800H with Radeon Graphics         ",
+      "ram_bytes": 16371564544,
+      "disks": [
+        {
+          "FriendlyName": "NVMe INTEL SSDPEKNU512GZ",
+          "MediaType": "SSD",
+          "BusType": "NVMe"
+        },
+        {
+          "FriendlyName": "M.2 SSD GTL POSEIDON 2Tb NVMe",
+          "MediaType": "SSD",
+          "BusType": "NVMe"
+        }
+      ],
+      "storage_note": null
+    },
+    "engine": {
+      "ServerVersion": "29.10.1",
+      "OSType": "linux",
+      "OperatingSystem": "Docker Desktop",
+      "Architecture": "x86_64",
+      "NCPU": 16,
+      "MemTotal": 8327667712,
+      "Driver": "overlay2"
+    },
+    "containers": {
+      "api-a": {
+        "image": "rice-p3-demo-app:local",
+        "image_id": "sha256:90039e6a5050656ff971e3d58da8918a367d8e221622ce92fb03c03112552f6a",
+        "networks": [
+          "rice-p3-demo_default"
+        ],
+        "limits": {
+          "NanoCpus": 1000000000,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-p3-demo_default"
+        }
+      },
+      "api-db": {
+        "image": "rice-p3-demo-app:local",
+        "image_id": "sha256:90039e6a5050656ff971e3d58da8918a367d8e221622ce92fb03c03112552f6a",
+        "networks": [
+          "rice-p3-demo_default"
+        ],
+        "limits": {
+          "NanoCpus": 1000000000,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-p3-demo_default"
+        }
+      },
+      "postgres": {
+        "image": "postgres:17.12-bookworm",
+        "image_id": "sha256:39d36505873241b90584a61078c0a3af0a226a363854fcc2d722a72ce7a00500",
+        "networks": [
+          "rice-p3-demo_default"
+        ],
+        "limits": {
+          "NanoCpus": 0,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-p3-demo_default"
+        }
+      },
+      "redis": {
+        "image": "redis:7.4.2-alpine",
+        "image_id": "sha256:8f5c54441eb93183170be8c9fc2d8e8275171a6866ca1b4ae682a2ced6a98889",
+        "networks": [
+          "rice-p3-demo_default"
+        ],
+        "limits": {
+          "NanoCpus": 0,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-p3-demo_default"
+        }
+      },
+      "publisher": {
+        "image": "rice-p3-demo-app:local",
+        "image_id": "sha256:90039e6a5050656ff971e3d58da8918a367d8e221622ce92fb03c03112552f6a",
+        "networks": [
+          "rice-p3-demo_default"
+        ],
+        "limits": {
+          "NanoCpus": 0,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-p3-demo_default"
+        }
+      },
+      "k6": {
+        "image": "grafana/k6:1.0.0",
+        "image_id": "sha256:5f4ce38d0f255612e349585cc23fb25f94be405fdcc547ff284227ab6b4b8a14",
+        "networks": [
+          "rice-p3-demo_default"
+        ],
+        "limits": {
+          "NanoCpus": 0,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-p3-demo_default"
+        }
+      }
+    },
+    "compose_version": "5.8.1",
+    "git_commit": "Недоступно: ['git', 'rev-parse', '--verify', 'HEAD']: fatal: Needed a single revision ",
+    "git_status": "?? .dockerignore\n?? .env.example\n?? .gitignore\n?? Dockerfile\n?? README.md\n?? competition_engine/\n?? compose.yaml\n?? contracts/\n?? db/\n?? evidence/\n?? examples/\n?? load/\n?? requirements.txt\n?? tests/\n?? tools/",
+    "source_sha256": "cec1107263075cd3c74e56061f039421703d675ba593ab8cc3e1e0d9aac63659"
+  },
+  "generator": {
+    "placement": "контейнер у мережі Compose на тому самому Docker Engine",
+    "k6_version": "k6 v1.0.0 (commit/41b4984b75-dirty, go1.24.2, linux/amd64)"
+  },
+  "dataset": {
+    "seed": 613,
+    "entries": 500
+  },
+  "builds": [
+    {
+      "version": 2,
+      "build_publish_seconds": 0.06327947199997652
+    },
+    {
+      "version": 4,
+      "build_publish_seconds": 0.06994411100004072
+    },
+    {
+      "version": 7,
+      "build_publish_seconds": 0.024677703999941514
+    }
+  ],
+  "probe_snapshot": {
+    "version": 7,
+    "pages": 10,
+    "page_size": 50,
+    "rows": 500,
+    "content_sha256": "d59d6ff3ad2e635519047f9b7076940b629195714b84e0411e369026b0ecfbbc"
+  },
+  "freshness": {
+    "samples": [
+      {
+        "entry_id": "P3-20261130T195104Z-8b701f-0002",
+        "visible": {
+          "postgres": {
+            "seconds": 0.6264845579999019,
+            "version": 11
+          },
+          "redis": {
+            "seconds": 0.6304986609998195,
+            "version": 11
+          }
+        }
+      },
+      {
+        "entry_id": "P3-20261130T195104Z-8b701f-0003",
+        "visible": {
+          "redis": {
+            "seconds": 0.9888217000000168,
+            "version": 12
+          },
+          "postgres": {
+            "seconds": 1.0438380699999925,
+            "version": 12
+          }
+        }
+      },
+      {
+        "entry_id": "P3-20261130T195104Z-8b701f-0004",
+        "visible": {
+          "postgres": {
+            "seconds": 0.9939944749999086,
+            "version": 13
+          },
+          "redis": {
+            "seconds": 0.9979852779999874,
+            "version": 13
+          }
+        }
+      },
+      {
+        "entry_id": "P3-20261130T195104Z-8b701f-0005",
+        "visible": {
+          "postgres": {
+            "seconds": 0.9589421220000531,
+            "version": 14
+          },
+          "redis": {
+            "seconds": 0.9631292209999174,
+            "version": 14
+          }
+        }
+      },
+      {
+        "entry_id": "P3-20261130T195104Z-8b701f-0006",
+        "visible": {
+          "redis": {
+            "seconds": 0.9912753479998173,
+            "version": 15
+          },
+          "postgres": {
+            "seconds": 1.0461969240000144,
+            "version": 15
+          }
+        }
+      }
+    ],
+    "probe_start": 1796068280.0551562,
+    "probe_end": 1796068285.7585382
+  },
+  "snapshot": {
+    "version": 31,
+    "pages": 10,
+    "page_size": 50,
+    "rows": 500,
+    "content_sha256": "e529139e1c5a354fc679c0fbfef19031e39a49bfc3f35139e4dd1dcaed385a0e"
+  },
+  "main_rate": 175,
+  "telemetry_warnings": []
+}

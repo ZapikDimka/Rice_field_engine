@@ -1,0 +1,83 @@
+name: rice-scoring
+
+x-env: &scoring-env
+  DEPLOYMENT_PROFILE: scoring
+  DATABASE_URL: postgresql://scoring:${SCORING_DB_PASSWORD:?Вкажіть SCORING_DB_PASSWORD у .env}@postgres:5432/scoring
+  REDIS_URL: redis://redis:6379/0
+  DB_POOL_SIZE: ${DB_POOL_SIZE:-8}
+  EXPECTED_INGRESS_IDS: ${EXPECTED_INGRESS_IDS:-A,B}
+  LEADERBOARD_PAGE_SIZE: ${LEADERBOARD_PAGE_SIZE:-50}
+  PUBLISH_INTERVAL_MS: ${PUBLISH_INTERVAL_MS:-1000}
+
+x-app: &app
+  image: ${COMPOSE_PROJECT_NAME:-rice-scoring}-app:local
+  environment: *scoring-env
+  profiles: [scoring]
+
+services:
+  postgres:
+    profiles: [scoring]
+    image: postgres:17.12-bookworm
+    environment:
+      POSTGRES_DB: scoring
+      POSTGRES_USER: scoring
+      POSTGRES_PASSWORD: ${SCORING_DB_PASSWORD:?Вкажіть SCORING_DB_PASSWORD у .env}
+    volumes: [scoring-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD, pg_isready, -U, scoring, -d, scoring]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  redis:
+    profiles: [scoring]
+    image: redis:7.4.2-alpine
+    command: [redis-server, --save, '', --appendonly, 'no']
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+  migrate:
+    <<: *app
+    build: .
+    command: [python, -m, competition_engine.scoring.migrate, --standalone]
+    depends_on:
+      postgres: {condition: service_healthy}
+  seed:
+    <<: *app
+    command: [python, -m, tests.profile.demo]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+  api-a:
+    <<: *app
+    cpus: 1
+    ports: ['127.0.0.1:${SCORING_PORT:-18763}:8000']
+    depends_on:
+      seed: {condition: service_completed_successfully}
+  api-db:
+    <<: *app
+    cpus: 1
+    environment: {<<: *scoring-env, LEADERBOARD_READ_MODE: postgres}
+    depends_on:
+      seed: {condition: service_completed_successfully}
+  publisher:
+    <<: *app
+    command: [python, -m, competition_engine.scoring.runtime, publish]
+    restart: on-failure
+    environment: {<<: *scoring-env, DB_POOL_SIZE: 2}
+    depends_on:
+      seed: {condition: service_completed_successfully}
+  k6:
+    image: grafana/k6:1.0.0
+    profiles: [load]
+    volumes: ['./load:/load:ro']
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${SCORING_SUBNET:-10.253.72.0/24}
+
+volumes:
+  scoring-data:

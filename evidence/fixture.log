@@ -1,0 +1,6 @@
+seed-1  | S2: correct; first blood = G2; бали {'G2': 120}; прогрес G2: ['A']; v1
+seed-1  | S1: correct; first blood = G1; бали {'G1': 120, 'G2': 100}; прогрес G1: ['A']; v2
+seed-1  | S3: already_solved; first blood = G1; бали {'G1': 120, 'G2': 100}; прогрес G2: ['A']; v3
+seed-1  | S4: incorrect; first blood = G1; бали {'G1': 120, 'G2': 100}; прогрес G3: []; v4
+seed-1  | S5: correct; first blood = G1; бали {'G1': 120, 'G2': 99, 'G3': 99}; прогрес G3: ['A']; v5
+seed-1  | Рейтинг: /events/E1/leaderboard/view

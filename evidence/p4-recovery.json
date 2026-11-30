@@ -1,0 +1,14 @@
+{
+  "event_id": "P4-recovery",
+  "snapshot_version": 6,
+  "attempts": 5,
+  "correct_attempts": 4,
+  "solves": 3,
+  "winners": {
+    "P4-recovery:A": "P4-recovery:G1"
+  },
+  "rows": 3,
+  "points": 318,
+  "acknowledged_checked": null,
+  "differences": []
+}

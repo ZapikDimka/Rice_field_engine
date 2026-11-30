@@ -1,0 +1,6 @@
+P4-recovery:S2: correct; first blood = G2; бали {'G2': 120}; прогрес P4-recovery:G2: ['P4-recovery:A']; v1
+P4-recovery:S1: correct; first blood = G1; бали {'G1': 120, 'G2': 100}; прогрес P4-recovery:G1: ['P4-recovery:A']; v2
+P4-recovery:S3: already_solved; first blood = G1; бали {'G1': 120, 'G2': 100}; прогрес P4-recovery:G2: ['P4-recovery:A']; v3
+P4-recovery:S4: incorrect; first blood = G1; бали {'G1': 120, 'G2': 100}; прогрес P4-recovery:G3: []; v4
+P4-recovery:S5: correct; first blood = G1; бали {'G1': 120, 'G2': 99, 'G3': 99}; прогрес P4-recovery:G3: ['P4-recovery:A']; v5
+Рейтинг: /events/P4-recovery/leaderboard/view

@@ -1,0 +1,1360 @@
+{
+  "architecture_version": "0.2.1",
+  "base_spec": "0.2",
+  "fixture_contract_version": "0.2",
+  "entities": [
+    {
+      "owner": 1,
+      "model": "User",
+      "table": "users",
+      "primary_key": [
+        "user_id"
+      ],
+      "columns": {
+        "user_id": "id",
+        "login": "text",
+        "public_name": "text",
+        "password_hash": "text",
+        "role": "AccountRole",
+        "timezone": "text",
+        "created_at": "utc"
+      },
+      "rule": "UNIQUE(login). Глядач працює анонімно; роль організатора доповнює права учасника."
+    },
+    {
+      "owner": 1,
+      "model": "UserSession",
+      "table": "user_sessions",
+      "primary_key": [
+        "session_id"
+      ],
+      "columns": {
+        "session_id": "id",
+        "user_id": "id",
+        "token_digest": "bytes",
+        "csrf_digest": "bytes",
+        "expires_at": "utc"
+      },
+      "rule": "FK user_id → users. UNIQUE(token_digest). Клієнт отримує тільки випадковий токен."
+    },
+    {
+      "owner": 1,
+      "model": "Event",
+      "table": "events",
+      "primary_key": [
+        "event_id"
+      ],
+      "columns": {
+        "event_id": "id",
+        "owner_id": "id",
+        "title": "text",
+        "description": "text",
+        "mode": "EventMode",
+        "timezone": "text",
+        "start_at": "utc",
+        "end_at": "utc",
+        "module_key": "text",
+        "config_version": "positive",
+        "state": "EventState",
+        "published_at": "utc?",
+        "module_version": "text"
+      },
+      "rule": "FK owner_id → users. start_at < end_at. Після публікації версію правил фіксуємо."
+    },
+    {
+      "owner": 1,
+      "model": "Entry",
+      "table": "entries",
+      "primary_key": [
+        "entry_id"
+      ],
+      "columns": {
+        "entry_id": "id",
+        "event_id": "id",
+        "kind": "EntryKind",
+        "display_name": "text",
+        "invite_digest": "bytes?",
+        "created_at": "utc"
+      },
+      "rule": "FK event_id → events. Окремий запис для команди або особи. UNIQUE(event_id,entry_id)."
+    },
+    {
+      "owner": 1,
+      "model": "Membership",
+      "table": "memberships",
+      "primary_key": [
+        "event_id",
+        "user_id"
+      ],
+      "columns": {
+        "event_id": "id",
+        "entry_id": "id",
+        "user_id": "id",
+        "joined_at": "utc"
+      },
+      "rule": "FK (event_id,entry_id) → entries, user_id → users. Одне членство на подію. В особистому режимі один член на entry."
+    },
+    {
+      "owner": 1,
+      "model": "Track",
+      "table": "tracks",
+      "primary_key": [
+        "track_id"
+      ],
+      "columns": {
+        "track_id": "id",
+        "event_id": "id",
+        "title": "text",
+        "sort_order": "int"
+      },
+      "rule": "FK event_id → events. UNIQUE(event_id,track_id)."
+    },
+    {
+      "owner": 1,
+      "model": "Task",
+      "table": "tasks",
+      "primary_key": [
+        "task_id"
+      ],
+      "columns": {
+        "task_id": "id",
+        "event_id": "id",
+        "track_id": "id",
+        "title": "text",
+        "statement": "text",
+        "unlock_rule": "UnlockRule",
+        "opens_at": "utc?",
+        "prerequisite_task_id": "id?",
+        "checker_type": "text",
+        "checker_version": "text",
+        "checker_config_private": "jsonb",
+        "scoring_config": "jsonb",
+        "config_version": "positive"
+      },
+      "rule": "FK (event_id,track_id) → tracks; попередник з тієї самої події. CHECK полів відкриття. Секретна конфігурація містить еталонний відбиток і версію ключа. При публікації перевірити відсутність циклу. UNIQUE(event_id,task_id)."
+    },
+    {
+      "owner": 1,
+      "model": "Attachment",
+      "table": "attachments",
+      "primary_key": [
+        "attachment_id"
+      ],
+      "columns": {
+        "attachment_id": "id",
+        "task_id": "id",
+        "file_name": "text",
+        "media_type": "text",
+        "object_key": "text",
+        "size_bytes": "n",
+        "checksum_sha256": "text",
+        "status": "AttachmentStatus"
+      },
+      "rule": "FK task_id → tasks; UNIQUE(object_key). ready доступний лише після запису об’єкта та метаданих."
+    },
+    {
+      "owner": 2,
+      "model": "Submission",
+      "table": "submissions",
+      "primary_key": [
+        "submission_id"
+      ],
+      "columns": {
+        "submission_id": "id",
+        "event_id": "id",
+        "task_id": "id",
+        "entry_id": "id",
+        "author_id": "id",
+        "idempotency_key": "text",
+        "fingerprint": "bytes",
+        "received_at": "utc",
+        "ingress_id": "text",
+        "ingress_run_id": "id",
+        "checker_version": "text",
+        "config_version": "positive",
+        "prepared_answer": "jsonb",
+        "status": "SubmissionStatus",
+        "correct": "bool?",
+        "checked_at": "utc?",
+        "retry_count": "n",
+        "retry_at": "utc?",
+        "error_code": "text?"
+      },
+      "rule": "UNIQUE(event_id,author_id,idempotency_key); FK до завдання, залікового запису та автора відповідної події. prepared_answer містить підготовлені для модуля дані; CTF зберігає HMAC. Індекс черги за статусом, retry_at, received_at. Для одного ключа з іншим fingerprint повертається 409."
+    },
+    {
+      "owner": 2,
+      "model": "IngressRun",
+      "table": "ingress_runs",
+      "primary_key": [
+        "ingress_run_id"
+      ],
+      "columns": {
+        "ingress_run_id": "id",
+        "event_id": "id",
+        "ingress_id": "text",
+        "status": "IngressStatus",
+        "started_at": "utc",
+        "drained_at": "utc?"
+      },
+      "rule": "Реєстр очікуваних вузлів для фіналізації. Кожен запуск має унікальний ID; у поданнях вказано запуск, який прийняв запит."
+    },
+    {
+      "owner": 3,
+      "model": "Solve",
+      "table": "solves",
+      "primary_key": [
+        "task_id",
+        "entry_id"
+      ],
+      "columns": {
+        "event_id": "id",
+        "task_id": "id",
+        "entry_id": "id",
+        "earliest_correct_submission_id": "id"
+      },
+      "rule": "UNIQUE(task_id,entry_id). FK на правильну спробу цієї ж трійки. Найраніша спроба визначається кортежем received_at, ingress_id, submission_id."
+    },
+    {
+      "owner": 3,
+      "model": "TaskScore",
+      "table": "task_scores",
+      "primary_key": [
+        "task_id"
+      ],
+      "columns": {
+        "task_id": "id",
+        "event_id": "id",
+        "unique_solves": "n",
+        "winner_entry_id": "id?",
+        "first_submission_id": "id?",
+        "ordinary_value": "n",
+        "revision": "n"
+      },
+      "rule": "Один рядок на завдання; за 0 розв’язань обидва посилання NULL. Оновлюється разом із Solve та станом спроби."
+    },
+    {
+      "owner": 3,
+      "model": "LeaderboardSnapshot",
+      "table": "leaderboard_snapshots",
+      "primary_key": [
+        "snapshot_id"
+      ],
+      "columns": {
+        "snapshot_id": "id",
+        "event_id": "id",
+        "version": "positive",
+        "built_at": "utc",
+        "final": "bool",
+        "status": "SnapshotStatus"
+      },
+      "rule": "UNIQUE(event_id,version). Усі рядки готові перед публікацією version; фінальна публікація одноразова на подію."
+    },
+    {
+      "owner": 3,
+      "model": "LeaderboardSnapshotRow",
+      "table": "leaderboard_snapshot_rows",
+      "primary_key": [
+        "snapshot_id",
+        "entry_id"
+      ],
+      "columns": {
+        "snapshot_id": "id",
+        "entry_id": "id",
+        "display_name": "text",
+        "points": "n",
+        "firsts": "n",
+        "solves": "n",
+        "rank": "positive"
+      },
+      "rule": "FK snapshot_id → leaderboard_snapshots. Індекс (snapshot_id,rank,entry_id). Збережене ім’я стабільне в межах версії."
+    },
+    {
+      "owner": 1,
+      "model": "AuditRecord",
+      "table": "audit_records",
+      "primary_key": [
+        "audit_id"
+      ],
+      "columns": {
+        "audit_id": "id",
+        "actor_id": "id?",
+        "event_id": "id?",
+        "action": "AuditAction",
+        "object_id": "id?",
+        "occurred_at": "utc",
+        "request_id": "id"
+      },
+      "rule": "Визначення схеми веде учасник 1. Інші пишуть через єдиний AuditWriter. Тіла відповідей, сесії та секрети вилучаються."
+    }
+  ],
+  "classes": [
+    {
+      "owner": 1,
+      "path": "catalog/auth.py",
+      "name": "SessionService",
+      "instance": "session_service",
+      "methods": [
+        "authenticate(login, password) -> SessionView",
+        "resolve_user(session_token) -> User",
+        "revoke_session(session_id) -> None"
+      ],
+      "purpose": "Автентифікація й перевірка ролі; приватний сервіс використовує сховище сесій."
+    },
+    {
+      "owner": 1,
+      "path": "catalog/events.py",
+      "name": "EventService",
+      "instance": "event_service",
+      "methods": [
+        "create_event(owner_id, data) -> Event",
+        "publish_event(event_id, owner_id) -> Event",
+        "update_event(event_id, owner_id, data) -> Event"
+      ],
+      "purpose": "Життєвий цикл події, незмінні правила опублікованої версії."
+    },
+    {
+      "owner": 1,
+      "path": "catalog/entries.py",
+      "name": "EntryService",
+      "instance": "entry_service",
+      "methods": [
+        "register_entry(event_id, user_id, data) -> EntryRegistration",
+        "leave_entry(event_id, user_id) -> None"
+      ],
+      "purpose": "Особиста участь і команди."
+    },
+    {
+      "owner": 1,
+      "path": "catalog/tasks.py",
+      "name": "TaskCatalog",
+      "instance": "task_catalog",
+      "methods": [
+        "list_tasks(event_id, user_id, at) -> TaskCards",
+        "get_task(task_id, user_id, at) -> TaskDetail",
+        "save_task(event_id, owner_id, data) -> TaskAdminView"
+      ],
+      "purpose": "Каталог, редагування та попередній перегляд."
+    },
+    {
+      "owner": 1,
+      "path": "catalog/access.py",
+      "name": "CatalogAccessService",
+      "instance": "catalog_access",
+      "methods": [
+        "resolve_access(task_id, author_id, received_at) -> TaskAccessContext"
+      ],
+      "purpose": "Реалізує CatalogAccessPort. Читає прогрес через ProgressPort."
+    },
+    {
+      "owner": 1,
+      "path": "catalog/files.py",
+      "name": "AttachmentService",
+      "instance": "attachment_service",
+      "methods": [
+        "store_attachment(task_id, owner_id, file) -> AttachmentView",
+        "issue_link(task_id, attachment_id, user_id, at) -> AttachmentLink"
+      ],
+      "purpose": "Контроль доступу та робота з приватним сховищем."
+    },
+    {
+      "owner": 1,
+      "path": "catalog/audit.py",
+      "name": "AuditWriter",
+      "instance": "audit_writer",
+      "methods": [
+        "record(action, object_id, actor_id, event_id, request_id, tx) -> None"
+      ],
+      "purpose": "Журнал змін у транзакції власника операції."
+    },
+    {
+      "owner": 1,
+      "path": "catalog/modules.py",
+      "name": "ModuleRegistry",
+      "instance": "module_registry",
+      "methods": [
+        "get_module(module_key, version) -> CompetitionModule",
+        "list_modules() -> Modules"
+      ],
+      "purpose": "Реєстрація довірених реалізацій і схем параметрів."
+    },
+    {
+      "owner": 2,
+      "path": "intake/ingress.py",
+      "name": "ReceiptClockMiddleware",
+      "instance": "receipt_clock",
+      "methods": [
+        "capture_received_at(request) -> datetime"
+      ],
+      "purpose": "Мітка сервера після повного отримання тіла, до очікування БД; дані в request.state."
+    },
+    {
+      "owner": 2,
+      "path": "intake/submissions.py",
+      "name": "SubmissionService",
+      "instance": "submission_service",
+      "methods": [
+        "accept_submission(task_id, author_id, answer, idempotency_key, received_at, ingress_id, ingress_run_id) -> SubmissionReceipt",
+        "get_submission(submission_id, viewer_id) -> SubmissionView"
+      ],
+      "purpose": "Дедлайн, квитанція, повтори, приватність і реєстрація."
+    },
+    {
+      "owner": 2,
+      "path": "intake/repository.py",
+      "name": "SubmissionRepository",
+      "instance": "submission_repo",
+      "methods": [
+        "find_by_key(event_id, author_id, idempotency_key, tx) -> Optional[Submission]",
+        "insert_submission(submission, tx) -> Submission",
+        "claim_pending(batch_size, tx) -> list[Submission]"
+      ],
+      "purpose": "Довговічна черга PostgreSQL і ключ повтору."
+    },
+    {
+      "owner": 2,
+      "path": "intake/worker.py",
+      "name": "VerificationWorker",
+      "instance": "verification_worker",
+      "methods": [
+        "run_batch(batch_size) -> int",
+        "process_submission(submission, tx) -> None"
+      ],
+      "purpose": "Перевірка, обмежені повтори та транзакційна передача факту в залік."
+    },
+    {
+      "owner": 2,
+      "path": "intake/ingress.py",
+      "name": "IngressTracker",
+      "instance": "ingress_tracker",
+      "methods": [
+        "start_run(event_id, ingress_id) -> IngressRun",
+        "drain_run(ingress_run_id) -> None"
+      ],
+      "purpose": "Облік активних приймань до видання дозволу на фіналізацію."
+    },
+    {
+      "owner": 2,
+      "path": "modules/ctf/checker.py",
+      "name": "ExactFlagChecker",
+      "instance": "flag_checker",
+      "methods": [
+        "prepare_answer(answer, task_config) -> PreparedAnswer",
+        "check(answer, task_config) -> bool"
+      ],
+      "purpose": "Нормалізація та порівняння підготовлених відбитків. check отримує PreparedAnswer."
+    },
+    {
+      "owner": 3,
+      "path": "modules/ctf/scoring.py",
+      "name": "CtfScoringPolicy",
+      "instance": "ctf_scoring",
+      "methods": [
+        "score(unique_solves, is_first, scoring_config) -> int"
+      ],
+      "purpose": "Версійована політика динамічної вартості."
+    },
+    {
+      "owner": 3,
+      "path": "scoring/ledger.py",
+      "name": "ScoreLedger",
+      "instance": "score_ledger",
+      "methods": [
+        "apply_checked(fact, tx) -> ApplyResult",
+        "get_solved_tasks(event_id, entry_id) -> SolvedTaskSet"
+      ],
+      "purpose": "Реалізує CheckedFactSink і ProgressPort. Блокування на рівні завдання."
+    },
+    {
+      "owner": 3,
+      "path": "scoring/publisher.py",
+      "name": "LeaderboardPublisher",
+      "instance": "leaderboard_publisher",
+      "methods": [
+        "publish_snapshot(event_id, final) -> LeaderboardSnapshot"
+      ],
+      "purpose": "Знімок БД, повна копія в Redis, потім покажчик."
+    },
+    {
+      "owner": 3,
+      "path": "scoring/query.py",
+      "name": "LeaderboardReader",
+      "instance": "leaderboard_reader",
+      "methods": [
+        "get_page(event_id, page, version=None) -> LeaderboardPage"
+      ],
+      "purpose": "Зчитує одну готову версію з Redis або БД."
+    },
+    {
+      "owner": 3,
+      "path": "scoring/finalize.py",
+      "name": "EventFinalizer",
+      "instance": "event_finalizer",
+      "methods": [
+        "try_finalize(event_id) -> bool"
+      ],
+      "purpose": "Перевіряє бар’єр вузлів і чергу, публікує фінальну версію."
+    },
+    {
+      "owner": 0,
+      "path": "contracts/ports.py",
+      "name": "CatalogAccessPort",
+      "instance": "catalog_access",
+      "methods": [
+        "resolve_access(task_id, author_id, received_at) -> TaskAccessContext"
+      ],
+      "purpose": "Контракт частин 1 і 2."
+    },
+    {
+      "owner": 0,
+      "path": "contracts/ports.py",
+      "name": "CheckedFactSink",
+      "instance": "checked_fact_sink",
+      "methods": [
+        "apply_checked(fact, tx) -> ApplyResult"
+      ],
+      "purpose": "Контракт частин 2 і 3."
+    },
+    {
+      "owner": 0,
+      "path": "contracts/ports.py",
+      "name": "ProgressPort",
+      "instance": "progress_reader",
+      "methods": [
+        "get_solved_tasks(event_id, entry_id) -> SolvedTaskSet"
+      ],
+      "purpose": "Контракт частин 3 і 1."
+    },
+    {
+      "owner": 0,
+      "path": "contracts/modules.py",
+      "name": "CompetitionModule",
+      "instance": "competition_module",
+      "methods": [
+        "prepare_answer(answer, task_config) -> PreparedAnswer",
+        "check(answer, task_config) -> bool",
+        "score(unique_solves, is_first, scoring_config) -> int"
+      ],
+      "purpose": "Контракт довіреного тематичного модуля та схема config_schema. Для CTF перевірка й залік мають різних власників."
+    },
+    {
+      "owner": 0,
+      "path": "modules/ctf/module.py",
+      "name": "CtfModule",
+      "instance": "ctf_module",
+      "methods": [
+        "prepare_answer(answer, task_config) -> PreparedAnswer",
+        "check(answer, task_config) -> bool",
+        "score(unique_solves, is_first, scoring_config) -> int"
+      ],
+      "purpose": "Адаптер поєднує ExactFlagChecker і CtfScoringPolicy під ключем ctf."
+    },
+    {
+      "owner": 1,
+      "path": "catalog/access.py",
+      "name": "TaskConfigReader",
+      "instance": "task_config_reader",
+      "methods": [
+        "get_config(task_id, config_version) -> StoredTaskConfig"
+      ],
+      "purpose": "Внутрішній доступ до закріпленого еталона модуля. Учасник 2 підставляє FixtureTaskConfigReader."
+    },
+    {
+      "owner": 0,
+      "path": "tests/doubles.py",
+      "name": "FixtureTaskConfigReader",
+      "instance": "fixture_config_reader",
+      "methods": [
+        "get_config(task_id, config_version) -> StoredTaskConfig"
+      ],
+      "purpose": "Створює приватну CTF-конфігурацію з демоданих."
+    },
+    {
+      "owner": 0,
+      "path": "tests/doubles.py",
+      "name": "FixtureCatalogAccess",
+      "instance": "fixture_catalog_access",
+      "methods": [
+        "resolve_access(task_id, author_id, received_at) -> TaskAccessContext"
+      ],
+      "purpose": "Тестовий адаптер для приймання."
+    },
+    {
+      "owner": 0,
+      "path": "tests/doubles.py",
+      "name": "RecordingFactSink",
+      "instance": "recording_fact_sink",
+      "methods": [
+        "apply_checked(fact, tx) -> ApplyResult"
+      ],
+      "purpose": "Тестовий приймач для перевірки полів і порядку виданих фактів."
+    },
+    {
+      "owner": 0,
+      "path": "tests/doubles.py",
+      "name": "FixtureProgressReader",
+      "instance": "fixture_progress_reader",
+      "methods": [
+        "get_solved_tasks(event_id, entry_id) -> SolvedTaskSet"
+      ],
+      "purpose": "Тестовий прогрес для каталогу."
+    },
+    {
+      "owner": 0,
+      "path": "contracts/transaction.py",
+      "name": "Transaction",
+      "instance": "tx",
+      "methods": [
+        "commit() -> None",
+        "rollback() -> None"
+      ],
+      "purpose": "Спільний тип одиниці роботи; SQL-сесію передає власник транзакції. Обробник заліку не викликає commit."
+    }
+  ],
+  "shared_variables": [
+    {
+      "name": "received_at",
+      "type": "datetime UTC",
+      "meaning": "час повного приймання на довіреному API"
+    },
+    {
+      "name": "checked_at",
+      "type": "datetime UTC | None",
+      "meaning": "час завершення перевірки"
+    },
+    {
+      "name": "at",
+      "type": "datetime UTC",
+      "meaning": "час оцінки видимості в каталозі"
+    },
+    {
+      "name": "author_id",
+      "type": "ID User",
+      "meaning": "хто натиснув кнопку"
+    },
+    {
+      "name": "entry_id",
+      "type": "ID Entry",
+      "meaning": "кому належить залік"
+    },
+    {
+      "name": "viewer_id",
+      "type": "ID User",
+      "meaning": "хто читає приватну спробу"
+    },
+    {
+      "name": "owner_id",
+      "type": "ID User",
+      "meaning": "власник події"
+    },
+    {
+      "name": "user_id",
+      "type": "ID User",
+      "meaning": "особа незалежно від ролі"
+    },
+    {
+      "name": "ingress_id",
+      "type": "str",
+      "meaning": "стабільний код вузла A або B"
+    },
+    {
+      "name": "ingress_run_id",
+      "type": "str",
+      "meaning": "конкретний запуск вузла для даної події"
+    },
+    {
+      "name": "idempotency_key",
+      "type": "str",
+      "meaning": "ключ повтору однієї операції"
+    },
+    {
+      "name": "request_id",
+      "type": "str",
+      "meaning": "окреме HTTP-звернення для журналу"
+    },
+    {
+      "name": "fingerprint",
+      "type": "bytes",
+      "meaning": "відбиток канонічного запиту до перевірки на повтор"
+    },
+    {
+      "name": "answer",
+      "type": "str / PreparedAnswer",
+      "meaning": "ввід форми або підготовлений аргумент check згідно з типом"
+    },
+    {
+      "name": "task_config",
+      "type": "private config",
+      "meaning": "незмінна конфігурація версії модуля"
+    },
+    {
+      "name": "scoring_config",
+      "type": "ScoringConfig",
+      "meaning": "параметри політики для завдання"
+    },
+    {
+      "name": "fact",
+      "type": "CheckedSubmission",
+      "meaning": "перевірена спроба"
+    },
+    {
+      "name": "tx",
+      "type": "Transaction",
+      "meaning": "поточна транзакція PostgreSQL"
+    },
+    {
+      "name": "is_first",
+      "type": "bool",
+      "meaning": "цей entry є поточним переможцем завдання"
+    },
+    {
+      "name": "unique_solves",
+      "type": "int",
+      "meaning": "кількість різних entry для завдання"
+    },
+    {
+      "name": "earliest_key",
+      "type": "tuple[datetime,str,str]",
+      "meaning": "порядок за received_at, ingress_id, submission_id"
+    },
+    {
+      "name": "ordinary_value",
+      "type": "int",
+      "meaning": "поточна вартість для решти учасників"
+    },
+    {
+      "name": "first_points",
+      "type": "int",
+      "meaning": "повна винагорода першого"
+    },
+    {
+      "name": "base_points",
+      "type": "int",
+      "meaning": "початкова вартість для другого"
+    },
+    {
+      "name": "decay",
+      "type": "int",
+      "meaning": "зменшення на наступне унікальне розв’язання"
+    },
+    {
+      "name": "floor",
+      "type": "int",
+      "meaning": "нижня межа"
+    },
+    {
+      "name": "points",
+      "type": "int",
+      "meaning": "сума балів entry у знімку"
+    },
+    {
+      "name": "firsts",
+      "type": "int",
+      "meaning": "кількість first blood у знімку"
+    },
+    {
+      "name": "solves",
+      "type": "int",
+      "meaning": "кількість розв’язаних завдань entry у знімку"
+    },
+    {
+      "name": "rank",
+      "type": "int",
+      "meaning": "спортивне місце 1,2,2,4"
+    },
+    {
+      "name": "revision",
+      "type": "int",
+      "meaning": "ревізія заліку завдання"
+    },
+    {
+      "name": "config_version",
+      "type": "int",
+      "meaning": "опублікована версія правил"
+    },
+    {
+      "name": "version",
+      "type": "int / str",
+      "meaning": "номер знімка рейтингу або версія плагіна згідно з моделлю"
+    },
+    {
+      "name": "status_url",
+      "type": "URI",
+      "meaning": "адреса читання квитанції"
+    },
+    {
+      "name": "page_size",
+      "type": "int",
+      "meaning": "50 за базовим профілем"
+    },
+    {
+      "name": "batch_size",
+      "type": "int",
+      "meaning": "ліміт спроб у пакеті worker"
+    },
+    {
+      "name": "run_id",
+      "type": "str",
+      "meaning": "ідентифікатор експерименту k6"
+    },
+    {
+      "name": "session_token",
+      "type": "str",
+      "meaning": "секрет із cookie; не журналюється"
+    },
+    {
+      "name": "data",
+      "type": "typed DTO",
+      "meaning": "вхідна модель конкретного методу"
+    }
+  ],
+  "enum_values": {
+    "EventMode": [
+      "individual",
+      "team"
+    ],
+    "EntryKind": [
+      "individual",
+      "team"
+    ],
+    "EventState": [
+      "draft",
+      "scheduled",
+      "live",
+      "finalizing",
+      "finished"
+    ],
+    "UnlockRule": [
+      "at_start",
+      "after_solve",
+      "at_time"
+    ],
+    "SubmissionStatus": [
+      "pending",
+      "incorrect",
+      "correct",
+      "already_solved",
+      "processing_error"
+    ],
+    "ReasonCode": [
+      "unauthenticated",
+      "forbidden",
+      "not_found",
+      "event_not_open",
+      "event_closed",
+      "task_locked",
+      "key_conflict",
+      "invalid_input",
+      "service_unavailable",
+      "registration_closed",
+      "invalid_prerequisite",
+      "invalid_transition",
+      "quota_exceeded"
+    ],
+    "RegistrationAction": [
+      "individual",
+      "create_team",
+      "join_team"
+    ],
+    "AttachmentStatus": [
+      "staged",
+      "ready",
+      "failed"
+    ],
+    "SnapshotStatus": [
+      "building",
+      "ready"
+    ],
+    "AccessStatus": [
+      "open",
+      "locked"
+    ],
+    "IngressStatus": [
+      "accepting",
+      "draining",
+      "drained"
+    ],
+    "AccountRole": [
+      "organizer",
+      "participant"
+    ],
+    "AuditAction": [
+      "event_created",
+      "event_published",
+      "event_edited",
+      "task_saved",
+      "attachment_saved",
+      "team_joined",
+      "attempt_requeued",
+      "event_finalized"
+    ]
+  },
+  "transport_types": [
+    "EventMode",
+    "EntryKind",
+    "EventState",
+    "UnlockRule",
+    "SubmissionStatus",
+    "ReasonCode",
+    "RegistrationAction",
+    "AttachmentStatus",
+    "SnapshotStatus",
+    "AccessStatus",
+    "IngressStatus",
+    "AccountRole",
+    "AuditAction",
+    "ScoringConfig",
+    "CheckedSubmission",
+    "TaskAccessContext",
+    "SolvedTaskSet",
+    "LoginRequest",
+    "SessionView",
+    "ZoneUpdate",
+    "EventCreate",
+    "EventEdit",
+    "EventView",
+    "TrackInput",
+    "TrackView",
+    "TaskWrite",
+    "CheckerInput",
+    "TaskTextEdit",
+    "ModuleView",
+    "SchemaDocument",
+    "EntryRequest",
+    "EntryView",
+    "EntryRegistration",
+    "AttachmentView",
+    "AttachmentLink",
+    "TaskCard",
+    "TaskDetail",
+    "TaskAdminView",
+    "SubmissionCreate",
+    "SubmissionReceipt",
+    "SubmissionView",
+    "LeaderboardRow",
+    "LeaderboardPage",
+    "EventMonitor",
+    "HealthView",
+    "ErrorResponse",
+    "Events",
+    "Modules",
+    "TaskCards",
+    "MySubmissions",
+    "ApplyResult",
+    "PreparedCtfAnswer",
+    "PreparedNumericAnswer",
+    "PreparedAnswer",
+    "CtfTaskConfig",
+    "NumericTaskConfig",
+    "StoredTaskConfig"
+  ],
+  "operations": [
+    {
+      "owner": 1,
+      "method": "POST",
+      "path": "/sessions",
+      "operation_id": "create_session",
+      "access": "public",
+      "request": "LoginRequest",
+      "response": "SessionView",
+      "success": 201,
+      "description": "Створити сесію і видати cookie сесії та CSRF."
+    },
+    {
+      "owner": 1,
+      "method": "DELETE",
+      "path": "/sessions/current",
+      "operation_id": "delete_session",
+      "access": "user",
+      "request": null,
+      "response": null,
+      "success": 204,
+      "description": ""
+    },
+    {
+      "owner": 1,
+      "method": "PATCH",
+      "path": "/me",
+      "operation_id": "update_timezone",
+      "access": "user",
+      "request": "ZoneUpdate",
+      "response": "SessionView",
+      "success": 200,
+      "description": ""
+    },
+    {
+      "owner": 1,
+      "method": "GET",
+      "path": "/modules",
+      "operation_id": "list_modules",
+      "access": "organizer",
+      "request": null,
+      "response": "Modules",
+      "success": 200,
+      "description": ""
+    },
+    {
+      "owner": 1,
+      "method": "GET",
+      "path": "/events",
+      "operation_id": "list_events",
+      "access": "public",
+      "request": null,
+      "response": "Events",
+      "success": 200,
+      "description": ""
+    },
+    {
+      "owner": 1,
+      "method": "POST",
+      "path": "/events",
+      "operation_id": "create_event",
+      "access": "organizer",
+      "request": "EventCreate",
+      "response": "EventView",
+      "success": 201,
+      "description": ""
+    },
+    {
+      "owner": 1,
+      "method": "GET",
+      "path": "/events/{event_id}",
+      "operation_id": "get_event",
+      "access": "public",
+      "request": null,
+      "response": "EventView",
+      "success": 200,
+      "description": "Чернетка доступна власнику."
+    },
+    {
+      "owner": 1,
+      "method": "PATCH",
+      "path": "/events/{event_id}",
+      "operation_id": "update_event",
+      "access": "owner",
+      "request": "EventEdit",
+      "response": "EventView",
+      "success": 200,
+      "description": ""
+    },
+    {
+      "owner": 1,
+      "method": "POST",
+      "path": "/events/{event_id}/publish",
+      "operation_id": "publish_event",
+      "access": "owner",
+      "request": null,
+      "response": "EventView",
+      "success": 200,
+      "description": ""
+    },
+    {
+      "owner": 1,
+      "method": "POST",
+      "path": "/events/{event_id}/tracks",
+      "operation_id": "create_track",
+      "access": "owner",
+      "request": "TrackInput",
+      "response": "TrackView",
+      "success": 201,
+      "description": ""
+    },
+    {
+      "owner": 1,
+      "method": "POST",
+      "path": "/events/{event_id}/tasks",
+      "operation_id": "create_task",
+      "access": "owner",
+      "request": "TaskWrite",
+      "response": "TaskAdminView",
+      "success": 201,
+      "description": ""
+    },
+    {
+      "owner": 1,
+      "method": "PUT",
+      "path": "/tasks/{task_id}",
+      "operation_id": "replace_draft_task",
+      "access": "owner",
+      "request": "TaskWrite",
+      "response": "TaskAdminView",
+      "success": 200,
+      "description": ""
+    },
+    {
+      "owner": 1,
+      "method": "PATCH",
+      "path": "/tasks/{task_id}",
+      "operation_id": "edit_task_text",
+      "access": "owner",
+      "request": "TaskTextEdit",
+      "response": "TaskAdminView",
+      "success": 200,
+      "description": ""
+    },
+    {
+      "owner": 1,
+      "method": "GET",
+      "path": "/tasks/{task_id}/preview",
+      "operation_id": "preview_task",
+      "access": "owner",
+      "request": null,
+      "response": "TaskAdminView",
+      "success": 200,
+      "description": ""
+    },
+    {
+      "owner": 1,
+      "method": "POST",
+      "path": "/events/{event_id}/entries",
+      "operation_id": "register_entry",
+      "access": "user",
+      "request": "EntryRequest",
+      "response": "EntryRegistration",
+      "success": 201,
+      "description": ""
+    },
+    {
+      "owner": 1,
+      "method": "DELETE",
+      "path": "/events/{event_id}/entries/me",
+      "operation_id": "leave_entry",
+      "access": "user",
+      "request": null,
+      "response": null,
+      "success": 204,
+      "description": ""
+    },
+    {
+      "owner": 1,
+      "method": "GET",
+      "path": "/events/{event_id}/tasks",
+      "operation_id": "list_tasks",
+      "access": "user",
+      "request": null,
+      "response": "TaskCards",
+      "success": 200,
+      "description": ""
+    },
+    {
+      "owner": 1,
+      "method": "GET",
+      "path": "/tasks/{task_id}",
+      "operation_id": "get_task",
+      "access": "user",
+      "request": null,
+      "response": "TaskDetail",
+      "success": 200,
+      "description": ""
+    },
+    {
+      "owner": 1,
+      "method": "POST",
+      "path": "/tasks/{task_id}/attachments",
+      "operation_id": "upload_attachment",
+      "access": "owner",
+      "request": "multipart",
+      "response": "AttachmentView",
+      "success": 201,
+      "description": ""
+    },
+    {
+      "owner": 1,
+      "method": "POST",
+      "path": "/tasks/{task_id}/attachments/{attachment_id}/link",
+      "operation_id": "issue_attachment_link",
+      "access": "user",
+      "request": null,
+      "response": "AttachmentLink",
+      "success": 200,
+      "description": ""
+    },
+    {
+      "owner": 2,
+      "method": "POST",
+      "path": "/tasks/{task_id}/submissions",
+      "operation_id": "submit_answer",
+      "access": "user",
+      "request": "SubmissionCreate",
+      "response": "SubmissionReceipt",
+      "success": 202,
+      "description": ""
+    },
+    {
+      "owner": 2,
+      "method": "GET",
+      "path": "/submissions/{submission_id}",
+      "operation_id": "get_submission",
+      "access": "user",
+      "request": null,
+      "response": "SubmissionView",
+      "success": 200,
+      "description": ""
+    },
+    {
+      "owner": 2,
+      "method": "GET",
+      "path": "/events/{event_id}/submissions/me",
+      "operation_id": "list_my_submissions",
+      "access": "user",
+      "request": null,
+      "response": "MySubmissions",
+      "success": 200,
+      "description": ""
+    },
+    {
+      "owner": 2,
+      "method": "POST",
+      "path": "/submissions/{submission_id}/requeue",
+      "operation_id": "requeue_submission",
+      "access": "owner",
+      "request": null,
+      "response": "SubmissionView",
+      "success": 202,
+      "description": ""
+    },
+    {
+      "owner": 2,
+      "method": "GET",
+      "path": "/events/{event_id}/monitor",
+      "operation_id": "get_event_monitor",
+      "access": "owner",
+      "request": null,
+      "response": "EventMonitor",
+      "success": 200,
+      "description": ""
+    },
+    {
+      "owner": 3,
+      "method": "GET",
+      "path": "/events/{event_id}/leaderboard",
+      "operation_id": "get_leaderboard",
+      "access": "public",
+      "request": null,
+      "response": "LeaderboardPage",
+      "success": 200,
+      "description": ""
+    },
+    {
+      "owner": 2,
+      "method": "GET",
+      "path": "/health/live",
+      "operation_id": "get_liveness",
+      "access": "probe",
+      "request": null,
+      "response": "HealthView",
+      "success": 200,
+      "description": ""
+    },
+    {
+      "owner": 2,
+      "method": "GET",
+      "path": "/health/ready",
+      "operation_id": "get_readiness",
+      "access": "probe",
+      "request": null,
+      "response": "HealthView",
+      "success": 200,
+      "description": ""
+    }
+  ],
+  "services": {
+    "gateway": "Nginx, єдина HTTP-адреса",
+    "api-a": "FastAPI; INGRESS_ID=A",
+    "api-b": "FastAPI; INGRESS_ID=B",
+    "worker": "VerificationWorker",
+    "publisher": "LeaderboardPublisher і EventFinalizer",
+    "postgres": "джерело істини та черга",
+    "redis": "копії опублікованих знімків",
+    "files": "приватне S3-сумісне сховище",
+    "migrate": "одноразове застосування міграцій",
+    "seed": "одноразові демодані",
+    "k6": "генератор навантаження на тестовому профілі"
+  },
+  "environment": {
+    "DATABASE_URL": "адреса БД",
+    "REDIS_URL": "адреса кешу",
+    "S3_ENDPOINT_INTERNAL": "адреса для запису з API",
+    "S3_ENDPOINT_PUBLIC": "адреса, для якої підписується посилання браузера",
+    "S3_BUCKET": "competition-assets",
+    "S3_ACCESS_KEY": "ключ доступу зі сховища секретів середовища",
+    "S3_SECRET_KEY": "секрет сховища",
+    "FLAG_HMAC_KEY": "ключ перевірки CTF",
+    "FLAG_HMAC_KEY_VERSION": "версія ключа для закріпленої конфігурації",
+    "REQUEST_HMAC_KEY": "окремий ключ для fingerprint",
+    "SESSION_SECRET": "секрет сесій",
+    "INGRESS_ID": "A або B; задається для API",
+    "WORKER_BATCH_SIZE": "початково 16",
+    "WORKER_MAX_RETRIES": "початково 3",
+    "PUBLISH_INTERVAL_MS": "початково 1000",
+    "LEADERBOARD_PAGE_SIZE": "50",
+    "ATTACHMENT_LINK_TTL_S": "300; обмежити дедлайном",
+    "ATTACHMENT_MAX_BYTES": "ліміт організаторського вкладення",
+    "SUBMISSION_MAX_BYTES": "ліміт тіла спроби",
+    "DB_POOL_SIZE": "окремо за роллю процесу",
+    "DEPLOYMENT_PROFILE": "catalog / intake / scoring / integrated"
+  },
+  "constants": {
+    "DEFAULT_LEADERBOARD_PAGE_SIZE": 50,
+    "DEFAULT_ATTACHMENT_LINK_TTL_S": 300,
+    "DEFAULT_CTF_FIRST_POINTS": 120,
+    "DEFAULT_CTF_BASE_POINTS": 100,
+    "DEFAULT_CTF_DECAY": 1,
+    "DEFAULT_CTF_FLOOR": 1
+  },
+  "indices": {
+    "uq_memberships_event_user": "memberships(event_id,user_id) — реалізується PK",
+    "uq_submissions_event_author_key": "submissions(event_id,author_id,idempotency_key)",
+    "uq_solves_task_entry": "solves(task_id,entry_id) — реалізується PK",
+    "uq_snapshots_event_version": "leaderboard_snapshots(event_id,version)",
+    "ix_submissions_pending": "submissions(retry_at,received_at,submission_id) WHERE status = pending",
+    "ix_submissions_entry_time": "submissions(event_id,entry_id,received_at)",
+    "ix_snapshot_rows_page": "leaderboard_snapshot_rows(snapshot_id,rank,entry_id)"
+  },
+  "storage_keys": {
+    "latest": "competition:leaderboard:{event_id}:latest",
+    "page": "competition:leaderboard:{event_id}:v:{version}:p:{page}",
+    "bucket_object": "events/{event_id}/tasks/{task_id}/{attachment_id}"
+  },
+  "views": {
+    "event_form": "templates/catalog/event_form.html",
+    "event_detail": "templates/catalog/event_detail.html",
+    "task_detail": "templates/catalog/task_detail.html",
+    "organizer_dashboard": "templates/catalog/organizer_dashboard.html",
+    "submission_history": "templates/intake/submission_history.html",
+    "leaderboard_page": "templates/scoring/leaderboard_page.html"
+  },
+  "form_fields": {
+    "event-form": "title, description, timezone, start_at, end_at, mode, module_key",
+    "task-form": "track_id, title, statement, checker_type, checker_version, unlock_rule, opens_at, prerequisite_task_id, expected_answer",
+    "entry-form": "action, display_name, invite_code",
+    "submission-form": "answer; заголовок Idempotency-Key береться з idempotency_key поточної логічної спроби",
+    "attachment-form": "file"
+  },
+  "metrics": {
+    "competition_submissions_received_total": "після успішного COMMIT нового подання",
+    "competition_submission_retries_total": "повтор із наявною квитанцією",
+    "competition_receipt_seconds": "час від запиту до квитанції",
+    "competition_pending_submissions": "поточна довжина черги",
+    "competition_oldest_pending_seconds": "вік найдавнішої незавершеної спроби",
+    "competition_leaderboard_lag_seconds": "затримка готовності знімка для нової підтвердженої зміни",
+    "competition_download_bytes_total": "фактично передані байти",
+    "competition_download_ttfb_seconds": "час до першого байта з боку тестового клієнта",
+    "competition_technical_errors_total": "мережеві помилки та відмови сервісів згідно з місцем спостереження",
+    "competition_snapshot_cache_hits_total": "читання сторінки з Redis",
+    "competition_snapshot_cache_misses_total": "перехід до PostgreSQL",
+    "competition_failover_seconds": "фактичне вікно відмови експерименту P4"
+  },
+  "decision_defaults": {
+    "D-01": "floor=1 для демонстрації",
+    "D-02": "Збіг received_at: ingress_id, submission_id. Повний збіг рейтингу: спільне місце.",
+    "D-04": "Базовий профіль фіксує склад і закриває реєстрацію на старті.",
+    "D-05": "Значення таймерів, ліміти та SLO підлягають калібруванню."
+  },
+  "test_profiles": {
+    "catalog": "P1; T01–T04 й контрольні дані доступу",
+    "intake": "P2; T04, T05 (отримання часу), T08, T09",
+    "scoring": "P3; T03, T05 (порядок заліку), T06, T07, T10, T12",
+    "integrated": "P4; T03, T05, T08–T12. T11 перевіряє інший модуль."
+  }
+}

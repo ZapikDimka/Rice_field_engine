@@ -1,0 +1,93 @@
+ Image rice-scoring-test-59590a7e9029-app:local Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 573B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 345B done
+#2 DONE 0.1s
+
+#3 [internal] load metadata for docker.io/library/python:3.12.10-slim-bookworm
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 127B done
+#4 DONE 0.1s
+
+#5 [1/5] FROM docker.io/library/python:3.12.10-slim-bookworm
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 21.26kB 0.0s done
+#6 DONE 0.1s
+
+#7 [2/5] WORKDIR /app
+#7 CACHED
+
+#8 [3/5] COPY requirements.txt .
+#8 CACHED
+
+#9 [4/5] RUN pip install --no-cache-dir -r requirements.txt
+#9 CACHED
+
+#10 [5/5] COPY . .
+#10 DONE 0.2s
+
+#11 exporting to image
+#11 exporting layers 0.0s done
+#11 writing image sha256:bd12dfecf21de9934741b24e55618ad506a60c26b4728308657571ec03b688aa 0.1s done
+#11 naming to docker.io/library/rice-scoring-test-59590a7e9029-app:local
+#11 naming to docker.io/library/rice-scoring-test-59590a7e9029-app:local 0.0s done
+#11 DONE 0.2s
+
+#12 resolving provenance for metadata file
+#12 DONE 0.0s
+ Image rice-scoring-test-59590a7e9029-app:local Built 
+ Network rice-scoring-test-59590a7e9029_default Creating 
+ Volume rice-scoring-test-59590a7e9029_scoring-data Creating 
+ Volume rice-scoring-test-59590a7e9029_scoring-data Created 
+ Network rice-scoring-test-59590a7e9029_default Created 
+ Container rice-scoring-test-59590a7e9029-redis-1 Creating 
+ Container rice-scoring-test-59590a7e9029-postgres-1 Creating 
+ Container rice-scoring-test-59590a7e9029-postgres-1 Created 
+ Container rice-scoring-test-59590a7e9029-redis-1 Created 
+ Container rice-scoring-test-59590a7e9029-redis-1 Starting 
+ Container rice-scoring-test-59590a7e9029-postgres-1 Starting 
+ Container rice-scoring-test-59590a7e9029-redis-1 Started 
+ Container rice-scoring-test-59590a7e9029-postgres-1 Started 
+ Container rice-scoring-test-59590a7e9029-postgres-1 Waiting 
+ Container rice-scoring-test-59590a7e9029-redis-1 Waiting 
+ Container rice-scoring-test-59590a7e9029-redis-1 Healthy 
+ Container rice-scoring-test-59590a7e9029-postgres-1 Healthy 
+ Container rice-scoring-test-59590a7e9029-migrate-run-d4f1840d540e Creating 
+ Container rice-scoring-test-59590a7e9029-migrate-run-d4f1840d540e Created 
+ Container rice-scoring-test-59590a7e9029-migrate-run-9d7d9afa3e06 Creating 
+ Container rice-scoring-test-59590a7e9029-migrate-run-9d7d9afa3e06 Created 
+OK: 28 HTTP operations, 57 types, 15 database entities, 30 classes and ports. Fixture total: 318.
+Verified contract data and independent reference calculations. Runtime and load tests are separate.
+ Container rice-scoring-test-59590a7e9029-migrate-run-8266699d5940 Creating 
+ Container rice-scoring-test-59590a7e9029-migrate-run-8266699d5940 Created 
+..................                                                       [100%]
+18 passed in 0.36s
+ Container rice-scoring-test-59590a7e9029-migrate-run-384f8d0936d1 Creating 
+ Container rice-scoring-test-59590a7e9029-migrate-run-384f8d0936d1 Created 
+....................                                                     [100%]
+=============================== warnings summary ===============================
+../usr/local/lib/python3.12/site-packages/starlette/testclient.py:37
+  /usr/local/lib/python3.12/site-packages/starlette/testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+20 passed, 1 warning in 2.47s
+ Container rice-scoring-test-59590a7e9029-postgres-1 Stopping 
+ Container rice-scoring-test-59590a7e9029-redis-1 Stopping 
+ Container rice-scoring-test-59590a7e9029-redis-1 Stopped 
+ Container rice-scoring-test-59590a7e9029-redis-1 Removing 
+ Container rice-scoring-test-59590a7e9029-redis-1 Removed 
+ Container rice-scoring-test-59590a7e9029-postgres-1 Stopped 
+ Container rice-scoring-test-59590a7e9029-postgres-1 Removing 
+ Container rice-scoring-test-59590a7e9029-postgres-1 Removed 
+ Volume rice-scoring-test-59590a7e9029_scoring-data Removing 
+ Network rice-scoring-test-59590a7e9029_default Removing 
+ Volume rice-scoring-test-59590a7e9029_scoring-data Removed 
+ Network rice-scoring-test-59590a7e9029_default Removed 

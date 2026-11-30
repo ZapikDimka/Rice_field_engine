@@ -1,0 +1,22 @@
+{
+  "proof": "standalone",
+  "event_id": "P4-recovery",
+  "version": 6,
+  "before": {
+    "competition_snapshot_cache_hits_total": 3,
+    "competition_snapshot_cache_misses_total": 0
+  },
+  "offline": {
+    "competition_snapshot_cache_hits_total": 3,
+    "competition_snapshot_cache_misses_total": 1
+  },
+  "refilled": {
+    "competition_snapshot_cache_hits_total": 3,
+    "competition_snapshot_cache_misses_total": 2
+  },
+  "next_read": {
+    "competition_snapshot_cache_hits_total": 4,
+    "competition_snapshot_cache_misses_total": 2
+  },
+  "same_page": true
+}

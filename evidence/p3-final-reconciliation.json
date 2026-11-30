@@ -1,0 +1,14 @@
+{
+  "event_id": "P3-20261130T195104Z-8b701f",
+  "snapshot_version": 31,
+  "attempts": 6,
+  "correct_attempts": 6,
+  "solves": 6,
+  "winners": {
+    "P3-20261130T195104Z-8b701f-task": "P3-20261130T195104Z-8b701f-0001"
+  },
+  "rows": 500,
+  "points": 600,
+  "acknowledged_checked": null,
+  "differences": []
+}

@@ -1,0 +1,255 @@
+{
+  "contract_version": "0.2",
+  "event": {
+    "event_id": "E1",
+    "mode": "team",
+    "start_at": "2026-12-01T18:00:00Z",
+    "end_at": "2026-12-02T18:00:00Z",
+    "module": "ctf"
+  },
+  "viewer_zones": [
+    "Europe/Kyiv",
+    "America/New_York",
+    "Asia/Tokyo"
+  ],
+  "members": {
+    "u1": "G1",
+    "u2": "G2",
+    "u3": "G2",
+    "u4": "G3"
+  },
+  "tasks": [
+    {
+      "task_id": "A",
+      "unlock": "at_start",
+      "attachment_name": "demo-log.txt",
+      "attachment_text": "training material\n",
+      "demo_answer": "flag-A"
+    },
+    {
+      "task_id": "B",
+      "unlock": "after_solve",
+      "prerequisite": "A",
+      "demo_answer": "flag-B"
+    },
+    {
+      "task_id": "C",
+      "unlock": "at_time",
+      "opens_at": "2026-12-01T20:00:00Z",
+      "demo_answer": "flag-C"
+    }
+  ],
+  "scoring": {
+    "first_points": 120,
+    "base_points": 100,
+    "decay": 1,
+    "floor": 1
+  },
+  "catalog_cases": [
+    {
+      "user_id": "u2",
+      "at": "2026-12-01T18:00:00Z",
+      "solved_tasks": [],
+      "open_tasks": [
+        "A"
+      ]
+    },
+    {
+      "user_id": "u3",
+      "at": "2026-12-01T18:09:00Z",
+      "solved_tasks": [
+        "A"
+      ],
+      "open_tasks": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "user_id": "u1",
+      "at": "2026-12-01T20:00:00Z",
+      "solved_tasks": [],
+      "open_tasks": [
+        "A",
+        "C"
+      ]
+    }
+  ],
+  "submit_cases": [
+    {
+      "case_id": "S2",
+      "event_id": "E1",
+      "task_id": "A",
+      "author_id": "u2",
+      "entry_id": "G2",
+      "received_at": "2026-12-01T18:01:02.300Z",
+      "ingress_id": "B",
+      "idempotency_key": "k2",
+      "answer": "flag-A",
+      "expected_http": 202
+    },
+    {
+      "case_id": "S1",
+      "event_id": "E1",
+      "task_id": "A",
+      "author_id": "u1",
+      "entry_id": "G1",
+      "received_at": "2026-12-01T18:01:02.100Z",
+      "ingress_id": "A",
+      "idempotency_key": "k1",
+      "answer": "flag-A",
+      "expected_http": 202
+    },
+    {
+      "case_id": "S3",
+      "event_id": "E1",
+      "task_id": "A",
+      "author_id": "u3",
+      "entry_id": "G2",
+      "received_at": "2026-12-01T18:01:03.000Z",
+      "ingress_id": "A",
+      "idempotency_key": "k3",
+      "answer": "flag-A",
+      "expected_http": 202
+    },
+    {
+      "case_id": "S4",
+      "event_id": "E1",
+      "task_id": "A",
+      "author_id": "u4",
+      "entry_id": "G3",
+      "received_at": "2026-12-01T18:01:04.000Z",
+      "ingress_id": "B",
+      "idempotency_key": "k4",
+      "answer": "incorrect",
+      "expected_http": 202
+    },
+    {
+      "case_id": "S5",
+      "event_id": "E1",
+      "task_id": "A",
+      "author_id": "u4",
+      "entry_id": "G3",
+      "received_at": "2026-12-01T18:01:05.000Z",
+      "ingress_id": "A",
+      "idempotency_key": "k5",
+      "answer": "flag-A",
+      "expected_http": 202
+    }
+  ],
+  "checked_facts": [
+    {
+      "event_id": "E1",
+      "task_id": "A",
+      "entry_id": "G2",
+      "submission_id": "S2",
+      "ingress_id": "B",
+      "received_at": "2026-12-01T18:01:02.300Z",
+      "correct": true
+    },
+    {
+      "event_id": "E1",
+      "task_id": "A",
+      "entry_id": "G1",
+      "submission_id": "S1",
+      "ingress_id": "A",
+      "received_at": "2026-12-01T18:01:02.100Z",
+      "correct": true
+    },
+    {
+      "event_id": "E1",
+      "task_id": "A",
+      "entry_id": "G2",
+      "submission_id": "S3",
+      "ingress_id": "A",
+      "received_at": "2026-12-01T18:01:03.000Z",
+      "correct": true
+    },
+    {
+      "event_id": "E1",
+      "task_id": "A",
+      "entry_id": "G3",
+      "submission_id": "S4",
+      "ingress_id": "B",
+      "received_at": "2026-12-01T18:01:04.000Z",
+      "correct": false
+    },
+    {
+      "event_id": "E1",
+      "task_id": "A",
+      "entry_id": "G3",
+      "submission_id": "S5",
+      "ingress_id": "A",
+      "received_at": "2026-12-01T18:01:05.000Z",
+      "correct": true
+    }
+  ],
+  "retry_case": {
+    "original_case_id": "S2",
+    "idempotency_key": "k2",
+    "same_receipt": true,
+    "additional_records": 0
+  },
+  "deadline_cases": [
+    {
+      "received_at": "2026-12-02T17:59:59.900Z",
+      "checked_at": "2026-12-02T18:00:02Z",
+      "eligible": true
+    },
+    {
+      "received_at": "2026-12-02T18:00:00Z",
+      "eligible": false
+    }
+  ],
+  "expected_after_each_fact": [
+    {
+      "after": "S2",
+      "first": "G2",
+      "points": {
+        "G2": 120
+      }
+    },
+    {
+      "after": "S1",
+      "first": "G1",
+      "points": {
+        "G1": 120,
+        "G2": 100
+      }
+    },
+    {
+      "after": "S3",
+      "first": "G1",
+      "points": {
+        "G1": 120,
+        "G2": 100
+      }
+    },
+    {
+      "after": "S4",
+      "first": "G1",
+      "points": {
+        "G1": 120,
+        "G2": 100
+      }
+    },
+    {
+      "after": "S5",
+      "first": "G1",
+      "points": {
+        "G1": 120,
+        "G2": 99,
+        "G3": 99
+      }
+    }
+  ],
+  "expected_final": {
+    "unique_solves": 3,
+    "rank": {
+      "G1": 1,
+      "G2": 2,
+      "G3": 2
+    },
+    "total_points": 318
+  }
+}

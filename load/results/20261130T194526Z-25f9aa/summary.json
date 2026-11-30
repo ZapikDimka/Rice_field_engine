@@ -1,0 +1,178 @@
+{
+  "run_id": "20261130T194526Z-25f9aa",
+  "project": "rice-p3-demo",
+  "profile": "scoring",
+  "evidence": "автономний",
+  "event": "P3-20261130T194526Z-25f9aa",
+  "thresholds": {
+    "read_p95_ms": 200,
+    "technical_error_fraction_exclusive": 0.01,
+    "dropped_iterations_max": 0,
+    "freshness_p95_seconds": 5
+  },
+  "p95_receipt_ms": null,
+  "drain_seconds": null,
+  "windows": [],
+  "environment": {
+    "host": {
+      "os": "Windows-10-10.0.19045-SP0",
+      "logical_cpu": 16,
+      "cpu_model": "AMD Ryzen 7 6800H with Radeon Graphics         ",
+      "ram_bytes": 16371564544,
+      "disks": [
+        {
+          "FriendlyName": "NVMe INTEL SSDPEKNU512GZ",
+          "MediaType": "SSD",
+          "BusType": "NVMe"
+        },
+        {
+          "FriendlyName": "M.2 SSD GTL POSEIDON 2Tb NVMe",
+          "MediaType": "SSD",
+          "BusType": "NVMe"
+        }
+      ],
+      "storage_note": null
+    },
+    "engine": {
+      "ServerVersion": "29.10.1",
+      "OSType": "linux",
+      "OperatingSystem": "Docker Desktop",
+      "Architecture": "x86_64",
+      "NCPU": 16,
+      "MemTotal": 8327667712,
+      "Driver": "overlay2"
+    },
+    "containers": {
+      "api-a": {
+        "image": "rice-p3-demo-app:local",
+        "image_id": "sha256:8c869e697e29f5e25ab8e4b1f0fb52d1c2be25fd82a87c21d92573253620fc6e",
+        "networks": [
+          "rice-p3-demo_default"
+        ],
+        "limits": {
+          "NanoCpus": 1000000000,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-p3-demo_default"
+        }
+      },
+      "api-db": {
+        "image": "rice-p3-demo-app:local",
+        "image_id": "sha256:8c869e697e29f5e25ab8e4b1f0fb52d1c2be25fd82a87c21d92573253620fc6e",
+        "networks": [
+          "rice-p3-demo_default"
+        ],
+        "limits": {
+          "NanoCpus": 1000000000,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-p3-demo_default"
+        }
+      },
+      "postgres": {
+        "image": "postgres:17.12-bookworm",
+        "image_id": "sha256:39d36505873241b90584a61078c0a3af0a226a363854fcc2d722a72ce7a00500",
+        "networks": [
+          "rice-p3-demo_default"
+        ],
+        "limits": {
+          "NanoCpus": 0,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-p3-demo_default"
+        }
+      },
+      "redis": {
+        "image": "redis:7.4.2-alpine",
+        "image_id": "sha256:8f5c54441eb93183170be8c9fc2d8e8275171a6866ca1b4ae682a2ced6a98889",
+        "networks": [
+          "rice-p3-demo_default"
+        ],
+        "limits": {
+          "NanoCpus": 0,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-p3-demo_default"
+        }
+      },
+      "publisher": {
+        "image": "rice-p3-demo-app:local",
+        "image_id": "sha256:8c869e697e29f5e25ab8e4b1f0fb52d1c2be25fd82a87c21d92573253620fc6e",
+        "networks": [
+          "rice-p3-demo_default"
+        ],
+        "limits": {
+          "NanoCpus": 0,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-p3-demo_default"
+        }
+      },
+      "k6": {
+        "image": "grafana/k6:1.0.0",
+        "image_id": "sha256:5f4ce38d0f255612e349585cc23fb25f94be405fdcc547ff284227ab6b4b8a14",
+        "networks": [
+          "rice-p3-demo_default"
+        ],
+        "limits": {
+          "NanoCpus": 0,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-p3-demo_default"
+        }
+      }
+    },
+    "compose_version": "5.8.1",
+    "git_commit": "Недоступно: ['git', 'rev-parse', '--verify', 'HEAD']: fatal: Needed a single revision ",
+    "git_status": "?? .dockerignore\n?? .env.example\n?? .gitignore\n?? Dockerfile\n?? README.md\n?? competition_engine/\n?? compose.yaml\n?? contracts/\n?? db/\n?? evidence/\n?? examples/\n?? load/\n?? requirements.txt\n?? tests/\n?? tools/",
+    "source_sha256": "7e7ad6046bf53654ac773e7b620ed9d4f91d48a07de65b6e0781265e3a7a22f5"
+  },
+  "generator": {
+    "placement": "контейнер у мережі Compose на тому самому Docker Engine",
+    "k6_version": "k6 v1.0.0 (commit/41b4984b75-dirty, go1.24.2, linux/amd64)"
+  },
+  "dataset": {
+    "seed": 613,
+    "entries": 500
+  },
+  "builds": [
+    {
+      "version": 2,
+      "build_publish_seconds": 0.06111339099993529
+    },
+    {
+      "version": 4,
+      "build_publish_seconds": 0.06336862800003473
+    },
+    {
+      "version": 6,
+      "build_publish_seconds": 0.07286816300006649
+    }
+  ],
+  "probe_snapshot": {
+    "version": 6,
+    "pages": 10,
+    "page_size": 50,
+    "rows": 500,
+    "content_sha256": "d653619c8f92ad0796d4c5be96f7af6af4a833be30bde1fe0b0e3b08469441e2"
+  },
+  "interrupted": "['docker', 'exec', '-i', 'f51ce7b135e5a51ffebd4c1105b7ab4ad274cd68051f6ebc16f328ca89dbf407', 'python']: Traceback (most recent call last):\n  File \"<stdin>\", line 216, in <module>\n  File \"<stdin>\", line 215, in <lambda>\n  File \"<stdin>\", line 182, in freshness\n  File \"<stdin>\", line 142, in wait_public\n  File \"<stdin>\", line 33, in page\n  File \"<stdin>\", line 25, in get\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 215, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 521, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 630, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 492, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 639, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 500: Internal Server Error "
+}

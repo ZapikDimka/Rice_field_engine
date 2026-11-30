@@ -1,0 +1,63 @@
+{
+  "receipt": {
+    "id": "S2",
+    "received_at": "2026-12-01T18:01:02.300Z",
+    "status": "pending",
+    "status_url": "/submissions/S2"
+  },
+  "context": {
+    "event_id": "E1",
+    "task_id": "A",
+    "entry_id": "G2",
+    "author_id": "u2",
+    "start_at": "2026-12-01T18:00:00Z",
+    "end_at": "2026-12-02T18:00:00Z",
+    "access_status": "open",
+    "module_key": "ctf",
+    "checker_type": "exact_flag_v1",
+    "checker_version": "1",
+    "config_version": 1
+  },
+  "progress": {
+    "event_id": "E1",
+    "entry_id": "G2",
+    "solved_tasks": [
+      "A"
+    ]
+  },
+  "leaderboard": {
+    "event_id": "E1",
+    "version": 5,
+    "built_at": "2026-12-01T18:01:09Z",
+    "final": false,
+    "page": 1,
+    "page_size": 50,
+    "total_entries": 3,
+    "rows": [
+      {
+        "entry_id": "G1",
+        "display_name": "Синя",
+        "points": 120,
+        "firsts": 1,
+        "solves": 1,
+        "rank": 1
+      },
+      {
+        "entry_id": "G2",
+        "display_name": "Зелена",
+        "points": 99,
+        "firsts": 0,
+        "solves": 1,
+        "rank": 2
+      },
+      {
+        "entry_id": "G3",
+        "display_name": "Жовта",
+        "points": 99,
+        "firsts": 0,
+        "solves": 1,
+        "rank": 2
+      }
+    ]
+  }
+}

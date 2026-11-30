@@ -1,0 +1,6 @@
+{"time": 1796068260.5916972, "service": "api-a", "cpu_percent": 2.76, "memory": "57.72MiB / 7.756GiB", "net_io": "26.1MB / 20.4MB", "block_io": "11.8MB / 0B"}
+{"time": 1796068261.0914998, "service": "api-a", "cpu_percent": 2.76, "memory": "57.72MiB / 7.756GiB", "net_io": "26.1MB / 20.4MB", "block_io": "11.8MB / 0B"}
+{"time": 1796068261.592017, "service": "api-a", "cpu_percent": 0.15, "memory": "57.72MiB / 7.756GiB", "net_io": "26.1MB / 20.4MB", "block_io": "11.8MB / 0B"}
+{"time": 1796068262.0913584, "service": "api-a", "cpu_percent": 0.15, "memory": "57.72MiB / 7.756GiB", "net_io": "26.1MB / 20.4MB", "block_io": "11.8MB / 0B"}
+{"time": 1796068262.5914042, "service": "api-a", "cpu_percent": 0.15, "memory": "57.72MiB / 7.756GiB", "net_io": "26.1MB / 20.4MB", "block_io": "11.8MB / 0B"}
+{"time": 1796068263.0917566, "service": "api-a", "cpu_percent": 0.15, "memory": "57.72MiB / 7.756GiB", "net_io": "26.1MB / 20.4MB", "block_io": "11.8MB / 0B"}

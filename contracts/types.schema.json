@@ -1,0 +1,1668 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Типи адресуються через #/$defs/Назва.",
+  "$defs": {
+    "EventMode": {
+      "type": "string",
+      "enum": [
+        "individual",
+        "team"
+      ]
+    },
+    "EntryKind": {
+      "type": "string",
+      "enum": [
+        "individual",
+        "team"
+      ]
+    },
+    "EventState": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "scheduled",
+        "live",
+        "finalizing",
+        "finished"
+      ]
+    },
+    "UnlockRule": {
+      "type": "string",
+      "enum": [
+        "at_start",
+        "after_solve",
+        "at_time"
+      ]
+    },
+    "SubmissionStatus": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "incorrect",
+        "correct",
+        "already_solved",
+        "processing_error"
+      ]
+    },
+    "ReasonCode": {
+      "type": "string",
+      "enum": [
+        "unauthenticated",
+        "forbidden",
+        "not_found",
+        "event_not_open",
+        "event_closed",
+        "task_locked",
+        "key_conflict",
+        "invalid_input",
+        "service_unavailable",
+        "registration_closed",
+        "invalid_prerequisite",
+        "invalid_transition",
+        "quota_exceeded"
+      ]
+    },
+    "RegistrationAction": {
+      "type": "string",
+      "enum": [
+        "individual",
+        "create_team",
+        "join_team"
+      ]
+    },
+    "AttachmentStatus": {
+      "type": "string",
+      "enum": [
+        "staged",
+        "ready",
+        "failed"
+      ]
+    },
+    "SnapshotStatus": {
+      "type": "string",
+      "enum": [
+        "building",
+        "ready"
+      ]
+    },
+    "AccessStatus": {
+      "type": "string",
+      "enum": [
+        "open",
+        "locked"
+      ]
+    },
+    "IngressStatus": {
+      "type": "string",
+      "enum": [
+        "accepting",
+        "draining",
+        "drained"
+      ]
+    },
+    "AccountRole": {
+      "type": "string",
+      "enum": [
+        "organizer",
+        "participant"
+      ]
+    },
+    "AuditAction": {
+      "type": "string",
+      "enum": [
+        "event_created",
+        "event_published",
+        "event_edited",
+        "task_saved",
+        "attachment_saved",
+        "team_joined",
+        "attempt_requeued",
+        "event_finalized"
+      ]
+    },
+    "ScoringConfig": {
+      "type": "object",
+      "properties": {
+        "first_points": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "base_points": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "decay": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "floor": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "first_points",
+        "base_points",
+        "decay",
+        "floor"
+      ],
+      "additionalProperties": false,
+      "description": "Бали CTF. floor ≤ base_points, first_points ≥ base_points. Поля фіксуються при публікації."
+    },
+    "CheckedSubmission": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "task_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "entry_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "submission_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "ingress_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "received_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "correct": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "event_id",
+        "task_id",
+        "entry_id",
+        "submission_id",
+        "ingress_id",
+        "received_at",
+        "correct"
+      ],
+      "additionalProperties": false,
+      "description": "Внутрішній факт після перевірки. Поля дослівно відповідають checked_facts у прикладі ТЗ."
+    },
+    "TaskAccessContext": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "task_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "entry_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "author_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "start_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "end_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "access_status": {
+          "$ref": "#/$defs/AccessStatus"
+        },
+        "module_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "checker_type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "checker_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "config_version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "event_id",
+        "task_id",
+        "entry_id",
+        "author_id",
+        "start_at",
+        "end_at",
+        "access_status",
+        "module_key",
+        "checker_type",
+        "checker_version",
+        "config_version"
+      ],
+      "additionalProperties": false,
+      "description": "Приватний результат перевірки прав та передумов на received_at."
+    },
+    "SolvedTaskSet": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "entry_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "solved_tasks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      },
+      "required": [
+        "event_id",
+        "entry_id",
+        "solved_tasks"
+      ],
+      "additionalProperties": false,
+      "description": "Читається з транзакційно підтверджених solves до публікації рейтингу."
+    },
+    "LoginRequest": {
+      "type": "object",
+      "properties": {
+        "login": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "password": {
+          "type": "string",
+          "minLength": 1,
+          "writeOnly": true
+        }
+      },
+      "required": [
+        "login",
+        "password"
+      ],
+      "additionalProperties": false
+    },
+    "SessionView": {
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "public_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "role": {
+          "$ref": "#/$defs/AccountRole"
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "user_id",
+        "public_name",
+        "role",
+        "timezone"
+      ],
+      "additionalProperties": false
+    },
+    "ZoneUpdate": {
+      "type": "object",
+      "properties": {
+        "timezone": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "timezone"
+      ],
+      "additionalProperties": false
+    },
+    "EventCreate": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "description": {
+          "type": "string"
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1
+        },
+        "start_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "end_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "mode": {
+          "$ref": "#/$defs/EventMode"
+        },
+        "module_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "title",
+        "description",
+        "timezone",
+        "start_at",
+        "end_at",
+        "mode",
+        "module_key"
+      ],
+      "additionalProperties": false
+    },
+    "EventEdit": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "description": {
+          "type": "string"
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1
+        },
+        "start_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "end_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "mode": {
+          "$ref": "#/$defs/EventMode"
+        },
+        "module_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "EventView": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "description": {
+          "type": "string"
+        },
+        "start_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "end_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mode": {
+          "$ref": "#/$defs/EventMode"
+        },
+        "state": {
+          "$ref": "#/$defs/EventState"
+        },
+        "module_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "config_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "module_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "event_id",
+        "title",
+        "description",
+        "start_at",
+        "end_at",
+        "timezone",
+        "mode",
+        "state",
+        "module_key",
+        "config_version",
+        "module_version"
+      ],
+      "additionalProperties": false
+    },
+    "TrackInput": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "TrackView": {
+      "type": "object",
+      "properties": {
+        "track_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "track_id",
+        "event_id",
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "TaskWrite": {
+      "type": "object",
+      "properties": {
+        "track_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "statement": {
+          "type": "string"
+        },
+        "checker_type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "checker_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "checker_config": {
+          "$ref": "#/$defs/CheckerInput"
+        },
+        "scoring_config": {
+          "$ref": "#/$defs/ScoringConfig"
+        },
+        "unlock_rule": {
+          "$ref": "#/$defs/UnlockRule"
+        },
+        "opens_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "prerequisite_task_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "track_id",
+        "title",
+        "statement",
+        "checker_type",
+        "checker_version",
+        "checker_config",
+        "scoring_config",
+        "unlock_rule"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "unlock_rule": {
+                "const": "at_time"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "opens_at"
+            ],
+            "properties": {
+              "opens_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "unlock_rule": {
+                "const": "after_solve"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "prerequisite_task_id"
+            ],
+            "properties": {
+              "prerequisite_task_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "unlock_rule": {
+                "const": "at_start"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "opens_at": {
+                "type": "null"
+              },
+              "prerequisite_task_id": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "unlock_rule": {
+                "const": "after_solve"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "opens_at": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "unlock_rule": {
+                "const": "at_time"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "prerequisite_task_id": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ],
+      "description": "Вбудований CTF та числовий приклад використовують CheckerInput; новий модуль публікує свою схему через ModuleRegistry і розширює варіанти checker_config."
+    },
+    "CheckerInput": {
+      "type": "object",
+      "properties": {
+        "expected_answer": {
+          "type": "string",
+          "minLength": 1,
+          "writeOnly": true
+        },
+        "absolute_tolerance": {
+          "type": "string",
+          "description": "Для numeric_v1. Невід’ємне десяткове число, типове значення 0."
+        }
+      },
+      "required": [
+        "expected_answer"
+      ],
+      "additionalProperties": false,
+      "description": "Демонстраційний CTF і числовий checker приймають еталон як текст; схема параметрів модуля задає його інтерпретацію."
+    },
+    "TaskTextEdit": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "statement": {
+          "type": "string"
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "ModuleView": {
+      "type": "object",
+      "properties": {
+        "module_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "checker_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "config_schema": {
+          "$ref": "#/$defs/SchemaDocument"
+        }
+      },
+      "required": [
+        "module_key",
+        "version",
+        "checker_types",
+        "config_schema"
+      ],
+      "additionalProperties": false
+    },
+    "SchemaDocument": {
+      "type": "object",
+      "description": "JSON Schema, яку зареєстрований модуль повертає для форми налаштувань."
+    },
+    "EntryRequest": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/RegistrationAction"
+        },
+        "display_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "invite_code": {
+          "type": "string",
+          "minLength": 1,
+          "writeOnly": true
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "create_team"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "display_name"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "join_team"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "invite_code"
+            ]
+          }
+        }
+      ]
+    },
+    "EntryView": {
+      "type": "object",
+      "properties": {
+        "entry_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "kind": {
+          "$ref": "#/$defs/EntryKind"
+        },
+        "display_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "entry_id",
+        "event_id",
+        "kind",
+        "display_name"
+      ],
+      "additionalProperties": false
+    },
+    "EntryRegistration": {
+      "type": "object",
+      "properties": {
+        "entry": {
+          "$ref": "#/$defs/EntryView"
+        },
+        "invite_code": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "entry"
+      ],
+      "additionalProperties": false,
+      "description": "Код повертається лише творцю команди в приватній відповіді."
+    },
+    "AttachmentView": {
+      "type": "object",
+      "properties": {
+        "attachment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "file_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "attachment_id",
+        "file_name",
+        "size_bytes"
+      ],
+      "additionalProperties": false
+    },
+    "AttachmentLink": {
+      "type": "object",
+      "properties": {
+        "download_url": {
+          "type": "string",
+          "format": "uri-reference"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "required": [
+        "download_url",
+        "expires_at"
+      ],
+      "additionalProperties": false
+    },
+    "TaskCard": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "task_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "unlock_rule": {
+          "$ref": "#/$defs/UnlockRule"
+        },
+        "opens_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "prerequisite_task_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "access_status": {
+          "$ref": "#/$defs/AccessStatus"
+        },
+        "unique_solves": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ordinary_value": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "event_id",
+        "task_id",
+        "title",
+        "unlock_rule",
+        "access_status",
+        "unique_solves",
+        "ordinary_value"
+      ],
+      "additionalProperties": false
+    },
+    "TaskDetail": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "$ref": "#/$defs/TaskCard"
+        },
+        "statement": {
+          "type": "string"
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AttachmentView"
+          }
+        },
+        "is_solved": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "card",
+        "is_solved"
+      ],
+      "additionalProperties": false,
+      "description": "Для закритого завдання відповідь містить картку з причиною. Умова та перелік файлів доступні після відкриття.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "card": {
+                "properties": {
+                  "access_status": {
+                    "const": "locked"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "statement"
+                  ]
+                },
+                {
+                  "required": [
+                    "attachments"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "TaskAdminView": {
+      "type": "object",
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "track_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "statement": {
+          "type": "string"
+        },
+        "unlock_rule": {
+          "$ref": "#/$defs/UnlockRule"
+        },
+        "opens_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "prerequisite_task_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "checker_type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "checker_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "scoring_config": {
+          "$ref": "#/$defs/ScoringConfig"
+        }
+      },
+      "required": [
+        "task_id",
+        "event_id",
+        "track_id",
+        "title",
+        "statement",
+        "unlock_rule",
+        "checker_type",
+        "checker_version",
+        "scoring_config"
+      ],
+      "additionalProperties": false
+    },
+    "SubmissionCreate": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "type": "string",
+          "minLength": 1,
+          "writeOnly": true
+        }
+      },
+      "required": [
+        "answer"
+      ],
+      "additionalProperties": false,
+      "description": "Публічне тіло запиту учасника. entry_id і серверні мітки визначає бекенд."
+    },
+    "SubmissionReceipt": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "received_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "status": {
+          "$ref": "#/$defs/SubmissionStatus"
+        },
+        "status_url": {
+          "type": "string",
+          "format": "uri-reference"
+        }
+      },
+      "required": [
+        "id",
+        "received_at",
+        "status",
+        "status_url"
+      ],
+      "additionalProperties": false,
+      "description": "id — публічне ім’я submission_id у квитанції ТЗ."
+    },
+    "SubmissionView": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "task_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "entry_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "author_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "received_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "status": {
+          "$ref": "#/$defs/SubmissionStatus"
+        }
+      },
+      "required": [
+        "id",
+        "task_id",
+        "entry_id",
+        "author_id",
+        "received_at",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "LeaderboardRow": {
+      "type": "object",
+      "properties": {
+        "entry_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "display_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "points": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "firsts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "solves": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rank": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "entry_id",
+        "display_name",
+        "points",
+        "firsts",
+        "solves",
+        "rank"
+      ],
+      "additionalProperties": false
+    },
+    "LeaderboardPage": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "built_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "final": {
+          "type": "boolean"
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "page_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "total_entries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LeaderboardRow"
+          }
+        }
+      },
+      "required": [
+        "event_id",
+        "version",
+        "built_at",
+        "final",
+        "page",
+        "page_size",
+        "total_entries",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "EventMonitor": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "pending_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "processing_error_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "oldest_pending_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "latest_snapshot_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "event_id",
+        "pending_count",
+        "processing_error_count",
+        "oldest_pending_at",
+        "latest_snapshot_at"
+      ],
+      "additionalProperties": false
+    },
+    "HealthView": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "ErrorResponse": {
+      "type": "object",
+      "properties": {
+        "reason_code": {
+          "$ref": "#/$defs/ReasonCode"
+        },
+        "message": {
+          "type": "string"
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "reason_code",
+        "message",
+        "request_id"
+      ],
+      "additionalProperties": false
+    },
+    "Events": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EventView"
+          }
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "Modules": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ModuleView"
+          }
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "TaskCards": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TaskCard"
+          }
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "MySubmissions": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SubmissionView"
+          }
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "ApplyResult": {
+      "type": "object",
+      "properties": {
+        "new_solve": {
+          "type": "boolean"
+        },
+        "winner_changed": {
+          "type": "boolean"
+        },
+        "unique_solves": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "new_solve",
+        "winner_changed",
+        "unique_solves"
+      ],
+      "additionalProperties": false,
+      "description": "Для хибного факту обидві ознаки false. Дані про новий залік належать транзакції worker."
+    },
+    "PreparedCtfAnswer": {
+      "type": "object",
+      "properties": {
+        "checker_type": {
+          "const": "exact_flag_v1"
+        },
+        "checker_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "key_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "digest": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "checker_type",
+        "checker_version",
+        "key_version",
+        "digest"
+      ],
+      "additionalProperties": false,
+      "description": "Приватне представлення підготовленої CTF-відповіді. В інших типів власна схема."
+    },
+    "PreparedNumericAnswer": {
+      "type": "object",
+      "properties": {
+        "checker_type": {
+          "const": "numeric_v1"
+        },
+        "checker_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "checker_type",
+        "checker_version",
+        "value"
+      ],
+      "additionalProperties": false,
+      "description": "Канонічне десяткове число у приватній черзі."
+    },
+    "PreparedAnswer": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/PreparedCtfAnswer"
+        },
+        {
+          "$ref": "#/$defs/PreparedNumericAnswer"
+        }
+      ]
+    },
+    "CtfTaskConfig": {
+      "type": "object",
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "module_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "module_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "checker_type": {
+          "const": "exact_flag_v1"
+        },
+        "checker_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "config_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "reference_digest": {
+          "type": "string"
+        },
+        "key_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "scoring_config": {
+          "$ref": "#/$defs/ScoringConfig"
+        }
+      },
+      "required": [
+        "task_id",
+        "module_key",
+        "module_version",
+        "checker_type",
+        "checker_version",
+        "config_version",
+        "reference_digest",
+        "key_version",
+        "scoring_config"
+      ],
+      "additionalProperties": false,
+      "description": "Приватна конфігурація демонстраційного CTF; еталонний відбиток у відповідь API не входить."
+    },
+    "NumericTaskConfig": {
+      "type": "object",
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "module_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "module_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "checker_type": {
+          "const": "numeric_v1"
+        },
+        "checker_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "config_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "expected_value": {
+          "type": "string"
+        },
+        "absolute_tolerance": {
+          "type": "string"
+        },
+        "scoring_config": {
+          "$ref": "#/$defs/ScoringConfig"
+        }
+      },
+      "required": [
+        "task_id",
+        "module_key",
+        "module_version",
+        "checker_type",
+        "checker_version",
+        "config_version",
+        "expected_value",
+        "absolute_tolerance",
+        "scoring_config"
+      ],
+      "additionalProperties": false,
+      "description": "Приватна конфігурація числового прикладу. Числа передаються як десятковий текст."
+    },
+    "StoredTaskConfig": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/CtfTaskConfig"
+        },
+        {
+          "$ref": "#/$defs/NumericTaskConfig"
+        }
+      ]
+    }
+  }
+}

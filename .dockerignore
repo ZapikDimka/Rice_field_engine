@@ -1,0 +1,9 @@
+.git
+.omp-input
+.venv
+.runtime
+evidence
+.env
+**/__pycache__
+.pytest_cache
+load/results
