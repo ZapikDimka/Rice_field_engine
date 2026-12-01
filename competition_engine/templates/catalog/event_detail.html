@@ -1,0 +1,47 @@
+{% extends "base.html" %}{% block title %}{{ event.title }}{% endblock %}
+{% block main %}
+{% set zone = user.timezone if user else event.timezone %}
+<h1>{{ event.title }}</h1>
+<p><span class="tag">{{ event.state.value }}</span> <span class="tag">{{ event.mode.value }}</span> <span class="tag">{{ event.module_key }} v{{ event.module_version }}</span>
+ · <a href="/events/{{ event.event_id }}/leaderboard/view">Рейтинг</a></p>
+<table><tr><th></th><th>Початок (включно)</th><th>Фініш (виключно)</th></tr>
+<tr><td>Ваш час ({{ zone }})</td><td>{{ event.start_at|local(zone) }}</td><td>{{ event.end_at|local(zone) }}</td></tr>
+<tr><td>Час події ({{ event.timezone }})</td><td>{{ event.start_at|local(event.timezone) }}</td><td>{{ event.end_at|local(event.timezone) }}</td></tr>
+<tr><td>UTC</td><td>{{ event.start_at|utc }}</td><td>{{ event.end_at|utc }}</td></tr></table>
+<pre>{{ event.description }}</pre>
+<p class="muted">Бали CTF: перший розв’язок — 120, далі вартість для решти max(1, 100 − (N − 2)), де N — кількість учасників заліку, що розв’язали завдання.</p>
+
+{% if invite_code %}<p class="note">Команду створено. Код запрошення (показується один раз): <strong><code>{{ invite_code }}</code></strong></p>{% endif %}
+
+{% if user and not is_owner %}<h2>Участь</h2>
+{% if entry %}<p>Ви берете участь як <strong>{{ entry.display_name }}</strong> ({{ entry.kind.value }}).</p>
+{% if registration_open %}<form method="post" action="/ui/events/{{ event.event_id }}/leave"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button>Вийти з {{ 'команди' if entry.kind.value == 'team' else 'події' }}</button></form>{% endif %}
+{% elif registration_open %}
+<form id="entry-form" class="stack" method="post" action="/ui/events/{{ event.event_id }}/entry"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+{% if event.mode.value == 'team' %}
+<label><span><input type="radio" name="action" value="create_team" checked> Створити команду</span></label>
+<label>Назва команди <input name="display_name" maxlength="200"></label>
+<label><span><input type="radio" name="action" value="join_team"> Приєднатися за кодом</span></label>
+<label>Код запрошення <input name="invite_code" autocomplete="off"></label>
+{% else %}<input type="hidden" name="action" value="individual">
+<label>Публічне ім’я в рейтингу (необов’язково) <input name="display_name" maxlength="200" placeholder="{{ user.public_name }}"></label>{% endif %}
+<button>Зареєструватися</button></form>
+<p class="muted">Склад фіксується на старті; до старту можна вийти й змінити команду.</p>
+{% else %}<p>Реєстрацію закрито: склад зафіксовано на старті.</p>{% endif %}{% endif %}
+
+{% if cards is not none %}<h2>Завдання</h2>
+{% for track in tracks %}<h3>{{ track.title }}</h3>
+<div class="scroll"><table><thead><tr><th>Завдання</th><th>Доступ</th><th>Розв’язань</th><th>Поточна вартість</th></tr></thead><tbody>
+{% for c in cards if track_of[c.task_id] == track.track_id %}<tr>
+<td>{% if c.access_status == AccessStatus.OPEN %}<a href="/ui/tasks/{{ c.task_id }}">{{ c.title }}</a>{% else %}{{ c.title }}{% endif %}</td>
+<td>{% if c.access_status == AccessStatus.OPEN %}<span class="open">відкрито</span>
+{% elif event.state.value == 'scheduled' %}<span class="locked">відкриється після старту {{ event.start_at|local(zone) }}</span>
+{% elif c.unlock_rule.value == 'at_time' %}<span class="locked">відкриється {{ c.opens_at|local(zone) }} ({{ c.opens_at|utc }})</span>
+{% elif c.unlock_rule.value == 'after_solve' %}<span class="locked">після розв’язання «{{ titles.get(c.prerequisite_task_id, c.prerequisite_task_id) }}»</span>
+{% else %}<span class="locked">закрито</span>{% endif %}</td>
+<td>{{ c.unique_solves }}</td><td>{% if c.unique_solves == 0 %}перший отримає 120{% elif c.unique_solves == 1 %}наступний отримає 100{% else %}{{ c.ordinary_value }}{% endif %}</td></tr>
+{% else %}<tr><td colspan="4">У напрямі немає завдань.</td></tr>{% endfor %}</tbody></table></div>
+{% endfor %}
+{% elif user and not is_owner %}<p class="muted">Каталог завдань доступний зареєстрованим учасникам.</p>{% endif %}
+{% if is_owner %}<p><a href="/ui/organizer/events/{{ event.event_id }}">Редагувати подію</a></p>{% endif %}
+{% endblock %}

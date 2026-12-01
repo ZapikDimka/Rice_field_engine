@@ -1,0 +1,88 @@
+# Каталог і доступ (учасник 1)
+
+Профіль `catalog` — автономний внесок учасника 1: облікові записи й сесії, події та їх публікація, участь і команди, напрями й завдання з трьома режимами відкриття, приватні файли за тимчасовими посиланнями, журнал аудиту. Власні PostgreSQL і S3-сховище; коду приймання та заліку цей профіль не запускає. Прогрес розв’язань для режиму `after_solve` дає тестова підміна `FixtureProgressReader` (`tests/doubles.py`) зі списків `solved_tasks` у `catalog_cases`.
+
+## Старт із чистої копії (PowerShell)
+
+Потрібні Docker Desktop (Linux containers) і Docker Compose. З кореня репозиторію:
+
+```powershell
+if (!(Test-Path .env)) { New-Item .env -ItemType File | Out-Null }
+foreach ($k in 'CATALOG_DB_PASSWORD','CATALOG_S3_SECRET','FLAG_HMAC_KEY','SESSION_SECRET','DEMO_PASSWORD') {
+  if (-not (Select-String -Path .env -Pattern "^$k=" -Quiet)) { "$k=$([guid]::NewGuid().ToString('N'))" | Add-Content .env -Encoding ascii }
+}
+$c = @('compose','-f','compose.catalog.yaml','-p','rice-catalog','--profile','catalog')
+docker @c up -d --build --wait api-a
+docker @c logs seed
+Start-Process 'http://127.0.0.1:18773/ui'
+```
+
+Входи демо: `org` (організатор події E1), `u1`–`u4` (учасники команд G1–G3 з фікстури), пароль — `DEMO_PASSWORD` з `.env`. Схема й seed виконуються до старту API; повторний `docker @c run --rm --no-deps seed` нічого не дублює. Подія E1 має час фікстури (1–2 грудня 2026 UTC). Копія з тими самими правилами, що стартує через N хвилин (для показу реєстрації та відкриття за часом):
+
+```powershell
+docker @c run --rm --no-deps seed python -m tests.profile.catalog_demo --event E2 --start-in-minutes 10
+```
+
+Порти лише на 127.0.0.1: API `CATALOG_PORT` (18773), сховище `CATALOG_FILES_PORT` (18779) — браузер завантажує байти напряму за підписаним посиланням, минаючи API. Мережа — `CATALOG_SUBNET` (типово `10.253.74.0/24`). `docker @c down` зберігає томи; `down -v` видаляє дані лише цього стенда.
+
+**Сховище.** Образи MinIO більше не публікуються в Docker Hub/Quay, тому сервіс `files` — SeaweedFS `3.97` (S3-сумісний, ТЗ §6 дозволяє «MinIO або сумісний образ із зафіксованою версією»). Єдина ідентичність має ключі з `.env`; анонімні, підроблені й прострочені запити отримують 403. `Content-Disposition: attachment` зберігається з об’єктом, бо SeaweedFS не виконує `response-content-disposition`.
+
+## Тести
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/test_catalog.ps1
+```
+
+Одноразовий проєкт зі свіжими PostgreSQL і сховищем: `check_contracts.py`, `tests/unit` (зокрема правила каталогу), потім `tests/integration/test_catalog_*.py`. У профілі scoring ці інтеграційні тести пропускаються (`requires_catalog`).
+
+| Перевірка | Де |
+|---|---|
+| Офіційні `catalog_cases`, межі вікна, сезонний час, цикли | `tests/unit/test_catalog_rules.py` |
+| Тимчасовий `ExactFlagChecker` проти `submit_cases`, JSON проти схеми | `tests/unit/test_catalog_ctf_and_types.py` |
+| T01 — змінює лише власник, коди відповіді, аудит із `X-Request-ID` | `test_catalog_api.py::test_t01_…` |
+| T02 — три режими відкриття, закрита картка без умови, файл лише за підписом, цикл і вікно блокують публікацію | `test_catalog_access.py::test_t02_…` |
+| T03 — прогрес команди спільний, особистий — ні | `test_catalog_access.py::test_t03_…` |
+| T04 — реєстрація закривається на старті, посилання обмежене `end_at`, той самий старт у трьох поясах | `test_catalog_access.py::test_t04_…` |
+
+## HTTP і сторінки
+
+JSON API — 20 операцій каталогу з `contracts/openapi.json` (ті самі `operationId`) плюс `/health/live`, `/health/ready`. Сесія — cookie `competition_session` (HttpOnly); CSRF — cookie `competition_csrf`, яку клієнт повертає в `X-CSRF-Token` (сервер порівнює з дайджестом у `user_sessions`). Помилки — `ErrorResponse` з кодами розділу 9 словника.
+
+HTML — під `/ui` (звичайні форми, без фонових запитів): каталог подій із входом, `event_detail`, `task_detail`, `organizer_dashboard`, `event_form` (форми `event-form`, `task-form`, `entry-form`, `attachment-form`). Час у формах організатора — місцевий час поясу події; неіснуючий або неоднозначний момент переходу сезонного часу відхиляється з варіантами в UTC.
+
+## Стик із компонентами колег
+
+```python
+from competition_engine.catalog.runtime import build_catalog
+catalog = build_catalog()                 # DEPLOYMENT_PROFILE=integrated → ProgressPort = ScoreLedger
+catalog_access = catalog.catalog_access   # CatalogAccessPort для приймання
+task_config_reader = catalog.task_config_reader
+session_service = catalog.session_service # resolve_user(cookie competition_session) → author_id
+```
+
+- **Учасник 2.** `resolve_access(task_id, author_id, received_at)` повертає `TaskAccessContext` з `access_status` на момент `received_at`; вікно `[start_at, end_at)` перевіряє приймання за полями контексту (до старту `access_status` теж `locked`, але правильний код — `event_not_open`). Помилки — `contracts.errors.DomainError` (`not_found`, `forbidden`) з готовим HTTP-статусом. Еталон — `task_config_reader.get_config(task_id, config_version)` → `CtfTaskConfig` (лише HMAC).
+- **`modules/ctf/checker.py` — тимчасовий.** Учасник 1 написав мінімальний `ExactFlagChecker`, бо збереження завдання потребує відбитка еталона. Правило exact_flag_v1: `answer.strip()`, регістр зберігається, UTF-8, HMAC-SHA256 з `FLAG_HMAC_KEY` (те саме `.strip()`, що в `tools/check_contracts.py`). Учасник 2 замінює файл своєю реалізацією; якщо правило зміниться — seed на чистій БД перерахує всі відбитки.
+- **Учасник 3.** Каталог читає `task_scores.unique_solves/ordinary_value` для карток завдань (в автономному профілі — підміна `tests/profile/catalog_external.sql`). `publish_event` встановлює `published_at` і вирівнює `tasks.config_version` з `events.config_version` — саме це перевіряє `ScoreLedger.apply_checked`.
+- **Порядок міграцій у спільній БД:** `competition_engine.catalog.migrate` (без `--standalone`) → intake → scoring (без `--standalone`).
+
+## Рішення та доповнення словника (на погодження команди)
+
+| Що | Чому |
+|---|---|
+| `contracts/errors.py` · `DomainError(reason_code, message)` з таблицею HTTP-статусів | порти не визначали спосіб повідомити про відмову; спільний тип замість імпорту внутрішніх класів каталогу |
+| `CompetitionModule.build_task_config(...)` у `contracts/modules.py` | контракт модуля не мав способу перетворити введений еталон на приватну конфігурацію |
+| `SessionService.authenticate` повертає `IssuedSession` (підклас `SessionView` із прихованими токенами); додано `verify_csrf`, `update_timezone` | токени для cookie мусять вийти з сервісу, тіло відповіді лишається `SessionView` |
+| `TaskCatalog.save_task(..., task_id=None)`, `replace_draft_task`, `edit_task_text`, `preview_task`, `create_track`, `list_tracks` | словник давав лише `save_task`; решта — імена `operationId` |
+| Стан події: зберігається `draft`/`scheduled` (і `finalizing`/`finished` від колег), у відповідях — похідний за часом (`live` після `start_at`) | **відкрите питання M2:** ніхто не записує `scheduled → live`, а видавець рейтингу вибирає `state IN ('live','finalizing')`. Варіанти: видавець бере `published_at IS NOT NULL AND start_at <= now()`, або окремий крок переводить стан |
+| Після публікації змінюються лише назва/опис події й тексти завдань (FR-05); `PUT /tasks/{id}`, нові напрями, завдання й вкладення — 409 `invalid_transition` | правила заліку зафіксовані версією |
+| Вкладення `failed` невидимі й не блокують публікацію; блокує лише `staged` | маршруту видалення вкладення немає |
+| Організатор не реєструється у власній події (403); реєстрація й вихід закриваються на `start_at` (D-04) | ТЗ §1, рішення D-04 |
+| Сторінки під `/ui`, додаткові шаблони `base.html`, `event_list.html`, `error.html` | словник не мав сторінки входу та каталогу подій |
+
+## P1 — стартовий пік
+
+Методика й запуск: [load/P1.md](../load/P1.md) (`py -3.12 load/p1.py --project <окремий проєкт>`). Перший автономний прогін 01.12.2026 і його межі: [evidence/catalog-p1.md](../evidence/catalog-p1.md). Коротко: видача посилань упирається в одне ядро API (~230–280/с; сплеск із 500 запитів ≈ 2 с), передачі з сховища до верху сітки без відмов (1 МБ × 800/с, 25 МБ × 64/с).
+
+## Ще не зроблено
+
+Повтор основних вікон посилань для підтвердження 3/3; паралельні контрольні прапори в P1 (лише на спільному стенді, M3); `evidence/` для T01–T04 з журналом тестового прогону.

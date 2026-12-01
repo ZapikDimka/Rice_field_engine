@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block title %}{{ detail.card.title }}{% endblock %}
+{% block main %}
+{% set zone = user.timezone %}
+<p><a href="/ui/events/{{ event.event_id }}">← {{ event.title }}</a></p>
+<h1>{{ detail.card.title }}{% if admin %} <span class="tag">попередній перегляд організатора</span>{% endif %}</h1>
+<p>Розв’язань: {{ detail.card.unique_solves }} · Поточна вартість для наступних: {% if detail.card.unique_solves == 0 %}перший отримає 120{% elif detail.card.unique_solves == 1 %}100{% else %}{{ detail.card.ordinary_value }}{% endif %}
+{% if detail.is_solved %} · <strong class="open">Уже зараховано вашій команді</strong>{% endif %}</p>
+{% if detail.card.access_status == AccessStatus.LOCKED %}
+<p class="note">Завдання ще закрите.
+{% if event.state.value == 'scheduled' %}Відкриється після старту: {{ event.start_at|local(zone) }} ({{ event.start_at|utc }}).
+{% elif detail.card.unlock_rule.value == 'at_time' %}Відкриється {{ detail.card.opens_at|local(zone) }} ({{ detail.card.opens_at|utc }}).
+{% elif detail.card.unlock_rule.value == 'after_solve' %}Потрібно спершу розв’язати «{{ prerequisite }}».{% endif %}</p>
+{% else %}
+<h2>Умова</h2><pre>{{ detail.statement }}</pre>
+<p class="muted">Перевірка exact_flag_v1: регістр має значення, пробіли й переведення рядка на краях ігноруються.</p>
+<h2>Файли</h2>
+{% for a in detail.attachments %}<form class="row" method="post" action="/ui/tasks/{{ detail.card.task_id }}/attachments/{{ a.attachment_id }}/download">
+<input type="hidden" name="csrf_token" value="{{ csrf }}"><span>{{ a.file_name }} · {{ a.size_bytes|size }}</span><button>Отримати посилання (5 хв)</button></form>
+{% else %}<p>Файлів немає.</p>{% endfor %}
+<p class="muted">Подання відповіді — форма профілю intake (submission-form).</p>
+{% endif %}
+{% if admin %}<h2>Налаштування (бачить лише власник)</h2>
+<p>{{ admin.checker_type }} v{{ admin.checker_version }} · відкриття: {{ admin.unlock_rule.value }} ·
+бали {{ admin.scoring_config.first_points }}/{{ admin.scoring_config.base_points }}/{{ admin.scoring_config.decay }}/{{ admin.scoring_config.floor }} · еталон зберігається лише як HMAC</p>
+{% for a, status in owner_attachments %}<p>{{ a.file_name }} · {{ a.size_bytes|size }} · <span class="tag">{{ status.value }}</span></p>{% endfor %}
+{% endif %}
+{% endblock %}

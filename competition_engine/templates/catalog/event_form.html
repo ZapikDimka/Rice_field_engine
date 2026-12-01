@@ -1,0 +1,57 @@
+{% extends "base.html" %}{% block title %}{{ event.title if event else 'Нова подія' }}{% endblock %}
+{% block main %}
+{% set draft = (not event) or event.state.value == 'draft' %}
+<p><a href="/ui/organizer">← Панель</a>{% if event %} · <a href="/ui/events/{{ event.event_id }}">Сторінка події</a>{% endif %}</p>
+<h1>{{ event.title if event else 'Нова подія' }}{% if event %} <span class="tag">{{ event.state.value }}</span>{% endif %}</h1>
+{% if publish_error %}<p class="error">{{ publish_error }}</p>{% endif %}
+
+<form id="event-form" class="stack" method="post" action="{{ '/ui/organizer/events/' ~ event.event_id if event else '/ui/organizer/events' }}">
+<input type="hidden" name="csrf_token" value="{{ csrf }}">
+<label>Назва <input name="title" maxlength="200" required value="{{ event.title if event }}"></label>
+<label>Опис <textarea name="description" rows="4">{{ event.description if event }}</textarea></label>
+{% if draft %}
+<label>Часовий пояс події (IANA) <input name="timezone" required value="{{ zone }}" placeholder="Europe/Kyiv"></label>
+<label>Початок — місцевий час події <input type="datetime-local" name="start_at" required value="{{ event.start_at|dtinput(zone) if event }}"></label>
+<label>Фініш — місцевий час події <input type="datetime-local" name="end_at" required value="{{ event.end_at|dtinput(zone) if event }}"></label>
+{% if event %}<p class="muted">UTC: {{ event.start_at|utc }} — {{ event.end_at|utc }}</p>{% endif %}
+<label>Режим <select name="mode">{% for m in ['team', 'individual'] %}<option value="{{ m }}" {{ 'selected' if event and event.mode.value == m }}>{{ m }}</option>{% endfor %}</select></label>
+<label>Тематичний модуль <select name="module_key">{% for m in modules %}<option value="{{ m.module_key }}">{{ m.module_key }} v{{ m.version }}</option>{% endfor %}</select></label>
+{% else %}<p class="muted">Подію опубліковано: розклад і правила заліку зафіксовані (версія {{ event.config_version }}). Змінюються лише назва, опис і тексти завдань.</p>{% endif %}
+<button>{{ 'Зберегти' if event else 'Створити чернетку' }}</button></form>
+
+{% if event %}
+<h2>Напрями й завдання</h2>
+{% for track in tracks %}<h3>{{ track.title }}</h3>
+{% for t in tasks if t.track_id == track.track_id %}
+<fieldset><legend><a href="/ui/tasks/{{ t.task_id }}">{{ t.title }}</a> · {{ t.unlock_rule.value }}{% if t.opens_at %} · {{ t.opens_at|local(event.timezone) }} ({{ t.opens_at|utc }}){% endif %}{% if t.prerequisite_task_id %} · після «{{ (tasks|selectattr('task_id', 'equalto', t.prerequisite_task_id)|first).title }}»{% endif %}</legend>
+<form class="stack" method="post" action="/ui/organizer/tasks/{{ t.task_id }}/text"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+<label>Назва <input name="title" value="{{ t.title }}" maxlength="200" required></label>
+<label>Умова <textarea name="statement" rows="3">{{ t.statement }}</textarea></label><button>Зберегти тексти</button></form>
+{% for a, status in attachments[t.task_id] %}<p>{{ a.file_name }} · {{ a.size_bytes|size }} · <span class="tag">{{ status.value }}</span></p>{% endfor %}
+{% if draft %}<form id="attachment-form" class="row" method="post" enctype="multipart/form-data" action="/ui/organizer/tasks/{{ t.task_id }}/attachments">
+<input type="hidden" name="csrf_token" value="{{ csrf }}"><input type="file" name="file" required><button>Додати файл</button></form>{% endif %}
+</fieldset>{% else %}<p class="muted">Завдань немає.</p>{% endfor %}
+{% endfor %}
+
+{% if draft %}
+<form class="row" method="post" action="/ui/organizer/events/{{ event.event_id }}/tracks"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+<label>Новий напрям <input name="title" maxlength="200" required></label><button>Додати напрям</button></form>
+{% if tracks %}<h3>Нове завдання</h3>
+<form id="task-form" class="stack" method="post" action="/ui/organizer/events/{{ event.event_id }}/tasks"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+<label>Напрям <select name="track_id">{% for track in tracks %}<option value="{{ track.track_id }}">{{ track.title }}</option>{% endfor %}</select></label>
+<label>Назва <input name="title" maxlength="200" required></label>
+<label>Умова <textarea name="statement" rows="4"></textarea></label>
+<label>Тип перевірки <select name="checker_type">{% for m in modules if m.module_key == event.module_key %}{% for c in m.checker_types %}<option>{{ c }}</option>{% endfor %}{% endfor %}</select></label>
+<input type="hidden" name="checker_version" value="1">
+<label>Еталонна відповідь (зберігається лише як HMAC) <input name="expected_answer" required autocomplete="off"></label>
+<label>Відкриття <select name="unlock_rule"><option value="at_start">зі старту</option><option value="at_time">за часом</option><option value="after_solve">після розв’язання попереднього</option></select></label>
+<label>Час відкриття — місцевий час події ({{ event.timezone }}) <input type="datetime-local" name="opens_at"></label>
+<label>Попереднє завдання <select name="prerequisite_task_id"><option value="">—</option>{% for t in tasks %}<option value="{{ t.task_id }}">{{ t.title }}</option>{% endfor %}</select></label>
+<p class="muted">Бали: {{ scoring.first_points }} першому, {{ scoring.base_points }} другому, −{{ scoring.decay }} за кожного наступного, мінімум {{ scoring.floor }}.</p>
+<button>Додати завдання</button></form>{% endif %}
+
+<form method="post" action="/ui/organizer/events/{{ event.event_id }}/publish"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+<p>Публікація перевіряє вікно, часи відкриття, перевірки, вкладення та цикли передумов і фіксує правила.</p>
+<button>Опублікувати</button></form>
+{% endif %}{% endif %}
+{% endblock %}
