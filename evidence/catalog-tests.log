@@ -1,0 +1,128 @@
+Профіль catalog · 2026-12-02T19:06:25Z · git f8a6c9e87fdc032121435bf3701bf81b2fe54029 · робоче дерево: чисте
+Одноразовий проєкт rice-catalog-test-4addf7973da1, свіжі томи PostgreSQL і SeaweedFS.
+
+$ docker compose -f compose.catalog.yaml -p rice-catalog-test-4addf7973da1 --profile catalog run --rm --no-deps migrate
+ Container rice-catalog-test-4addf7973da1-migrate-run-8df424931dc9 Creating 
+ Container rice-catalog-test-4addf7973da1-migrate-run-8df424931dc9 Created 
+[exit 0]
+
+$ docker compose -f compose.catalog.yaml -p rice-catalog-test-4addf7973da1 --profile catalog run --rm --no-deps -e S3_ENDPOINT_PUBLIC=http://files:9000 migrate python tools/check_contracts.py
+ Container rice-catalog-test-4addf7973da1-migrate-run-501c85523eef Creating 
+ Container rice-catalog-test-4addf7973da1-migrate-run-501c85523eef Created 
+OK: 28 HTTP operations, 57 types, 15 database entities, 30 classes and ports. Fixture total: 318.
+Verified contract data and independent reference calculations. Runtime and load tests are separate.
+[exit 0]
+
+$ docker compose -f compose.catalog.yaml -p rice-catalog-test-4addf7973da1 --profile catalog run --rm --no-deps -e S3_ENDPOINT_PUBLIC=http://files:9000 migrate python -m pytest -v -p no:cacheprovider tests/unit
+ Container rice-catalog-test-4addf7973da1-migrate-run-ef68b63f882d Creating 
+ Container rice-catalog-test-4addf7973da1-migrate-run-ef68b63f882d Created 
+============================= test session starts ==============================
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.7.0 -- /usr/local/bin/python
+rootdir: /app
+plugins: anyio-4.16.0
+collecting ... collected 50 items
+
+tests/unit/test_catalog_ctf_and_types.py::test_normalization_strips_edges_keeps_case_and_inner_text PASSED [  2%]
+tests/unit/test_catalog_ctf_and_types.py::test_official_submit_cases_agree_with_fixture PASSED [  4%]
+tests/unit/test_catalog_ctf_and_types.py::test_private_config_never_contains_raw_answer_and_matches_schema PASSED [  6%]
+tests/unit/test_catalog_ctf_and_types.py::test_module_rejects_foreign_checker_settings PASSED [  8%]
+tests/unit/test_catalog_ctf_and_types.py::test_password_hash_round_trip PASSED [ 10%]
+tests/unit/test_catalog_ctf_and_types.py::test_clean_file_name[../../etc/passwd-passwd] PASSED [ 12%]
+tests/unit/test_catalog_ctf_and_types.py::test_clean_file_name[C:\\temp\\dump.pcap-dump.pcap] PASSED [ 14%]
+tests/unit/test_catalog_ctf_and_types.py::test_clean_file_name[.hidden-hidden] PASSED [ 16%]
+tests/unit/test_catalog_ctf_and_types.py::test_clean_file_name[-attachment.bin] PASSED [ 18%]
+tests/unit/test_catalog_ctf_and_types.py::test_clean_file_name[a\x00b.txt-ab.txt] PASSED [ 20%]
+tests/unit/test_catalog_ctf_and_types.py::test_clean_file_name[\u0437\u0432\u0456\u0442.zip-\u0437\u0432\u0456\u0442.zip] PASSED [ 22%]
+tests/unit/test_catalog_ctf_and_types.py::test_catalog_models_emit_schema_valid_json PASSED [ 24%]
+tests/unit/test_catalog_ctf_and_types.py::test_task_write_unlock_fields_match_schema_conditions PASSED [ 26%]
+tests/unit/test_catalog_ctf_and_types.py::test_locked_detail_cannot_carry_statement_and_edits_need_a_field PASSED [ 28%]
+tests/unit/test_catalog_rules.py::test_official_catalog_cases[u2@2026-12-01T18:00:00Z] PASSED [ 30%]
+tests/unit/test_catalog_rules.py::test_official_catalog_cases[u3@2026-12-01T18:09:00Z] PASSED [ 32%]
+tests/unit/test_catalog_rules.py::test_official_catalog_cases[u1@2026-12-01T20:00:00Z] PASSED [ 34%]
+tests/unit/test_catalog_rules.py::test_window_boundaries_are_start_inclusive_and_opens_at_inclusive PASSED [ 36%]
+tests/unit/test_catalog_rules.py::test_unpublished_event_opens_nothing_and_prerequisite_needs_solve PASSED [ 38%]
+tests/unit/test_catalog_rules.py::test_effective_state_follows_clock_but_keeps_explicit_states PASSED [ 40%]
+tests/unit/test_catalog_rules.py::test_find_cycle[graph0-None] PASSED    [ 42%]
+tests/unit/test_catalog_rules.py::test_find_cycle[graph1-cycle1] PASSED  [ 44%]
+tests/unit/test_catalog_rules.py::test_find_cycle[graph2-cycle2] PASSED  [ 46%]
+tests/unit/test_catalog_rules.py::test_find_cycle[graph3-None] PASSED    [ 48%]
+tests/unit/test_catalog_rules.py::test_find_cycle[graph4-None] PASSED    [ 50%]
+tests/unit/test_catalog_rules.py::test_one_global_start_in_three_zones[Europe/Kyiv-local0] PASSED [ 52%]
+tests/unit/test_catalog_rules.py::test_one_global_start_in_three_zones[America/New_York-local1] PASSED [ 54%]
+tests/unit/test_catalog_rules.py::test_one_global_start_in_three_zones[Asia/Tokyo-local2] PASSED [ 56%]
+tests/unit/test_catalog_rules.py::test_one_global_start_in_three_zones[UTC-local3] PASSED [ 58%]
+tests/unit/test_catalog_rules.py::test_daylight_saving_gap_and_overlap_are_rejected_with_utc_options PASSED [ 60%]
+tests/unit/test_catalog_rules.py::test_unknown_zone_is_invalid_input PASSED [ 62%]
+tests/unit/test_catalog_rules.py::test_every_reason_code_has_http_status PASSED [ 64%]
+tests/unit/test_ctf_scoring.py::test_t06_demo_scores[0-0-0] PASSED       [ 66%]
+tests/unit/test_ctf_scoring.py::test_t06_demo_scores[1-120-0] PASSED     [ 68%]
+tests/unit/test_ctf_scoring.py::test_t06_demo_scores[2-120-100] PASSED   [ 70%]
+tests/unit/test_ctf_scoring.py::test_t06_demo_scores[3-120-99] PASSED    [ 72%]
+tests/unit/test_ctf_scoring.py::test_t06_demo_scores[4-120-98] PASSED    [ 74%]
+tests/unit/test_ctf_scoring.py::test_t06_demo_scores[5-120-97] PASSED    [ 76%]
+tests/unit/test_ctf_scoring.py::test_t06_demo_scores[100-120-2] PASSED   [ 78%]
+tests/unit/test_ctf_scoring.py::test_t06_demo_scores[101-120-1] PASSED   [ 80%]
+tests/unit/test_ctf_scoring.py::test_t06_demo_scores[102-120-1] PASSED   [ 82%]
+tests/unit/test_ctf_scoring.py::test_t06_demo_scores[100000-120-1] PASSED [ 84%]
+tests/unit/test_ctf_scoring.py::test_policy_uses_all_published_parameters PASSED [ 86%]
+tests/unit/test_ctf_scoring.py::test_invalid_policy_is_not_published[change0] PASSED [ 88%]
+tests/unit/test_ctf_scoring.py::test_invalid_policy_is_not_published[change1] PASSED [ 90%]
+tests/unit/test_ctf_scoring.py::test_invalid_policy_is_not_published[change2] PASSED [ 92%]
+tests/unit/test_ctf_scoring.py::test_invalid_policy_is_not_published[change3] PASSED [ 94%]
+tests/unit/test_ctf_scoring.py::test_invalid_policy_is_not_published[change4] PASSED [ 96%]
+tests/unit/test_scoring_types.py::test_boundary_models_emit_canonical_json PASSED [ 98%]
+tests/unit/test_scoring_types.py::test_timestamp_accepts_aware_python_datetime_and_only_utc_wire_format PASSED [100%]
+
+============================== 50 passed in 0.54s ==============================
+[exit 0]
+
+$ docker compose -f compose.catalog.yaml -p rice-catalog-test-4addf7973da1 --profile catalog run --rm --no-deps -e S3_ENDPOINT_PUBLIC=http://files:9000 migrate python -m pytest -v -rA -p no:cacheprovider tests/integration/test_catalog_api.py tests/integration/test_catalog_access.py
+ Container rice-catalog-test-4addf7973da1-migrate-run-8fb2a7b07895 Creating 
+ Container rice-catalog-test-4addf7973da1-migrate-run-8fb2a7b07895 Created 
+============================= test session starts ==============================
+platform linux -- Python 3.12.10, pytest-8.3.5, pluggy-1.7.0 -- /usr/local/bin/python
+rootdir: /app
+plugins: anyio-4.16.0
+collecting ... collected 14 items
+
+tests/integration/test_catalog_api.py::test_sessions_cookies_csrf_and_timezone PASSED [  7%]
+tests/integration/test_catalog_api.py::test_t01_only_owner_changes_and_audit_keeps_request_ids PASSED [ 14%]
+tests/integration/test_catalog_api.py::test_registration_teams_and_invites PASSED [ 21%]
+tests/integration/test_catalog_api.py::test_modules_are_listed_for_organizers_only PASSED [ 28%]
+tests/integration/test_catalog_api.py::test_html_forms_use_event_timezone_and_csrf PASSED [ 35%]
+tests/integration/test_catalog_api.py::test_live_event_page_shows_team_progress_in_html PASSED [ 42%]
+tests/integration/test_catalog_access.py::test_t02_three_unlock_modes_and_locked_detail_hides_content PASSED [ 50%]
+tests/integration/test_catalog_access.py::test_t02_files_need_open_task_and_signed_url PASSED [ 57%]
+tests/integration/test_catalog_access.py::test_t02_prerequisite_cycle_and_window_block_publication PASSED [ 64%]
+tests/integration/test_catalog_access.py::test_t03_team_shares_progress_and_individuals_do_not PASSED [ 71%]
+tests/integration/test_catalog_access.py::test_resolve_access_matches_boundary_contract PASSED [ 78%]
+tests/integration/test_catalog_access.py::test_t04_registration_link_and_access_boundaries PASSED [ 85%]
+tests/integration/test_catalog_access.py::test_t04_same_start_shown_in_each_viewer_zone PASSED [ 92%]
+tests/integration/test_catalog_access.py::test_quota_and_failed_storage_do_not_publish_broken_files PASSED [100%]
+
+=============================== warnings summary ===============================
+../usr/local/lib/python3.12/site-packages/starlette/testclient.py:37
+  /usr/local/lib/python3.12/site-packages/starlette/testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/integration/test_catalog_api.py::test_sessions_cookies_csrf_and_timezone
+PASSED tests/integration/test_catalog_api.py::test_t01_only_owner_changes_and_audit_keeps_request_ids
+PASSED tests/integration/test_catalog_api.py::test_registration_teams_and_invites
+PASSED tests/integration/test_catalog_api.py::test_modules_are_listed_for_organizers_only
+PASSED tests/integration/test_catalog_api.py::test_html_forms_use_event_timezone_and_csrf
+PASSED tests/integration/test_catalog_api.py::test_live_event_page_shows_team_progress_in_html
+PASSED tests/integration/test_catalog_access.py::test_t02_three_unlock_modes_and_locked_detail_hides_content
+PASSED tests/integration/test_catalog_access.py::test_t02_files_need_open_task_and_signed_url
+PASSED tests/integration/test_catalog_access.py::test_t02_prerequisite_cycle_and_window_block_publication
+PASSED tests/integration/test_catalog_access.py::test_t03_team_shares_progress_and_individuals_do_not
+PASSED tests/integration/test_catalog_access.py::test_resolve_access_matches_boundary_contract
+PASSED tests/integration/test_catalog_access.py::test_t04_registration_link_and_access_boundaries
+PASSED tests/integration/test_catalog_access.py::test_t04_same_start_shown_in_each_viewer_zone
+PASSED tests/integration/test_catalog_access.py::test_quota_and_failed_storage_do_not_publish_broken_files
+======================== 14 passed, 1 warning in 4.87s =========================
+[exit 0]
+
+image sha256:8b72c73312aec1389f6d8d08432b4478d647c6b0dab2fbe5f65518d70fcad9e5
