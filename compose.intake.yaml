@@ -1,0 +1,90 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: competition
+      POSTGRES_PASSWORD: competition
+      POSTGRES_DB: competition_intake
+    ports:
+      - "5433:5432"
+    volumes:
+      - intake_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U competition -d competition_intake"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
+
+  api-a:
+    build: .
+    environment:
+      DEPLOYMENT_PROFILE: intake
+      INGRESS_ID: A
+      DATABASE_URL: postgresql+asyncpg://competition:competition@postgres:5432/competition_intake
+      DB_POOL_SIZE: 10
+      FLAG_HMAC_KEY: dev-flag-hmac-secret-key-change-me
+      FLAG_HMAC_KEY_VERSION: v1
+      REQUEST_HMAC_KEY: dev-request-fingerprint-secret-key-change-me
+      SESSION_SECRET: dev-session-secret-key-change-me
+      WORKER_BATCH_SIZE: 16
+      WORKER_MAX_RETRIES: 3
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready')"]
+      interval: 3s
+      timeout: 3s
+      retries: 5
+
+  api-b:
+    build: .
+    environment:
+      DEPLOYMENT_PROFILE: intake
+      INGRESS_ID: B
+      DATABASE_URL: postgresql+asyncpg://competition:competition@postgres:5432/competition_intake
+      DB_POOL_SIZE: 10
+      FLAG_HMAC_KEY: dev-flag-hmac-secret-key-change-me
+      FLAG_HMAC_KEY_VERSION: v1
+      REQUEST_HMAC_KEY: dev-request-fingerprint-secret-key-change-me
+      SESSION_SECRET: dev-session-secret-key-change-me
+      WORKER_BATCH_SIZE: 16
+      WORKER_MAX_RETRIES: 3
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready')"]
+      interval: 3s
+      timeout: 3s
+      retries: 5
+
+  worker:
+    build: .
+    command: ["python", "-m", "competition_engine.intake.worker_entrypoint"]
+    environment:
+      DEPLOYMENT_PROFILE: intake
+      DATABASE_URL: postgresql+asyncpg://competition:competition@postgres:5432/competition_intake
+      DB_POOL_SIZE: 5
+      FLAG_HMAC_KEY: dev-flag-hmac-secret-key-change-me
+      FLAG_HMAC_KEY_VERSION: v1
+      WORKER_BATCH_SIZE: 16
+      WORKER_MAX_RETRIES: 3
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  gateway:
+    image: nginx:1.27-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx.intake.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      api-a:
+        condition: service_healthy
+      api-b:
+        condition: service_healthy
+
+volumes:
+  intake_pgdata:
