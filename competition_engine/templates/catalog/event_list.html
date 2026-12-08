@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Каталог подій{% endblock %}
+{% block main %}
+{% if not user %}<h1>Вхід</h1>
+<form class="stack" method="post" action="/ui/login">
+<label>Логін <input name="login" autocomplete="username" required></label>
+<label>Пароль <input name="password" type="password" autocomplete="current-password" required></label>
+<button>Увійти</button></form>
+{% else %}
+<form class="row" method="post" action="/ui/me/timezone"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+<label>Мій часовий пояс (IANA) <input name="timezone" value="{{ user.timezone }}" placeholder="Europe/Kyiv" required></label>
+<button>Зберегти</button></form>{% endif %}
+<h1>Каталог подій</h1>
+{% set zone = user.timezone if user else 'UTC' %}
+<div class="scroll"><table><thead><tr><th>Назва</th><th>Стан</th><th>Пояс події</th><th>Початок</th><th>Фініш</th></tr></thead><tbody>
+{% for e in events %}<tr><td><a href="/ui/events/{{ e.event_id }}">{{ e.title }}</a> <span class="tag">{{ e.mode.value }}</span></td>
+<td>{{ e.state.value }}</td><td>{{ e.timezone }}</td>
+<td>{{ e.start_at|local(zone) }}<br><span class="muted">{{ e.start_at|utc }}</span></td>
+<td>{{ e.end_at|local(zone) }}<br><span class="muted">{{ e.end_at|utc }}</span></td></tr>
+{% else %}<tr><td colspan="5">Опублікованих подій немає.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

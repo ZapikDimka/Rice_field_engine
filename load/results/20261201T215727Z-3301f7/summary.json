@@ -1,0 +1,3470 @@
+{
+  "run_id": "20261201T215727Z-3301f7",
+  "project": "rice-catalog-p1",
+  "profile": "catalog",
+  "evidence": "автономний",
+  "event": "P1-20261201T215727Z-3301f7",
+  "thresholds": {
+    "link_p95_ms": 500,
+    "ttfb_p95_ms": 1000,
+    "technical_error_fraction_exclusive": 0.01,
+    "dropped_iterations_max": 0,
+    "size_mismatch_max": 0
+  },
+  "main_seconds": 20,
+  "windows": [
+    {
+      "phase": "burst",
+      "kind": "link",
+      "executor": "burst",
+      "target": "popular",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 1,
+      "target_rate": 0,
+      "seconds": 0,
+      "planned": 500,
+      "starts": 500,
+      "completed": 500,
+      "successes": 500,
+      "started_rps": 11904.761904761905,
+      "achieved_rps": 233.7540906965872,
+      "p50_ms": 2021.031732,
+      "p95_ms": 2095.5563276999997,
+      "max_ms": 2096.937371,
+      "ttfb_p50_ms": 2015.1780119999999,
+      "ttfb_p95_ms": 2092.38014935,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 2.139,
+      "start_spread_seconds": 0.042,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 5,
+          "mean_cpu_percent": 84.788,
+          "max_cpu_percent": 101.04
+        },
+        "postgres": {
+          "samples": 5,
+          "mean_cpu_percent": 12.690000000000001,
+          "max_cpu_percent": 20.83
+        },
+        "files": {
+          "samples": 5,
+          "mean_cpu_percent": 12.436,
+          "max_cpu_percent": 30.06
+        },
+        "k6": {
+          "samples": 5,
+          "mean_cpu_percent": 80.062,
+          "max_cpu_percent": 199.49
+        }
+      },
+      "passed": false,
+      "raw_k6": "burst-link-link-popular-0-1.log"
+    },
+    {
+      "phase": "burst",
+      "kind": "link",
+      "executor": "burst",
+      "target": "distinct",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 1,
+      "target_rate": 0,
+      "seconds": 0,
+      "planned": 500,
+      "starts": 500,
+      "completed": 500,
+      "successes": 500,
+      "started_rps": 14285.714285714284,
+      "achieved_rps": 223.01516503122212,
+      "p50_ms": 2128.724993,
+      "p95_ms": 2202.0899096999997,
+      "max_ms": 2206.896698,
+      "ttfb_p50_ms": 2124.484044,
+      "ttfb_p95_ms": 2199.7126341000003,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 2.242,
+      "start_spread_seconds": 0.035,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 4,
+          "mean_cpu_percent": 47.535000000000004,
+          "max_cpu_percent": 102.29
+        },
+        "postgres": {
+          "samples": 4,
+          "mean_cpu_percent": 9.205,
+          "max_cpu_percent": 19.45
+        },
+        "files": {
+          "samples": 4,
+          "mean_cpu_percent": 1.1549999999999998,
+          "max_cpu_percent": 2.32
+        },
+        "k6": {
+          "samples": 4,
+          "mean_cpu_percent": 109.15499999999999,
+          "max_cpu_percent": 216.39
+        }
+      },
+      "passed": false,
+      "raw_k6": "burst-link-link-distinct-0-1.log"
+    },
+    {
+      "phase": "burst",
+      "kind": "link",
+      "executor": "burst",
+      "target": "distinct",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 2,
+      "target_rate": 0,
+      "seconds": 0,
+      "planned": 500,
+      "starts": 500,
+      "completed": 500,
+      "successes": 500,
+      "started_rps": 15151.51515151515,
+      "achieved_rps": 240.96385542168673,
+      "p50_ms": 1965.617499,
+      "p95_ms": 2039.216514,
+      "max_ms": 2041.532025,
+      "ttfb_p50_ms": 1962.4511324999999,
+      "ttfb_p95_ms": 2036.14973455,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 2.075,
+      "start_spread_seconds": 0.033,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 4,
+          "mean_cpu_percent": 35.5475,
+          "max_cpu_percent": 103.43
+        },
+        "postgres": {
+          "samples": 4,
+          "mean_cpu_percent": 7.125,
+          "max_cpu_percent": 18.69
+        },
+        "files": {
+          "samples": 4,
+          "mean_cpu_percent": 1.4175,
+          "max_cpu_percent": 2.56
+        },
+        "k6": {
+          "samples": 4,
+          "mean_cpu_percent": 102.56,
+          "max_cpu_percent": 203.57
+        }
+      },
+      "passed": false,
+      "raw_k6": "burst-link-link-distinct-0-2.log"
+    },
+    {
+      "phase": "burst",
+      "kind": "link",
+      "executor": "burst",
+      "target": "popular",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 2,
+      "target_rate": 0,
+      "seconds": 0,
+      "planned": 500,
+      "starts": 500,
+      "completed": 500,
+      "successes": 500,
+      "started_rps": 15625.0,
+      "achieved_rps": 237.52969121140143,
+      "p50_ms": 2005.365192,
+      "p95_ms": 2061.0518512,
+      "max_ms": 2073.555997,
+      "ttfb_p50_ms": 2002.0997655,
+      "ttfb_p95_ms": 2058.22510265,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 2.105,
+      "start_spread_seconds": 0.032,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 4,
+          "mean_cpu_percent": 46.725,
+          "max_cpu_percent": 93.25
+        },
+        "postgres": {
+          "samples": 4,
+          "mean_cpu_percent": 11.25,
+          "max_cpu_percent": 14.86
+        },
+        "files": {
+          "samples": 4,
+          "mean_cpu_percent": 0.925,
+          "max_cpu_percent": 1.71
+        },
+        "k6": {
+          "samples": 4,
+          "mean_cpu_percent": 101.345,
+          "max_cpu_percent": 158.14
+        }
+      },
+      "passed": false,
+      "raw_k6": "burst-link-link-popular-0-2.log"
+    },
+    {
+      "phase": "burst",
+      "kind": "link",
+      "executor": "burst",
+      "target": "popular",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 3,
+      "target_rate": 0,
+      "seconds": 0,
+      "planned": 500,
+      "starts": 500,
+      "completed": 500,
+      "successes": 500,
+      "started_rps": 13888.88888888889,
+      "achieved_rps": 214.96130696474634,
+      "p50_ms": 2211.6845675000004,
+      "p95_ms": 2288.662069,
+      "max_ms": 2289.776393,
+      "ttfb_p50_ms": 2205.004269,
+      "ttfb_p95_ms": 2284.7306935,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 2.326,
+      "start_spread_seconds": 0.036,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 4,
+          "mean_cpu_percent": 59.3525,
+          "max_cpu_percent": 101.15
+        },
+        "postgres": {
+          "samples": 4,
+          "mean_cpu_percent": 12.725,
+          "max_cpu_percent": 24.31
+        },
+        "files": {
+          "samples": 4,
+          "mean_cpu_percent": 1.1025,
+          "max_cpu_percent": 2.3
+        },
+        "k6": {
+          "samples": 4,
+          "mean_cpu_percent": 107.655,
+          "max_cpu_percent": 213.35
+        }
+      },
+      "passed": false,
+      "raw_k6": "burst-link-link-popular-0-3.log"
+    },
+    {
+      "phase": "burst",
+      "kind": "link",
+      "executor": "burst",
+      "target": "distinct",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 3,
+      "target_rate": 0,
+      "seconds": 0,
+      "planned": 500,
+      "starts": 500,
+      "completed": 500,
+      "successes": 500,
+      "started_rps": 16129.032258064517,
+      "achieved_rps": 222.6179875333927,
+      "p50_ms": 2156.8908014999997,
+      "p95_ms": 2214.1914434,
+      "max_ms": 2215.620516,
+      "ttfb_p50_ms": 2144.2207,
+      "ttfb_p95_ms": 2207.32186125,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 2.246,
+      "start_spread_seconds": 0.031,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 5,
+          "mean_cpu_percent": 52.39,
+          "max_cpu_percent": 100.64
+        },
+        "postgres": {
+          "samples": 5,
+          "mean_cpu_percent": 11.7,
+          "max_cpu_percent": 25.41
+        },
+        "files": {
+          "samples": 5,
+          "mean_cpu_percent": 1.5459999999999998,
+          "max_cpu_percent": 3.63
+        },
+        "k6": {
+          "samples": 5,
+          "mean_cpu_percent": 95.264,
+          "max_cpu_percent": 236.01
+        }
+      },
+      "passed": false,
+      "raw_k6": "burst-link-link-distinct-0-3.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "link",
+      "executor": "rate",
+      "target": "popular",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 0,
+      "target_rate": 10,
+      "seconds": 5,
+      "planned": 50,
+      "starts": 51,
+      "completed": 51,
+      "successes": 51,
+      "started_rps": 10.2,
+      "achieved_rps": 10.2,
+      "p50_ms": 6.455904,
+      "p95_ms": 8.872356,
+      "max_ms": 9.643987,
+      "ttfb_p50_ms": 6.319399,
+      "ttfb_p95_ms": 8.7319735,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 5.008,
+      "start_spread_seconds": 5.003,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 4.5520000000000005,
+          "max_cpu_percent": 6.11
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 2.68,
+          "max_cpu_percent": 5.11
+        },
+        "files": {
+          "samples": 10,
+          "mean_cpu_percent": 0.994,
+          "max_cpu_percent": 2.15
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 3.176,
+          "max_cpu_percent": 6.15
+        }
+      },
+      "passed": true,
+      "raw_k6": "calibration-link-link-popular-10-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "link",
+      "executor": "rate",
+      "target": "distinct",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 0,
+      "target_rate": 10,
+      "seconds": 5,
+      "planned": 50,
+      "starts": 51,
+      "completed": 51,
+      "successes": 51,
+      "started_rps": 10.2,
+      "achieved_rps": 10.2,
+      "p50_ms": 6.401392,
+      "p95_ms": 8.304655499999999,
+      "max_ms": 9.996785,
+      "ttfb_p50_ms": 6.139964,
+      "ttfb_p95_ms": 8.078944,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 5.008,
+      "start_spread_seconds": 5.0,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 4.4079999999999995,
+          "max_cpu_percent": 6.25
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 2.554,
+          "max_cpu_percent": 5.26
+        },
+        "files": {
+          "samples": 10,
+          "mean_cpu_percent": 1.318,
+          "max_cpu_percent": 2.22
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 3.148,
+          "max_cpu_percent": 7.69
+        }
+      },
+      "passed": true,
+      "raw_k6": "calibration-link-link-distinct-10-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "link",
+      "executor": "rate",
+      "target": "popular",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 0,
+      "target_rate": 50,
+      "seconds": 5,
+      "planned": 250,
+      "starts": 250,
+      "completed": 250,
+      "successes": 250,
+      "started_rps": 50.0,
+      "achieved_rps": 50.0,
+      "p50_ms": 4.8108825,
+      "p95_ms": 7.7862083,
+      "max_ms": 10.142036,
+      "ttfb_p50_ms": 4.714873,
+      "ttfb_p95_ms": 7.634329249999999,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 4.985,
+      "start_spread_seconds": 4.981,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 16.361,
+          "max_cpu_percent": 24.52
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 5.743,
+          "max_cpu_percent": 9.88
+        },
+        "files": {
+          "samples": 10,
+          "mean_cpu_percent": 1.113,
+          "max_cpu_percent": 2.11
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 6.583,
+          "max_cpu_percent": 11.49
+        }
+      },
+      "passed": true,
+      "raw_k6": "calibration-link-link-popular-50-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "link",
+      "executor": "rate",
+      "target": "distinct",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 0,
+      "target_rate": 50,
+      "seconds": 5,
+      "planned": 250,
+      "starts": 251,
+      "completed": 251,
+      "successes": 251,
+      "started_rps": 50.2,
+      "achieved_rps": 50.2,
+      "p50_ms": 5.255533,
+      "p95_ms": 7.890808,
+      "max_ms": 10.48124,
+      "ttfb_p50_ms": 5.137272,
+      "ttfb_p95_ms": 7.751523,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 5.005,
+      "start_spread_seconds": 5.0,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 19.016,
+          "max_cpu_percent": 24.34
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 6.537999999999999,
+          "max_cpu_percent": 10.01
+        },
+        "files": {
+          "samples": 10,
+          "mean_cpu_percent": 1.0130000000000001,
+          "max_cpu_percent": 1.84
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 7.165000000000001,
+          "max_cpu_percent": 13.92
+        }
+      },
+      "passed": true,
+      "raw_k6": "calibration-link-link-distinct-50-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "link",
+      "executor": "rate",
+      "target": "popular",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 0,
+      "target_rate": 100,
+      "seconds": 5,
+      "planned": 500,
+      "starts": 501,
+      "completed": 501,
+      "successes": 501,
+      "started_rps": 100.2,
+      "achieved_rps": 100.2,
+      "p50_ms": 3.95801,
+      "p95_ms": 5.132493,
+      "max_ms": 14.065973,
+      "ttfb_p50_ms": 3.85623,
+      "ttfb_p95_ms": 4.989957,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 5.006,
+      "start_spread_seconds": 5.003,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 28.807,
+          "max_cpu_percent": 34.1
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 8.924,
+          "max_cpu_percent": 12.2
+        },
+        "files": {
+          "samples": 10,
+          "mean_cpu_percent": 1.026,
+          "max_cpu_percent": 2.01
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 10.834,
+          "max_cpu_percent": 20.68
+        }
+      },
+      "passed": true,
+      "raw_k6": "calibration-link-link-popular-100-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "link",
+      "executor": "rate",
+      "target": "distinct",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 0,
+      "target_rate": 100,
+      "seconds": 5,
+      "planned": 500,
+      "starts": 501,
+      "completed": 501,
+      "successes": 501,
+      "started_rps": 100.2,
+      "achieved_rps": 100.2,
+      "p50_ms": 4.029173,
+      "p95_ms": 5.360308,
+      "max_ms": 7.540719,
+      "ttfb_p50_ms": 3.935508,
+      "ttfb_p95_ms": 5.242188,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 5.005,
+      "start_spread_seconds": 5.001,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 11,
+          "mean_cpu_percent": 24.63909090909091,
+          "max_cpu_percent": 33.88
+        },
+        "postgres": {
+          "samples": 11,
+          "mean_cpu_percent": 8.215454545454547,
+          "max_cpu_percent": 11.89
+        },
+        "files": {
+          "samples": 11,
+          "mean_cpu_percent": 0.9836363636363636,
+          "max_cpu_percent": 2.08
+        },
+        "k6": {
+          "samples": 11,
+          "mean_cpu_percent": 8.898181818181818,
+          "max_cpu_percent": 11.31
+        }
+      },
+      "passed": true,
+      "raw_k6": "calibration-link-link-distinct-100-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "link",
+      "executor": "rate",
+      "target": "popular",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 0,
+      "target_rate": 200,
+      "seconds": 5,
+      "planned": 1000,
+      "starts": 1001,
+      "completed": 1001,
+      "successes": 1001,
+      "started_rps": 200.2,
+      "achieved_rps": 200.2,
+      "p50_ms": 3.140103,
+      "p95_ms": 4.376631,
+      "max_ms": 11.652767,
+      "ttfb_p50_ms": 3.052138,
+      "ttfb_p95_ms": 4.189452,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 5.003,
+      "start_spread_seconds": 4.999,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 40.044,
+          "max_cpu_percent": 53.63
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 13.455000000000002,
+          "max_cpu_percent": 18.51
+        },
+        "files": {
+          "samples": 10,
+          "mean_cpu_percent": 1.1019999999999999,
+          "max_cpu_percent": 2.31
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 13.549000000000001,
+          "max_cpu_percent": 26.04
+        }
+      },
+      "passed": true,
+      "raw_k6": "calibration-link-link-popular-200-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "link",
+      "executor": "rate",
+      "target": "distinct",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 0,
+      "target_rate": 200,
+      "seconds": 5,
+      "planned": 1000,
+      "starts": 1001,
+      "completed": 1001,
+      "successes": 1001,
+      "started_rps": 200.2,
+      "achieved_rps": 200.2,
+      "p50_ms": 3.104036,
+      "p95_ms": 4.162171,
+      "max_ms": 7.614787,
+      "ttfb_p50_ms": 3.030088,
+      "ttfb_p95_ms": 4.048969,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 5.004,
+      "start_spread_seconds": 5.0,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 40.833999999999996,
+          "max_cpu_percent": 52.29
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 12.556999999999999,
+          "max_cpu_percent": 18.1
+        },
+        "files": {
+          "samples": 10,
+          "mean_cpu_percent": 1.05,
+          "max_cpu_percent": 2.2
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 13.897,
+          "max_cpu_percent": 27.73
+        }
+      },
+      "passed": true,
+      "raw_k6": "calibration-link-link-distinct-200-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "link",
+      "executor": "rate",
+      "target": "popular",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 0,
+      "target_rate": 400,
+      "seconds": 5,
+      "planned": 2000,
+      "starts": 1320,
+      "completed": 1320,
+      "successes": 1320,
+      "started_rps": 264.0,
+      "achieved_rps": 264.0,
+      "p50_ms": 1361.0329434999999,
+      "p95_ms": 1906.35169485,
+      "max_ms": 1953.033048,
+      "ttfb_p50_ms": 1359.7086915,
+      "ttfb_p95_ms": 1905.7605689000002,
+      "dropped_iterations": 680,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 6.005,
+      "start_spread_seconds": 4.954,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 12,
+          "mean_cpu_percent": 84.1425,
+          "max_cpu_percent": 102.46
+        },
+        "postgres": {
+          "samples": 12,
+          "mean_cpu_percent": 15.221666666666666,
+          "max_cpu_percent": 20.65
+        },
+        "files": {
+          "samples": 12,
+          "mean_cpu_percent": 1.0458333333333332,
+          "max_cpu_percent": 2.14
+        },
+        "k6": {
+          "samples": 12,
+          "mean_cpu_percent": 34.93833333333333,
+          "max_cpu_percent": 49.9
+        }
+      },
+      "passed": false,
+      "raw_k6": "calibration-link-link-popular-400-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "link",
+      "executor": "rate",
+      "target": "distinct",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 0,
+      "target_rate": 400,
+      "seconds": 5,
+      "planned": 2000,
+      "starts": 1221,
+      "completed": 1221,
+      "successes": 1221,
+      "started_rps": 244.2,
+      "achieved_rps": 244.2,
+      "p50_ms": 1447.018024,
+      "p95_ms": 2081.418537,
+      "max_ms": 2140.883033,
+      "ttfb_p50_ms": 1446.639478,
+      "ttfb_p95_ms": 2078.847998,
+      "dropped_iterations": 779,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 6.008,
+      "start_spread_seconds": 4.982,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 12,
+          "mean_cpu_percent": 86.46583333333332,
+          "max_cpu_percent": 102.24
+        },
+        "postgres": {
+          "samples": 12,
+          "mean_cpu_percent": 15.893333333333333,
+          "max_cpu_percent": 20.38
+        },
+        "files": {
+          "samples": 12,
+          "mean_cpu_percent": 1.115,
+          "max_cpu_percent": 2.26
+        },
+        "k6": {
+          "samples": 12,
+          "mean_cpu_percent": 35.622499999999995,
+          "max_cpu_percent": 53.88
+        }
+      },
+      "passed": false,
+      "raw_k6": "calibration-link-link-distinct-400-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "link",
+      "executor": "rate",
+      "target": "popular",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 0,
+      "target_rate": 300,
+      "seconds": 5,
+      "planned": 1500,
+      "starts": 1267,
+      "completed": 1267,
+      "successes": 1267,
+      "started_rps": 253.4,
+      "achieved_rps": 253.4,
+      "p50_ms": 721.241643,
+      "p95_ms": 1205.0953295,
+      "max_ms": 1244.005188,
+      "ttfb_p50_ms": 720.955119,
+      "ttfb_p95_ms": 1204.3437306,
+      "dropped_iterations": 233,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 5.734,
+      "start_spread_seconds": 4.997,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 11,
+          "mean_cpu_percent": 80.53909090909092,
+          "max_cpu_percent": 102.22
+        },
+        "postgres": {
+          "samples": 11,
+          "mean_cpu_percent": 15.69090909090909,
+          "max_cpu_percent": 22.19
+        },
+        "files": {
+          "samples": 11,
+          "mean_cpu_percent": 1.1127272727272728,
+          "max_cpu_percent": 2.44
+        },
+        "k6": {
+          "samples": 11,
+          "mean_cpu_percent": 30.58181818181818,
+          "max_cpu_percent": 40.72
+        }
+      },
+      "passed": false,
+      "raw_k6": "calibration-link-link-popular-300-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "link",
+      "executor": "rate",
+      "target": "distinct",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 0,
+      "target_rate": 300,
+      "seconds": 5,
+      "planned": 1500,
+      "starts": 1402,
+      "completed": 1402,
+      "successes": 1402,
+      "started_rps": 280.4,
+      "achieved_rps": 280.4,
+      "p50_ms": 3.0236105,
+      "p95_ms": 774.1330185000002,
+      "max_ms": 839.286847,
+      "ttfb_p50_ms": 2.9283175000000004,
+      "ttfb_p95_ms": 770.7645418999999,
+      "dropped_iterations": 99,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 5.487,
+      "start_spread_seconds": 5.001,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 11,
+          "mean_cpu_percent": 62.06272727272728,
+          "max_cpu_percent": 102.06
+        },
+        "postgres": {
+          "samples": 11,
+          "mean_cpu_percent": 16.798181818181817,
+          "max_cpu_percent": 22.13
+        },
+        "files": {
+          "samples": 11,
+          "mean_cpu_percent": 1.2172727272727273,
+          "max_cpu_percent": 2.42
+        },
+        "k6": {
+          "samples": 11,
+          "mean_cpu_percent": 20.637272727272727,
+          "max_cpu_percent": 45.16
+        }
+      },
+      "passed": false,
+      "raw_k6": "calibration-link-link-distinct-300-0.log"
+    },
+    {
+      "phase": "main",
+      "kind": "link",
+      "executor": "rate",
+      "target": "popular",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 1,
+      "target_rate": 200,
+      "seconds": 20,
+      "planned": 4000,
+      "starts": 4001,
+      "completed": 4001,
+      "successes": 4001,
+      "started_rps": 200.05,
+      "achieved_rps": 200.05,
+      "p50_ms": 3.054062,
+      "p95_ms": 4.06009,
+      "max_ms": 9.588733,
+      "ttfb_p50_ms": 2.985003,
+      "ttfb_p95_ms": 3.959583,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 20.007,
+      "start_spread_seconds": 20.003,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 40,
+          "mean_cpu_percent": 47.409000000000006,
+          "max_cpu_percent": 59.54
+        },
+        "postgres": {
+          "samples": 40,
+          "mean_cpu_percent": 15.167000000000002,
+          "max_cpu_percent": 18.6
+        },
+        "files": {
+          "samples": 40,
+          "mean_cpu_percent": 1.142,
+          "max_cpu_percent": 3.13
+        },
+        "k6": {
+          "samples": 40,
+          "mean_cpu_percent": 12.06175,
+          "max_cpu_percent": 29.1
+        }
+      },
+      "passed": true,
+      "raw_k6": "main-link-link-popular-200-1.log"
+    },
+    {
+      "phase": "main",
+      "kind": "link",
+      "executor": "rate",
+      "target": "distinct",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 1,
+      "target_rate": 200,
+      "seconds": 20,
+      "planned": 4000,
+      "starts": 4001,
+      "completed": 4001,
+      "successes": 4001,
+      "started_rps": 200.05,
+      "achieved_rps": 200.05,
+      "p50_ms": 3.135654,
+      "p95_ms": 4.38096,
+      "max_ms": 12.487746,
+      "ttfb_p50_ms": 3.060835,
+      "ttfb_p95_ms": 4.224647,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 20.005,
+      "start_spread_seconds": 20.002,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 40,
+          "mean_cpu_percent": 48.769,
+          "max_cpu_percent": 59.33
+        },
+        "postgres": {
+          "samples": 40,
+          "mean_cpu_percent": 15.241999999999999,
+          "max_cpu_percent": 19.31
+        },
+        "files": {
+          "samples": 40,
+          "mean_cpu_percent": 1.083,
+          "max_cpu_percent": 2.27
+        },
+        "k6": {
+          "samples": 40,
+          "mean_cpu_percent": 11.8265,
+          "max_cpu_percent": 30.36
+        }
+      },
+      "passed": true,
+      "raw_k6": "main-link-link-distinct-200-1.log"
+    },
+    {
+      "phase": "main",
+      "kind": "link",
+      "executor": "rate",
+      "target": "distinct",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 2,
+      "target_rate": 200,
+      "seconds": 20,
+      "planned": 4000,
+      "starts": 4000,
+      "completed": 4000,
+      "successes": 4000,
+      "started_rps": 200.0,
+      "achieved_rps": 200.0,
+      "p50_ms": 3.138515,
+      "p95_ms": 4.31289255,
+      "max_ms": 12.49518,
+      "ttfb_p50_ms": 3.065659,
+      "ttfb_p95_ms": 4.17275055,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 19.988,
+      "start_spread_seconds": 19.984,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 40,
+          "mean_cpu_percent": 48.1885,
+          "max_cpu_percent": 58.54
+        },
+        "postgres": {
+          "samples": 40,
+          "mean_cpu_percent": 15.418000000000001,
+          "max_cpu_percent": 19.2
+        },
+        "files": {
+          "samples": 40,
+          "mean_cpu_percent": 1.0154999999999998,
+          "max_cpu_percent": 2.15
+        },
+        "k6": {
+          "samples": 40,
+          "mean_cpu_percent": 11.9555,
+          "max_cpu_percent": 32.1
+        }
+      },
+      "passed": true,
+      "raw_k6": "main-link-link-distinct-200-2.log"
+    },
+    {
+      "phase": "main",
+      "kind": "link",
+      "executor": "rate",
+      "target": "popular",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 2,
+      "target_rate": 200,
+      "seconds": 20,
+      "planned": 4000,
+      "starts": 3957,
+      "completed": 3957,
+      "successes": 3957,
+      "started_rps": 197.85,
+      "achieved_rps": 197.85,
+      "p50_ms": 3.478294,
+      "p95_ms": 324.6152505999993,
+      "max_ms": 601.013726,
+      "ttfb_p50_ms": 3.388186,
+      "ttfb_p95_ms": 323.8984585999993,
+      "dropped_iterations": 44,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 20.275,
+      "start_spread_seconds": 20.0,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 40,
+          "mean_cpu_percent": 58.638999999999996,
+          "max_cpu_percent": 101.24
+        },
+        "postgres": {
+          "samples": 40,
+          "mean_cpu_percent": 16.012999999999998,
+          "max_cpu_percent": 21.69
+        },
+        "files": {
+          "samples": 40,
+          "mean_cpu_percent": 0.9875,
+          "max_cpu_percent": 2.25
+        },
+        "k6": {
+          "samples": 40,
+          "mean_cpu_percent": 13.6465,
+          "max_cpu_percent": 24.22
+        }
+      },
+      "passed": false,
+      "raw_k6": "main-link-link-popular-200-2.log"
+    },
+    {
+      "phase": "main",
+      "kind": "link",
+      "executor": "rate",
+      "target": "popular",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 3,
+      "target_rate": 200,
+      "seconds": 20,
+      "planned": 4000,
+      "starts": 4000,
+      "completed": 4000,
+      "successes": 4000,
+      "started_rps": 200.0,
+      "achieved_rps": 200.0,
+      "p50_ms": 3.2008210000000004,
+      "p95_ms": 4.472084,
+      "max_ms": 13.648573,
+      "ttfb_p50_ms": 3.1201454999999996,
+      "ttfb_p95_ms": 4.3310325999999995,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 19.982,
+      "start_spread_seconds": 19.98,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 40,
+          "mean_cpu_percent": 50.34525,
+          "max_cpu_percent": 61.89
+        },
+        "postgres": {
+          "samples": 40,
+          "mean_cpu_percent": 15.520750000000001,
+          "max_cpu_percent": 19.13
+        },
+        "files": {
+          "samples": 40,
+          "mean_cpu_percent": 1.0532499999999998,
+          "max_cpu_percent": 2.32
+        },
+        "k6": {
+          "samples": 40,
+          "mean_cpu_percent": 12.51725,
+          "max_cpu_percent": 24.51
+        }
+      },
+      "passed": true,
+      "raw_k6": "main-link-link-popular-200-3.log"
+    },
+    {
+      "phase": "main",
+      "kind": "link",
+      "executor": "rate",
+      "target": "distinct",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 3,
+      "target_rate": 200,
+      "seconds": 20,
+      "planned": 4000,
+      "starts": 4001,
+      "completed": 4001,
+      "successes": 4001,
+      "started_rps": 200.05,
+      "achieved_rps": 200.05,
+      "p50_ms": 3.075983,
+      "p95_ms": 4.408741,
+      "max_ms": 13.664383,
+      "ttfb_p50_ms": 3.003518,
+      "ttfb_p95_ms": 4.296452,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 19.991,
+      "start_spread_seconds": 19.989,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 40,
+          "mean_cpu_percent": 47.342,
+          "max_cpu_percent": 55.93
+        },
+        "postgres": {
+          "samples": 40,
+          "mean_cpu_percent": 15.25575,
+          "max_cpu_percent": 19.34
+        },
+        "files": {
+          "samples": 40,
+          "mean_cpu_percent": 1.09425,
+          "max_cpu_percent": 2.11
+        },
+        "k6": {
+          "samples": 40,
+          "mean_cpu_percent": 11.991249999999999,
+          "max_cpu_percent": 24.34
+        }
+      },
+      "passed": true,
+      "raw_k6": "main-link-link-distinct-200-3.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "download",
+      "executor": "rate",
+      "target": "popular",
+      "size": "1mb",
+      "size_bytes": 1048576,
+      "repeat": 0,
+      "target_rate": 10,
+      "seconds": 5,
+      "planned": 50,
+      "starts": 50,
+      "completed": 50,
+      "successes": 50,
+      "started_rps": 10.0,
+      "achieved_rps": 10.0,
+      "p50_ms": 3.8921015,
+      "p95_ms": 5.14407975,
+      "max_ms": 5.836407,
+      "ttfb_p50_ms": 2.66442,
+      "ttfb_p95_ms": 3.8696872499999992,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 52428800,
+      "wall_seconds": 4.904,
+      "start_spread_seconds": 4.901,
+      "mb_per_s": 10.691027732463295,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 0.22999999999999998,
+          "max_cpu_percent": 0.25
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 1.923,
+          "max_cpu_percent": 3.92
+        },
+        "files": {
+          "samples": 10,
+          "mean_cpu_percent": 6.302999999999999,
+          "max_cpu_percent": 8.79
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 5.069,
+          "max_cpu_percent": 13.04
+        }
+      },
+      "passed": true,
+      "raw_k6": "calibration-download-1mb-popular-10-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "download",
+      "executor": "rate",
+      "target": "distinct",
+      "size": "1mb",
+      "size_bytes": 1048576,
+      "repeat": 0,
+      "target_rate": 10,
+      "seconds": 5,
+      "planned": 50,
+      "starts": 51,
+      "completed": 51,
+      "successes": 51,
+      "started_rps": 10.2,
+      "achieved_rps": 10.2,
+      "p50_ms": 3.653101,
+      "p95_ms": 4.711357,
+      "max_ms": 5.038708,
+      "ttfb_p50_ms": 2.673442,
+      "ttfb_p95_ms": 3.318892,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 53477376,
+      "wall_seconds": 4.995,
+      "start_spread_seconds": 4.991,
+      "mb_per_s": 10.70618138138138,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 0.23199999999999998,
+          "max_cpu_percent": 0.26
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 2.398,
+          "max_cpu_percent": 3.98
+        },
+        "files": {
+          "samples": 10,
+          "mean_cpu_percent": 6.287999999999999,
+          "max_cpu_percent": 8.69
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 5.486,
+          "max_cpu_percent": 12.55
+        }
+      },
+      "passed": true,
+      "raw_k6": "calibration-download-1mb-distinct-10-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "download",
+      "executor": "rate",
+      "target": "popular",
+      "size": "1mb",
+      "size_bytes": 1048576,
+      "repeat": 0,
+      "target_rate": 50,
+      "seconds": 5,
+      "planned": 250,
+      "starts": 251,
+      "completed": 251,
+      "successes": 251,
+      "started_rps": 50.2,
+      "achieved_rps": 50.2,
+      "p50_ms": 3.353722,
+      "p95_ms": 4.6500415,
+      "max_ms": 5.625453,
+      "ttfb_p50_ms": 2.222981,
+      "ttfb_p95_ms": 3.061972,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 263192576,
+      "wall_seconds": 5.003,
+      "start_spread_seconds": 5.0,
+      "mb_per_s": 52.60695102938237,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 0.215,
+          "max_cpu_percent": 0.24
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 2.388,
+          "max_cpu_percent": 5.21
+        },
+        "files": {
+          "samples": 10,
+          "mean_cpu_percent": 25.561,
+          "max_cpu_percent": 33.64
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 15.825999999999999,
+          "max_cpu_percent": 41.18
+        }
+      },
+      "passed": true,
+      "raw_k6": "calibration-download-1mb-popular-50-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "download",
+      "executor": "rate",
+      "target": "distinct",
+      "size": "1mb",
+      "size_bytes": 1048576,
+      "repeat": 0,
+      "target_rate": 50,
+      "seconds": 5,
+      "planned": 250,
+      "starts": 250,
+      "completed": 250,
+      "successes": 250,
+      "started_rps": 50.0,
+      "achieved_rps": 50.0,
+      "p50_ms": 3.6908965,
+      "p95_ms": 4.90746315,
+      "max_ms": 5.953766,
+      "ttfb_p50_ms": 2.398543,
+      "ttfb_p95_ms": 3.2703438999999994,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 262144000,
+      "wall_seconds": 4.982,
+      "start_spread_seconds": 4.98,
+      "mb_per_s": 52.618225612203936,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 0.229,
+          "max_cpu_percent": 0.3
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 1.7890000000000001,
+          "max_cpu_percent": 4.0
+        },
+        "files": {
+          "samples": 10,
+          "mean_cpu_percent": 24.805,
+          "max_cpu_percent": 35.37
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 16.854,
+          "max_cpu_percent": 41.79
+        }
+      },
+      "passed": true,
+      "raw_k6": "calibration-download-1mb-distinct-50-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "download",
+      "executor": "rate",
+      "target": "popular",
+      "size": "1mb",
+      "size_bytes": 1048576,
+      "repeat": 0,
+      "target_rate": 100,
+      "seconds": 5,
+      "planned": 500,
+      "starts": 501,
+      "completed": 501,
+      "successes": 501,
+      "started_rps": 100.2,
+      "achieved_rps": 100.2,
+      "p50_ms": 2.781493,
+      "p95_ms": 3.625178,
+      "max_ms": 4.575824,
+      "ttfb_p50_ms": 1.734008,
+      "ttfb_p95_ms": 2.328137,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 525336576,
+      "wall_seconds": 4.996,
+      "start_spread_seconds": 4.992,
+      "mb_per_s": 105.15143634907925,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 0.179,
+          "max_cpu_percent": 0.23
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 1.888,
+          "max_cpu_percent": 3.85
+        },
+        "files": {
+          "samples": 10,
+          "mean_cpu_percent": 37.813,
+          "max_cpu_percent": 51.83
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 28.584000000000003,
+          "max_cpu_percent": 78.92
+        }
+      },
+      "passed": true,
+      "raw_k6": "calibration-download-1mb-popular-100-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "download",
+      "executor": "rate",
+      "target": "distinct",
+      "size": "1mb",
+      "size_bytes": 1048576,
+      "repeat": 0,
+      "target_rate": 100,
+      "seconds": 5,
+      "planned": 500,
+      "starts": 501,
+      "completed": 501,
+      "successes": 501,
+      "started_rps": 100.2,
+      "achieved_rps": 100.2,
+      "p50_ms": 2.869889,
+      "p95_ms": 3.755412,
+      "max_ms": 4.340885,
+      "ttfb_p50_ms": 1.781396,
+      "ttfb_p95_ms": 2.394481,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 525336576,
+      "wall_seconds": 5.003,
+      "start_spread_seconds": 5.0,
+      "mb_per_s": 105.00431261243254,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 0.184,
+          "max_cpu_percent": 0.21
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 1.4760000000000002,
+          "max_cpu_percent": 3.74
+        },
+        "files": {
+          "samples": 10,
+          "mean_cpu_percent": 41.416000000000004,
+          "max_cpu_percent": 53.84
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 29.412,
+          "max_cpu_percent": 70.79
+        }
+      },
+      "passed": true,
+      "raw_k6": "calibration-download-1mb-distinct-100-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "download",
+      "executor": "rate",
+      "target": "popular",
+      "size": "1mb",
+      "size_bytes": 1048576,
+      "repeat": 0,
+      "target_rate": 200,
+      "seconds": 5,
+      "planned": 1000,
+      "starts": 1001,
+      "completed": 1001,
+      "successes": 1001,
+      "started_rps": 200.2,
+      "achieved_rps": 200.2,
+      "p50_ms": 1.969948,
+      "p95_ms": 2.478999,
+      "max_ms": 3.573743,
+      "ttfb_p50_ms": 1.263529,
+      "ttfb_p95_ms": 1.567396,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 1049624576,
+      "wall_seconds": 5.0,
+      "start_spread_seconds": 4.998,
+      "mb_per_s": 209.9249152,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 0.178,
+          "max_cpu_percent": 0.27
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 1.75,
+          "max_cpu_percent": 4.79
+        },
+        "files": {
+          "samples": 10,
+          "mean_cpu_percent": 54.970000000000006,
+          "max_cpu_percent": 72.3
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 46.769999999999996,
+          "max_cpu_percent": 100.5
+        }
+      },
+      "passed": true,
+      "raw_k6": "calibration-download-1mb-popular-200-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "download",
+      "executor": "rate",
+      "target": "distinct",
+      "size": "1mb",
+      "size_bytes": 1048576,
+      "repeat": 0,
+      "target_rate": 200,
+      "seconds": 5,
+      "planned": 1000,
+      "starts": 1001,
+      "completed": 1001,
+      "successes": 1001,
+      "started_rps": 200.2,
+      "achieved_rps": 200.2,
+      "p50_ms": 2.011536,
+      "p95_ms": 2.543549,
+      "max_ms": 3.894902,
+      "ttfb_p50_ms": 1.363145,
+      "ttfb_p95_ms": 1.703511,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 1049624576,
+      "wall_seconds": 4.994,
+      "start_spread_seconds": 4.992,
+      "mb_per_s": 210.17712775330398,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 0.16499999999999998,
+          "max_cpu_percent": 0.26
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 1.986,
+          "max_cpu_percent": 4.33
+        },
+        "files": {
+          "samples": 10,
+          "mean_cpu_percent": 60.987,
+          "max_cpu_percent": 73.98
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 49.44,
+          "max_cpu_percent": 167.2
+        }
+      },
+      "passed": true,
+      "raw_k6": "calibration-download-1mb-distinct-200-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "download",
+      "executor": "rate",
+      "target": "popular",
+      "size": "1mb",
+      "size_bytes": 1048576,
+      "repeat": 0,
+      "target_rate": 400,
+      "seconds": 5,
+      "planned": 2000,
+      "starts": 2001,
+      "completed": 2001,
+      "successes": 2001,
+      "started_rps": 400.2,
+      "achieved_rps": 400.2,
+      "p50_ms": 1.471287,
+      "p95_ms": 2.132301,
+      "max_ms": 6.288702,
+      "ttfb_p50_ms": 0.820281,
+      "ttfb_p95_ms": 1.311609,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 2098200576,
+      "wall_seconds": 4.996,
+      "start_spread_seconds": 4.994,
+      "mb_per_s": 419.97609607686144,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 0.16399999999999998,
+          "max_cpu_percent": 0.25
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 2.053,
+          "max_cpu_percent": 4.24
+        },
+        "files": {
+          "samples": 10,
+          "mean_cpu_percent": 82.49,
+          "max_cpu_percent": 105.54
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 89.62,
+          "max_cpu_percent": 299.97
+        }
+      },
+      "passed": true,
+      "raw_k6": "calibration-download-1mb-popular-400-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "download",
+      "executor": "rate",
+      "target": "distinct",
+      "size": "1mb",
+      "size_bytes": 1048576,
+      "repeat": 0,
+      "target_rate": 400,
+      "seconds": 5,
+      "planned": 2000,
+      "starts": 2001,
+      "completed": 2001,
+      "successes": 2001,
+      "started_rps": 400.2,
+      "achieved_rps": 400.2,
+      "p50_ms": 1.436171,
+      "p95_ms": 2.060878,
+      "max_ms": 4.103011,
+      "ttfb_p50_ms": 0.763626,
+      "ttfb_p95_ms": 1.261746,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 2098200576,
+      "wall_seconds": 4.995,
+      "start_spread_seconds": 4.994,
+      "mb_per_s": 420.06017537537537,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 0.166,
+          "max_cpu_percent": 0.24
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 2.112,
+          "max_cpu_percent": 4.28
+        },
+        "files": {
+          "samples": 10,
+          "mean_cpu_percent": 75.808,
+          "max_cpu_percent": 101.27
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 87.078,
+          "max_cpu_percent": 283.63
+        }
+      },
+      "passed": true,
+      "raw_k6": "calibration-download-1mb-distinct-400-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "download",
+      "executor": "rate",
+      "target": "popular",
+      "size": "1mb",
+      "size_bytes": 1048576,
+      "repeat": 0,
+      "target_rate": 800,
+      "seconds": 5,
+      "planned": 4000,
+      "starts": 4001,
+      "completed": 4001,
+      "successes": 4001,
+      "started_rps": 800.2,
+      "achieved_rps": 800.2,
+      "p50_ms": 1.247951,
+      "p95_ms": 1.704112,
+      "max_ms": 10.005912,
+      "ttfb_p50_ms": 0.678046,
+      "ttfb_p95_ms": 0.943371,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 4195352576,
+      "wall_seconds": 4.985,
+      "start_spread_seconds": 4.984,
+      "mb_per_s": 841.5953011033099,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 0.15,
+          "max_cpu_percent": 0.23
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 1.9739999999999998,
+          "max_cpu_percent": 4.22
+        },
+        "files": {
+          "samples": 10,
+          "mean_cpu_percent": 127.878,
+          "max_cpu_percent": 170.59
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 157.834,
+          "max_cpu_percent": 368.48
+        }
+      },
+      "passed": true,
+      "raw_k6": "calibration-download-1mb-popular-800-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "download",
+      "executor": "rate",
+      "target": "distinct",
+      "size": "1mb",
+      "size_bytes": 1048576,
+      "repeat": 0,
+      "target_rate": 800,
+      "seconds": 5,
+      "planned": 4000,
+      "starts": 4001,
+      "completed": 4001,
+      "successes": 4001,
+      "started_rps": 800.2,
+      "achieved_rps": 800.2,
+      "p50_ms": 1.264641,
+      "p95_ms": 1.757512,
+      "max_ms": 4.934122,
+      "ttfb_p50_ms": 0.695128,
+      "ttfb_p95_ms": 0.959662,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 4195352576,
+      "wall_seconds": 4.99,
+      "start_spread_seconds": 4.989,
+      "mb_per_s": 840.7520192384769,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 0.153,
+          "max_cpu_percent": 0.21
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 2.23,
+          "max_cpu_percent": 4.69
+        },
+        "files": {
+          "samples": 10,
+          "mean_cpu_percent": 127.89199999999998,
+          "max_cpu_percent": 169.23
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 167.54000000000002,
+          "max_cpu_percent": 599.58
+        }
+      },
+      "passed": true,
+      "raw_k6": "calibration-download-1mb-distinct-800-0.log"
+    },
+    {
+      "phase": "main",
+      "kind": "download",
+      "executor": "rate",
+      "target": "popular",
+      "size": "1mb",
+      "size_bytes": 1048576,
+      "repeat": 1,
+      "target_rate": 800,
+      "seconds": 20,
+      "planned": 16000,
+      "starts": 16001,
+      "completed": 16001,
+      "successes": 16001,
+      "started_rps": 800.05,
+      "achieved_rps": 800.05,
+      "p50_ms": 1.222392,
+      "p95_ms": 1.701046,
+      "max_ms": 5.546666,
+      "ttfb_p50_ms": 0.688285,
+      "ttfb_p95_ms": 0.975952,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 16778264576,
+      "wall_seconds": 19.987,
+      "start_spread_seconds": 19.985,
+      "mb_per_s": 839.4588770700957,
+      "resources": {
+        "api-a": {
+          "samples": 40,
+          "mean_cpu_percent": 0.14750000000000002,
+          "max_cpu_percent": 0.22
+        },
+        "postgres": {
+          "samples": 40,
+          "mean_cpu_percent": 2.149,
+          "max_cpu_percent": 5.14
+        },
+        "files": {
+          "samples": 40,
+          "mean_cpu_percent": 158.5035,
+          "max_cpu_percent": 179.57
+        },
+        "k6": {
+          "samples": 40,
+          "mean_cpu_percent": 80.8985,
+          "max_cpu_percent": 420.35
+        }
+      },
+      "passed": true,
+      "raw_k6": "main-download-1mb-popular-800-1.log"
+    },
+    {
+      "phase": "main",
+      "kind": "download",
+      "executor": "rate",
+      "target": "distinct",
+      "size": "1mb",
+      "size_bytes": 1048576,
+      "repeat": 1,
+      "target_rate": 800,
+      "seconds": 20,
+      "planned": 16000,
+      "starts": 16001,
+      "completed": 16001,
+      "successes": 16001,
+      "started_rps": 800.05,
+      "achieved_rps": 800.05,
+      "p50_ms": 1.229225,
+      "p95_ms": 1.694725,
+      "max_ms": 7.100517,
+      "ttfb_p50_ms": 0.692894,
+      "ttfb_p95_ms": 0.987143,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 16778264576,
+      "wall_seconds": 19.986,
+      "start_spread_seconds": 19.984,
+      "mb_per_s": 839.5008794155909,
+      "resources": {
+        "api-a": {
+          "samples": 40,
+          "mean_cpu_percent": 0.14850000000000002,
+          "max_cpu_percent": 0.21
+        },
+        "postgres": {
+          "samples": 40,
+          "mean_cpu_percent": 2.0934999999999997,
+          "max_cpu_percent": 4.72
+        },
+        "files": {
+          "samples": 40,
+          "mean_cpu_percent": 163.81175000000002,
+          "max_cpu_percent": 175.35
+        },
+        "k6": {
+          "samples": 40,
+          "mean_cpu_percent": 83.689,
+          "max_cpu_percent": 570.61
+        }
+      },
+      "passed": true,
+      "raw_k6": "main-download-1mb-distinct-800-1.log"
+    },
+    {
+      "phase": "main",
+      "kind": "download",
+      "executor": "rate",
+      "target": "distinct",
+      "size": "1mb",
+      "size_bytes": 1048576,
+      "repeat": 2,
+      "target_rate": 800,
+      "seconds": 20,
+      "planned": 16000,
+      "starts": 16001,
+      "completed": 16001,
+      "successes": 16001,
+      "started_rps": 800.05,
+      "achieved_rps": 800.05,
+      "p50_ms": 1.232241,
+      "p95_ms": 1.684716,
+      "max_ms": 8.334862,
+      "ttfb_p50_ms": 0.696791,
+      "ttfb_p95_ms": 0.981964,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 16778264576,
+      "wall_seconds": 19.982,
+      "start_spread_seconds": 19.981,
+      "mb_per_s": 839.668930837754,
+      "resources": {
+        "api-a": {
+          "samples": 40,
+          "mean_cpu_percent": 0.14550000000000002,
+          "max_cpu_percent": 0.22
+        },
+        "postgres": {
+          "samples": 40,
+          "mean_cpu_percent": 2.129,
+          "max_cpu_percent": 4.69
+        },
+        "files": {
+          "samples": 40,
+          "mean_cpu_percent": 160.91,
+          "max_cpu_percent": 175.26
+        },
+        "k6": {
+          "samples": 40,
+          "mean_cpu_percent": 84.713,
+          "max_cpu_percent": 567.08
+        }
+      },
+      "passed": true,
+      "raw_k6": "main-download-1mb-distinct-800-2.log"
+    },
+    {
+      "phase": "main",
+      "kind": "download",
+      "executor": "rate",
+      "target": "popular",
+      "size": "1mb",
+      "size_bytes": 1048576,
+      "repeat": 2,
+      "target_rate": 800,
+      "seconds": 20,
+      "planned": 16000,
+      "starts": 16001,
+      "completed": 16001,
+      "successes": 16001,
+      "started_rps": 800.05,
+      "achieved_rps": 800.05,
+      "p50_ms": 1.25869,
+      "p95_ms": 1.753013,
+      "max_ms": 7.8894,
+      "ttfb_p50_ms": 0.718652,
+      "ttfb_p95_ms": 1.056152,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 16778264576,
+      "wall_seconds": 19.991,
+      "start_spread_seconds": 19.989,
+      "mb_per_s": 839.2909097093692,
+      "resources": {
+        "api-a": {
+          "samples": 40,
+          "mean_cpu_percent": 0.14975,
+          "max_cpu_percent": 0.22
+        },
+        "postgres": {
+          "samples": 40,
+          "mean_cpu_percent": 2.248,
+          "max_cpu_percent": 4.98
+        },
+        "files": {
+          "samples": 40,
+          "mean_cpu_percent": 165.12525,
+          "max_cpu_percent": 186.71
+        },
+        "k6": {
+          "samples": 40,
+          "mean_cpu_percent": 87.2975,
+          "max_cpu_percent": 599.06
+        }
+      },
+      "passed": true,
+      "raw_k6": "main-download-1mb-popular-800-2.log"
+    },
+    {
+      "phase": "main",
+      "kind": "download",
+      "executor": "rate",
+      "target": "popular",
+      "size": "1mb",
+      "size_bytes": 1048576,
+      "repeat": 3,
+      "target_rate": 800,
+      "seconds": 20,
+      "planned": 16000,
+      "starts": 16001,
+      "completed": 16001,
+      "successes": 16001,
+      "started_rps": 800.05,
+      "achieved_rps": 800.05,
+      "p50_ms": 1.24794,
+      "p95_ms": 1.762852,
+      "max_ms": 8.69279,
+      "ttfb_p50_ms": 0.71277,
+      "ttfb_p95_ms": 1.052255,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 16778264576,
+      "wall_seconds": 19.987,
+      "start_spread_seconds": 19.985,
+      "mb_per_s": 839.4588770700957,
+      "resources": {
+        "api-a": {
+          "samples": 40,
+          "mean_cpu_percent": 0.14525000000000002,
+          "max_cpu_percent": 0.19
+        },
+        "postgres": {
+          "samples": 40,
+          "mean_cpu_percent": 2.0614999999999997,
+          "max_cpu_percent": 4.92
+        },
+        "files": {
+          "samples": 40,
+          "mean_cpu_percent": 162.67974999999998,
+          "max_cpu_percent": 187.19
+        },
+        "k6": {
+          "samples": 40,
+          "mean_cpu_percent": 106.02025,
+          "max_cpu_percent": 673.49
+        }
+      },
+      "passed": true,
+      "raw_k6": "main-download-1mb-popular-800-3.log"
+    },
+    {
+      "phase": "main",
+      "kind": "download",
+      "executor": "rate",
+      "target": "distinct",
+      "size": "1mb",
+      "size_bytes": 1048576,
+      "repeat": 3,
+      "target_rate": 800,
+      "seconds": 20,
+      "planned": 16000,
+      "starts": 16000,
+      "completed": 16000,
+      "successes": 16000,
+      "started_rps": 800.0,
+      "achieved_rps": 800.0,
+      "p50_ms": 1.291666,
+      "p95_ms": 1.7396080499999995,
+      "max_ms": 6.734073,
+      "ttfb_p50_ms": 0.7442995,
+      "ttfb_p95_ms": 1.0625985,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 16777216000,
+      "wall_seconds": 19.988,
+      "start_spread_seconds": 19.987,
+      "mb_per_s": 839.3644186511907,
+      "resources": {
+        "api-a": {
+          "samples": 40,
+          "mean_cpu_percent": 0.153,
+          "max_cpu_percent": 0.22
+        },
+        "postgres": {
+          "samples": 40,
+          "mean_cpu_percent": 2.2265,
+          "max_cpu_percent": 4.67
+        },
+        "files": {
+          "samples": 40,
+          "mean_cpu_percent": 164.39600000000002,
+          "max_cpu_percent": 181.03
+        },
+        "k6": {
+          "samples": 40,
+          "mean_cpu_percent": 85.1845,
+          "max_cpu_percent": 438.13
+        }
+      },
+      "passed": true,
+      "raw_k6": "main-download-1mb-distinct-800-3.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "download",
+      "executor": "rate",
+      "target": "popular",
+      "size": "25mb",
+      "size_bytes": 26214400,
+      "repeat": 0,
+      "target_rate": 2,
+      "seconds": 5,
+      "planned": 10,
+      "starts": 11,
+      "completed": 11,
+      "successes": 11,
+      "started_rps": 2.2,
+      "achieved_rps": 2.2,
+      "p50_ms": 18.99772,
+      "p95_ms": 22.0423905,
+      "max_ms": 23.09459,
+      "ttfb_p50_ms": 2.45842,
+      "ttfb_p95_ms": 3.303448,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 288358400,
+      "wall_seconds": 5.02,
+      "start_spread_seconds": 4.999,
+      "mb_per_s": 57.44191235059761,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 0.229,
+          "max_cpu_percent": 0.27
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 2.024,
+          "max_cpu_percent": 4.39
+        },
+        "files": {
+          "samples": 10,
+          "mean_cpu_percent": 8.199,
+          "max_cpu_percent": 11.36
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 4.389,
+          "max_cpu_percent": 8.07
+        }
+      },
+      "passed": true,
+      "raw_k6": "calibration-download-25mb-popular-2-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "download",
+      "executor": "rate",
+      "target": "distinct",
+      "size": "25mb",
+      "size_bytes": 26214400,
+      "repeat": 0,
+      "target_rate": 2,
+      "seconds": 5,
+      "planned": 10,
+      "starts": 11,
+      "completed": 11,
+      "successes": 11,
+      "started_rps": 2.2,
+      "achieved_rps": 2.2,
+      "p50_ms": 19.378281,
+      "p95_ms": 21.1550285,
+      "max_ms": 21.396099,
+      "ttfb_p50_ms": 1.92257,
+      "ttfb_p95_ms": 3.0845335,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 288358400,
+      "wall_seconds": 5.021,
+      "start_spread_seconds": 5.001,
+      "mb_per_s": 57.43047201752639,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 0.244,
+          "max_cpu_percent": 0.26
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 1.568,
+          "max_cpu_percent": 4.01
+        },
+        "files": {
+          "samples": 10,
+          "mean_cpu_percent": 7.872,
+          "max_cpu_percent": 10.38
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 4.608,
+          "max_cpu_percent": 8.75
+        }
+      },
+      "passed": true,
+      "raw_k6": "calibration-download-25mb-distinct-2-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "download",
+      "executor": "rate",
+      "target": "popular",
+      "size": "25mb",
+      "size_bytes": 26214400,
+      "repeat": 0,
+      "target_rate": 4,
+      "seconds": 5,
+      "planned": 20,
+      "starts": 20,
+      "completed": 20,
+      "successes": 20,
+      "started_rps": 4.0,
+      "achieved_rps": 4.0,
+      "p50_ms": 19.9761775,
+      "p95_ms": 21.55243385,
+      "max_ms": 22.257958,
+      "ttfb_p50_ms": 2.849089,
+      "ttfb_p95_ms": 3.2316640000000003,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 524288000,
+      "wall_seconds": 4.773,
+      "start_spread_seconds": 4.751,
+      "mb_per_s": 109.84454221663525,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 0.22999999999999998,
+          "max_cpu_percent": 0.25
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 1.936,
+          "max_cpu_percent": 3.91
+        },
+        "files": {
+          "samples": 10,
+          "mean_cpu_percent": 14.743,
+          "max_cpu_percent": 19.73
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 6.273,
+          "max_cpu_percent": 8.76
+        }
+      },
+      "passed": true,
+      "raw_k6": "calibration-download-25mb-popular-4-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "download",
+      "executor": "rate",
+      "target": "distinct",
+      "size": "25mb",
+      "size_bytes": 26214400,
+      "repeat": 0,
+      "target_rate": 4,
+      "seconds": 5,
+      "planned": 20,
+      "starts": 21,
+      "completed": 21,
+      "successes": 21,
+      "started_rps": 4.2,
+      "achieved_rps": 4.2,
+      "p50_ms": 18.389636,
+      "p95_ms": 20.546803,
+      "max_ms": 21.058027,
+      "ttfb_p50_ms": 2.603592,
+      "ttfb_p95_ms": 3.209353,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 550502400,
+      "wall_seconds": 5.021,
+      "start_spread_seconds": 5.0,
+      "mb_per_s": 109.63999203345946,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 0.246,
+          "max_cpu_percent": 0.3
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 1.922,
+          "max_cpu_percent": 3.89
+        },
+        "files": {
+          "samples": 10,
+          "mean_cpu_percent": 13.331999999999999,
+          "max_cpu_percent": 20.12
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 6.069,
+          "max_cpu_percent": 7.92
+        }
+      },
+      "passed": true,
+      "raw_k6": "calibration-download-25mb-distinct-4-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "download",
+      "executor": "rate",
+      "target": "popular",
+      "size": "25mb",
+      "size_bytes": 26214400,
+      "repeat": 0,
+      "target_rate": 8,
+      "seconds": 5,
+      "planned": 40,
+      "starts": 40,
+      "completed": 40,
+      "successes": 40,
+      "started_rps": 8.0,
+      "achieved_rps": 8.0,
+      "p50_ms": 19.3287185,
+      "p95_ms": 22.16824885,
+      "max_ms": 22.989685,
+      "ttfb_p50_ms": 2.704359,
+      "ttfb_p95_ms": 3.4689465999999993,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 1048576000,
+      "wall_seconds": 4.896,
+      "start_spread_seconds": 4.876,
+      "mb_per_s": 214.16993464052285,
+      "resources": {
+        "api-a": {
+          "samples": 9,
+          "mean_cpu_percent": 0.2222222222222222,
+          "max_cpu_percent": 0.25
+        },
+        "postgres": {
+          "samples": 9,
+          "mean_cpu_percent": 1.7522222222222221,
+          "max_cpu_percent": 4.05
+        },
+        "files": {
+          "samples": 9,
+          "mean_cpu_percent": 28.148888888888887,
+          "max_cpu_percent": 35.37
+        },
+        "k6": {
+          "samples": 9,
+          "mean_cpu_percent": 11.946666666666665,
+          "max_cpu_percent": 12.35
+        }
+      },
+      "passed": true,
+      "raw_k6": "calibration-download-25mb-popular-8-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "download",
+      "executor": "rate",
+      "target": "distinct",
+      "size": "25mb",
+      "size_bytes": 26214400,
+      "repeat": 0,
+      "target_rate": 8,
+      "seconds": 5,
+      "planned": 40,
+      "starts": 41,
+      "completed": 41,
+      "successes": 41,
+      "started_rps": 8.2,
+      "achieved_rps": 8.2,
+      "p50_ms": 19.800009,
+      "p95_ms": 21.592466,
+      "max_ms": 22.115461,
+      "ttfb_p50_ms": 3.070412,
+      "ttfb_p95_ms": 3.635457,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 1074790400,
+      "wall_seconds": 5.022,
+      "start_spread_seconds": 5.0,
+      "mb_per_s": 214.01640780565512,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 0.21800000000000003,
+          "max_cpu_percent": 0.24
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 1.524,
+          "max_cpu_percent": 3.82
+        },
+        "files": {
+          "samples": 10,
+          "mean_cpu_percent": 29.944,
+          "max_cpu_percent": 37.47
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 12.398,
+          "max_cpu_percent": 13.44
+        }
+      },
+      "passed": true,
+      "raw_k6": "calibration-download-25mb-distinct-8-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "download",
+      "executor": "rate",
+      "target": "popular",
+      "size": "25mb",
+      "size_bytes": 26214400,
+      "repeat": 0,
+      "target_rate": 16,
+      "seconds": 5,
+      "planned": 80,
+      "starts": 81,
+      "completed": 81,
+      "successes": 81,
+      "started_rps": 16.2,
+      "achieved_rps": 16.2,
+      "p50_ms": 17.558714,
+      "p95_ms": 20.731768,
+      "max_ms": 22.317559,
+      "ttfb_p50_ms": 2.137351,
+      "ttfb_p95_ms": 3.292267,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 2123366400,
+      "wall_seconds": 5.018,
+      "start_spread_seconds": 5.0,
+      "mb_per_s": 423.14994021522523,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 0.194,
+          "max_cpu_percent": 0.25
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 1.5959999999999999,
+          "max_cpu_percent": 4.1
+        },
+        "files": {
+          "samples": 10,
+          "mean_cpu_percent": 52.272000000000006,
+          "max_cpu_percent": 66.97
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 21.324,
+          "max_cpu_percent": 24.36
+        }
+      },
+      "passed": true,
+      "raw_k6": "calibration-download-25mb-popular-16-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "download",
+      "executor": "rate",
+      "target": "distinct",
+      "size": "25mb",
+      "size_bytes": 26214400,
+      "repeat": 0,
+      "target_rate": 16,
+      "seconds": 5,
+      "planned": 80,
+      "starts": 80,
+      "completed": 80,
+      "successes": 80,
+      "started_rps": 16.0,
+      "achieved_rps": 16.0,
+      "p50_ms": 19.451362500000002,
+      "p95_ms": 22.012131,
+      "max_ms": 22.763302,
+      "ttfb_p50_ms": 2.476459,
+      "ttfb_p95_ms": 3.2857562000000002,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 2097152000,
+      "wall_seconds": 4.952,
+      "start_spread_seconds": 4.937,
+      "mb_per_s": 423.4959612277868,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 0.209,
+          "max_cpu_percent": 0.24
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 1.857,
+          "max_cpu_percent": 4.01
+        },
+        "files": {
+          "samples": 10,
+          "mean_cpu_percent": 59.98199999999999,
+          "max_cpu_percent": 71.1
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 23.962,
+          "max_cpu_percent": 37.98
+        }
+      },
+      "passed": true,
+      "raw_k6": "calibration-download-25mb-distinct-16-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "download",
+      "executor": "rate",
+      "target": "popular",
+      "size": "25mb",
+      "size_bytes": 26214400,
+      "repeat": 0,
+      "target_rate": 32,
+      "seconds": 5,
+      "planned": 160,
+      "starts": 161,
+      "completed": 161,
+      "successes": 161,
+      "started_rps": 32.2,
+      "achieved_rps": 32.2,
+      "p50_ms": 15.66577,
+      "p95_ms": 18.105945,
+      "max_ms": 21.132105,
+      "ttfb_p50_ms": 1.807064,
+      "ttfb_p95_ms": 2.504336,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 4220518400,
+      "wall_seconds": 5.015,
+      "start_spread_seconds": 5.0,
+      "mb_per_s": 841.5789431704886,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 0.22600000000000003,
+          "max_cpu_percent": 0.26
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 2.732,
+          "max_cpu_percent": 4.65
+        },
+        "files": {
+          "samples": 10,
+          "mean_cpu_percent": 82.326,
+          "max_cpu_percent": 110.95
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 33.686,
+          "max_cpu_percent": 55.62
+        }
+      },
+      "passed": true,
+      "raw_k6": "calibration-download-25mb-popular-32-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "download",
+      "executor": "rate",
+      "target": "distinct",
+      "size": "25mb",
+      "size_bytes": 26214400,
+      "repeat": 0,
+      "target_rate": 32,
+      "seconds": 5,
+      "planned": 160,
+      "starts": 161,
+      "completed": 161,
+      "successes": 161,
+      "started_rps": 32.2,
+      "achieved_rps": 32.2,
+      "p50_ms": 15.283866,
+      "p95_ms": 17.475389,
+      "max_ms": 21.227204,
+      "ttfb_p50_ms": 1.726784,
+      "ttfb_p95_ms": 2.376587,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 4220518400,
+      "wall_seconds": 5.018,
+      "start_spread_seconds": 5.0,
+      "mb_per_s": 841.0758070944601,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 0.196,
+          "max_cpu_percent": 0.23
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 2.79,
+          "max_cpu_percent": 4.9
+        },
+        "files": {
+          "samples": 10,
+          "mean_cpu_percent": 79.492,
+          "max_cpu_percent": 106.87
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 33.292,
+          "max_cpu_percent": 56.65
+        }
+      },
+      "passed": true,
+      "raw_k6": "calibration-download-25mb-distinct-32-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "download",
+      "executor": "rate",
+      "target": "popular",
+      "size": "25mb",
+      "size_bytes": 26214400,
+      "repeat": 0,
+      "target_rate": 64,
+      "seconds": 5,
+      "planned": 320,
+      "starts": 320,
+      "completed": 320,
+      "successes": 320,
+      "started_rps": 64.0,
+      "achieved_rps": 64.0,
+      "p50_ms": 13.940148,
+      "p95_ms": 16.68613145,
+      "max_ms": 21.401339,
+      "ttfb_p50_ms": 1.4389565,
+      "ttfb_p95_ms": 1.9845981,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 8388608000,
+      "wall_seconds": 5.001,
+      "start_spread_seconds": 4.984,
+      "mb_per_s": 1677.3861227754448,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 0.198,
+          "max_cpu_percent": 0.23
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 2.1119999999999997,
+          "max_cpu_percent": 4.56
+        },
+        "files": {
+          "samples": 10,
+          "mean_cpu_percent": 162.59300000000002,
+          "max_cpu_percent": 204.79
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 66.407,
+          "max_cpu_percent": 92.02
+        }
+      },
+      "passed": true,
+      "raw_k6": "calibration-download-25mb-popular-64-0.log"
+    },
+    {
+      "phase": "calibration",
+      "kind": "download",
+      "executor": "rate",
+      "target": "distinct",
+      "size": "25mb",
+      "size_bytes": 26214400,
+      "repeat": 0,
+      "target_rate": 64,
+      "seconds": 5,
+      "planned": 320,
+      "starts": 321,
+      "completed": 321,
+      "successes": 321,
+      "started_rps": 64.2,
+      "achieved_rps": 64.2,
+      "p50_ms": 15.37647,
+      "p95_ms": 19.522952,
+      "max_ms": 49.579821,
+      "ttfb_p50_ms": 1.414962,
+      "ttfb_p95_ms": 2.211509,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 8414822400,
+      "wall_seconds": 5.012,
+      "start_spread_seconds": 4.999,
+      "mb_per_s": 1678.9350359138068,
+      "resources": {
+        "api-a": {
+          "samples": 10,
+          "mean_cpu_percent": 0.183,
+          "max_cpu_percent": 0.22
+        },
+        "postgres": {
+          "samples": 10,
+          "mean_cpu_percent": 2.71,
+          "max_cpu_percent": 6.09
+        },
+        "files": {
+          "samples": 10,
+          "mean_cpu_percent": 176.84300000000002,
+          "max_cpu_percent": 246.34
+        },
+        "k6": {
+          "samples": 10,
+          "mean_cpu_percent": 71.77,
+          "max_cpu_percent": 91.74
+        }
+      },
+      "passed": true,
+      "raw_k6": "calibration-download-25mb-distinct-64-0.log"
+    },
+    {
+      "phase": "main",
+      "kind": "download",
+      "executor": "rate",
+      "target": "popular",
+      "size": "25mb",
+      "size_bytes": 26214400,
+      "repeat": 1,
+      "target_rate": 64,
+      "seconds": 20,
+      "planned": 1280,
+      "starts": 1280,
+      "completed": 1280,
+      "successes": 1280,
+      "started_rps": 64.0,
+      "achieved_rps": 64.0,
+      "p50_ms": 13.7267345,
+      "p95_ms": 16.586331249999997,
+      "max_ms": 22.054177,
+      "ttfb_p50_ms": 1.363992,
+      "ttfb_p95_ms": 1.9134547,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 33554432000,
+      "wall_seconds": 19.996,
+      "start_spread_seconds": 19.984,
+      "mb_per_s": 1678.0572114422887,
+      "resources": {
+        "api-a": {
+          "samples": 40,
+          "mean_cpu_percent": 0.17450000000000002,
+          "max_cpu_percent": 0.24
+        },
+        "postgres": {
+          "samples": 40,
+          "mean_cpu_percent": 2.107,
+          "max_cpu_percent": 6.1
+        },
+        "files": {
+          "samples": 40,
+          "mean_cpu_percent": 187.747,
+          "max_cpu_percent": 206.45
+        },
+        "k6": {
+          "samples": 40,
+          "mean_cpu_percent": 66.2405,
+          "max_cpu_percent": 68.96
+        }
+      },
+      "passed": true,
+      "raw_k6": "main-download-25mb-popular-64-1.log"
+    },
+    {
+      "phase": "main",
+      "kind": "download",
+      "executor": "rate",
+      "target": "distinct",
+      "size": "25mb",
+      "size_bytes": 26214400,
+      "repeat": 1,
+      "target_rate": 64,
+      "seconds": 20,
+      "planned": 1280,
+      "starts": 1281,
+      "completed": 1281,
+      "successes": 1281,
+      "started_rps": 64.05,
+      "achieved_rps": 64.05,
+      "p50_ms": 13.777454,
+      "p95_ms": 16.599974,
+      "max_ms": 23.323126,
+      "ttfb_p50_ms": 1.368335,
+      "ttfb_p95_ms": 1.891822,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 33580646400,
+      "wall_seconds": 20.011,
+      "start_spread_seconds": 19.999,
+      "mb_per_s": 1678.1093598520815,
+      "resources": {
+        "api-a": {
+          "samples": 40,
+          "mean_cpu_percent": 0.17075,
+          "max_cpu_percent": 0.28
+        },
+        "postgres": {
+          "samples": 40,
+          "mean_cpu_percent": 2.338,
+          "max_cpu_percent": 5.43
+        },
+        "files": {
+          "samples": 40,
+          "mean_cpu_percent": 185.06425,
+          "max_cpu_percent": 207.75
+        },
+        "k6": {
+          "samples": 40,
+          "mean_cpu_percent": 65.37174999999999,
+          "max_cpu_percent": 74.34
+        }
+      },
+      "passed": true,
+      "raw_k6": "main-download-25mb-distinct-64-1.log"
+    },
+    {
+      "phase": "main",
+      "kind": "download",
+      "executor": "rate",
+      "target": "distinct",
+      "size": "25mb",
+      "size_bytes": 26214400,
+      "repeat": 2,
+      "target_rate": 64,
+      "seconds": 20,
+      "planned": 1280,
+      "starts": 1281,
+      "completed": 1281,
+      "successes": 1281,
+      "started_rps": 64.05,
+      "achieved_rps": 64.05,
+      "p50_ms": 13.97884,
+      "p95_ms": 17.370984,
+      "max_ms": 24.519561,
+      "ttfb_p50_ms": 1.374416,
+      "ttfb_p95_ms": 1.990386,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 33580646400,
+      "wall_seconds": 20.017,
+      "start_spread_seconds": 19.999,
+      "mb_per_s": 1677.6063545985912,
+      "resources": {
+        "api-a": {
+          "samples": 40,
+          "mean_cpu_percent": 0.17825,
+          "max_cpu_percent": 0.26
+        },
+        "postgres": {
+          "samples": 40,
+          "mean_cpu_percent": 2.3259999999999996,
+          "max_cpu_percent": 6.41
+        },
+        "files": {
+          "samples": 40,
+          "mean_cpu_percent": 191.39749999999998,
+          "max_cpu_percent": 225.48
+        },
+        "k6": {
+          "samples": 40,
+          "mean_cpu_percent": 67.74449999999999,
+          "max_cpu_percent": 100.51
+        }
+      },
+      "passed": true,
+      "raw_k6": "main-download-25mb-distinct-64-2.log"
+    },
+    {
+      "phase": "main",
+      "kind": "download",
+      "executor": "rate",
+      "target": "popular",
+      "size": "25mb",
+      "size_bytes": 26214400,
+      "repeat": 2,
+      "target_rate": 64,
+      "seconds": 20,
+      "planned": 1280,
+      "starts": 1281,
+      "completed": 1281,
+      "successes": 1281,
+      "started_rps": 64.05,
+      "achieved_rps": 64.05,
+      "p50_ms": 14.641738,
+      "p95_ms": 19.868646,
+      "max_ms": 37.636601,
+      "ttfb_p50_ms": 1.403331,
+      "ttfb_p95_ms": 2.203263,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 33580646400,
+      "wall_seconds": 20.013,
+      "start_spread_seconds": 19.999,
+      "mb_per_s": 1677.9416579223505,
+      "resources": {
+        "api-a": {
+          "samples": 40,
+          "mean_cpu_percent": 0.17275000000000001,
+          "max_cpu_percent": 0.22
+        },
+        "postgres": {
+          "samples": 40,
+          "mean_cpu_percent": 2.5995,
+          "max_cpu_percent": 7.82
+        },
+        "files": {
+          "samples": 40,
+          "mean_cpu_percent": 201.291,
+          "max_cpu_percent": 249.97
+        },
+        "k6": {
+          "samples": 40,
+          "mean_cpu_percent": 71.458,
+          "max_cpu_percent": 104.86
+        }
+      },
+      "passed": true,
+      "raw_k6": "main-download-25mb-popular-64-2.log"
+    },
+    {
+      "phase": "main",
+      "kind": "download",
+      "executor": "rate",
+      "target": "popular",
+      "size": "25mb",
+      "size_bytes": 26214400,
+      "repeat": 3,
+      "target_rate": 64,
+      "seconds": 20,
+      "planned": 1280,
+      "starts": 1281,
+      "completed": 1281,
+      "successes": 1281,
+      "started_rps": 64.05,
+      "achieved_rps": 64.05,
+      "p50_ms": 14.288338,
+      "p95_ms": 17.023304,
+      "max_ms": 20.592368,
+      "ttfb_p50_ms": 1.396648,
+      "ttfb_p95_ms": 2.043065,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 33580646400,
+      "wall_seconds": 20.014,
+      "start_spread_seconds": 20.0,
+      "mb_per_s": 1677.8578195263317,
+      "resources": {
+        "api-a": {
+          "samples": 40,
+          "mean_cpu_percent": 0.19175,
+          "max_cpu_percent": 0.24
+        },
+        "postgres": {
+          "samples": 40,
+          "mean_cpu_percent": 2.518,
+          "max_cpu_percent": 5.77
+        },
+        "files": {
+          "samples": 40,
+          "mean_cpu_percent": 192.35525,
+          "max_cpu_percent": 211.78
+        },
+        "k6": {
+          "samples": 40,
+          "mean_cpu_percent": 67.42725,
+          "max_cpu_percent": 85.39
+        }
+      },
+      "passed": true,
+      "raw_k6": "main-download-25mb-popular-64-3.log"
+    },
+    {
+      "phase": "main",
+      "kind": "download",
+      "executor": "rate",
+      "target": "distinct",
+      "size": "25mb",
+      "size_bytes": 26214400,
+      "repeat": 3,
+      "target_rate": 64,
+      "seconds": 20,
+      "planned": 1280,
+      "starts": 1281,
+      "completed": 1281,
+      "successes": 1281,
+      "started_rps": 64.05,
+      "achieved_rps": 64.05,
+      "p50_ms": 14.080731,
+      "p95_ms": 17.001002,
+      "max_ms": 24.039354,
+      "ttfb_p50_ms": 1.382712,
+      "ttfb_p95_ms": 1.889528,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 33580646400,
+      "wall_seconds": 20.014,
+      "start_spread_seconds": 19.999,
+      "mb_per_s": 1677.8578195263317,
+      "resources": {
+        "api-a": {
+          "samples": 40,
+          "mean_cpu_percent": 0.18775,
+          "max_cpu_percent": 0.29
+        },
+        "postgres": {
+          "samples": 40,
+          "mean_cpu_percent": 2.46725,
+          "max_cpu_percent": 5.65
+        },
+        "files": {
+          "samples": 40,
+          "mean_cpu_percent": 190.38225,
+          "max_cpu_percent": 213.22
+        },
+        "k6": {
+          "samples": 40,
+          "mean_cpu_percent": 67.87100000000001,
+          "max_cpu_percent": 89.2
+        }
+      },
+      "passed": true,
+      "raw_k6": "main-download-25mb-distinct-64-3.log"
+    }
+  ],
+  "control_flags": "не застосовно: у профілі catalog немає приймання (intake); паралельні контрольні прапори — у повторі на спільному стенді M3",
+  "environment": {
+    "host": {
+      "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+      "logical_cpu": 16,
+      "cpu_model": "AMD Ryzen 7 260 w/ Radeon 780M Graphics",
+      "ram_bytes": 32912396288,
+      "disks": "NAME    ROTA MODEL                           TYPE   SIZE\nloop0      0                                 loop   137M\nloop1      0                                 loop     4K\nloop2      0                                 loop   573M\nloop3      0                                 loop 578.9M\nloop4      0                                 loop  63.8M\nloop5      0                                 loop  63.8M\nloop6      0                                 loop    74M\nloop7      0                                 loop    74M\nloop8      0                                 loop  66.8M\nloop9      0                                 loop  66.8M\nloop10     0                                 loop  60.7M\nloop11     0                                 loop 262.3M\nloop12     0                                 loop 283.8M\nloop13     0                                 loop  12.7M\nloop14     0                                 loop  12.7M\nloop15     0                                 loop 140.9M\nloop16     0                                 loop   141M\nloop17     0                                 loop 349.7M\nloop18     0                                 loop 531.4M\nloop19     0                                 loop 531.5M\nloop20     0                                 loop 614.5M\nloop21     0                                 loop 615.3M\nloop22     0                                 loop 473.1M\nloop23     0                                 loop  91.7M\nloop24     0                                 loop   395M\nloop25     0                                 loop   402M\nloop26     0                                 loop 205.2M\nloop27     0                                 loop 169.6M\nloop28     0                                 loop 169.8M\nloop29     0                                 loop  11.7M\nloop30     0                                 loop  11.9M\nloop31     0                                 loop  44.7M\nloop32     0                                 loop  32.5M\nloop33     0                                 loop   828K\nloop34     0                                 loop   828K\nloop35     0                                 loop 175.5M\nloop36     0                                 loop 143.8M\nloop37     0                                 loop 135.5M\nloop38     0                                 loop 130.2M\nnvme1n1    0 Samsung SSD 970 EVO Plus 1TB    disk 931.5G\nnvme0n1    0 WD PC SN7100S SDFPMSL-1T00-1101 disk 953.9G",
+      "storage_note": null
+    },
+    "engine": {
+      "ServerVersion": "29.8.1",
+      "OSType": "linux",
+      "OperatingSystem": "Docker Desktop",
+      "Architecture": "x86_64",
+      "NCPU": 16,
+      "MemTotal": 7962140672,
+      "Driver": "overlayfs"
+    },
+    "containers": {
+      "api-a": {
+        "image": "rice-catalog-p1-app:local",
+        "image_id": "sha256:1f8defb4a82fdfc86e1616041caa613e22c0c7f49e8523541dbb929a4396649e",
+        "networks": [
+          "rice-catalog-p1_default"
+        ],
+        "limits": {
+          "NanoCpus": 1000000000,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-catalog-p1_default"
+        }
+      },
+      "postgres": {
+        "image": "postgres:17.12-bookworm",
+        "image_id": "sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7",
+        "networks": [
+          "rice-catalog-p1_default"
+        ],
+        "limits": {
+          "NanoCpus": 0,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-catalog-p1_default"
+        }
+      },
+      "files": {
+        "image": "chrislusf/seaweedfs:3.97",
+        "image_id": "sha256:bb05d66d2963b1cc48073190781c3dd29e2c4c88a2ae2986bf58e38c86d89c6e",
+        "networks": [
+          "rice-catalog-p1_default"
+        ],
+        "limits": {
+          "NanoCpus": 0,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-catalog-p1_default"
+        }
+      },
+      "k6": {
+        "image": "grafana/k6:1.0.0",
+        "image_id": "sha256:f21270290d702cbf0a7d6ba5d7ed100b63bcb233b558b885ed787547b3488279",
+        "networks": [
+          "rice-catalog-p1_default"
+        ],
+        "limits": {
+          "NanoCpus": 0,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-catalog-p1_default"
+        }
+      }
+    },
+    "compose_version": "5.5.1",
+    "git_commit": "caddfa2a3298f84c76b157d5c2a12a758ba4f935",
+    "git_status": "M .env.example\n M README.md\n M competition_engine/contracts/types.py\n M requirements.txt\n?? competition_engine/catalog/\n?? competition_engine/contracts/errors.py\n?? competition_engine/contracts/modules.py\n?? competition_engine/modules/ctf/checker.py\n?? competition_engine/modules/ctf/module.py\n?? competition_engine/templates/catalog/\n?? compose.catalog.yaml\n?? db/migrations/catalog/\n?? docs/\n?? load/p1.js\n?? load/p1.py\n?? load/p1_probe.py\n?? load/p1_report.py\n?? tests/doubles.py\n?? tests/integration/catalog_support.py\n?? tests/integration/test_catalog_access.py\n?? tests/integration/test_catalog_api.py\n?? tests/profile/catalog_demo.py\n?? tests/profile/catalog_external.sql\n?? tests/unit/test_catalog_ctf_and_types.py\n?? tests/unit/test_catalog_rules.py\n?? tools/test_catalog.ps1",
+    "source_sha256": "831ca5714028c998b0b5493a02fecb1902372e5916917a69ba38408002de0622",
+    "compose_catalog_sha256": "34e679a9abac88d0a8495498b4a8a04335337ca2efe361afe9d725ea5a0a6f6b"
+  },
+  "generator": {
+    "placement": "контейнер у мережі Compose на тому самому Docker Engine",
+    "k6_version": "k6 v1.0.0 (commit/41b4984b75-dirty, go1.24.2, linux/amd64)"
+  },
+  "dataset": {
+    "event": "P1-20261201T215727Z-3301f7",
+    "task_id": "P1-20261201T215727Z-3301f7-task",
+    "participants": 500,
+    "distinct_files": 8,
+    "dataset_seed": "p1-v1",
+    "sizes": {
+      "1mb": 1048576,
+      "25mb": 26214400
+    },
+    "attachments": {
+      "1mb": {
+        "popular": "46cb62ab-c74a-4499-8803-37484a8ba65b",
+        "distinct": [
+          "bbf7a6e7-ac3f-4efe-ae39-7b9256df8818",
+          "5dde603a-5441-49bb-a325-7913e11e654f",
+          "77ca9763-8c81-4bca-b5ae-54b9d762a22f",
+          "e1d5a4a6-6455-44c8-9c36-b9a55f843831",
+          "a171c44e-d3c5-47dd-a1ef-86a87f569277",
+          "0b351512-1372-4aa2-b55f-f749b6d720e8",
+          "ef735783-003d-4fbe-9e66-480dc809a50a",
+          "2336837c-4ed4-45ce-8b86-d0da7b7593e7"
+        ]
+      },
+      "25mb": {
+        "popular": "840182d1-8f75-414f-b481-0fdab27b085c",
+        "distinct": [
+          "b6d30817-8f00-4772-b616-0007175e8233",
+          "fe10e8ef-7f22-44f8-a3da-448a17593309",
+          "36c2b3b5-2d0d-4c78-8b69-e2cba5179d35",
+          "81138cd7-7c8d-4355-b801-0e9accb5b24e",
+          "174ccb7e-5f25-47f0-97ff-7ae846fc862c",
+          "77d96566-9be1-48f2-bb5b-518cba90d2cb",
+          "46b0b8f0-221e-485c-9246-20933991dc0d",
+          "d1947c5d-6c46-45d3-a797-2e893b0bf520"
+        ]
+      }
+    },
+    "window": {
+      "start_at": "2026-12-01T21:56:29.179308+00:00",
+      "end_at": "2026-12-02T03:57:29.179308+00:00"
+    },
+    "upload_seconds": {
+      "count": 18,
+      "total": 1.044756805000361
+    }
+  },
+  "integrity": {
+    "objects": 18,
+    "expected": 18,
+    "all_match": true
+  },
+  "main_rate": {
+    "link": 200,
+    "1mb": 800,
+    "25mb": 64
+  },
+  "telemetry_warnings": []
+}

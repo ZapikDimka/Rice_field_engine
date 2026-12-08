@@ -1,0 +1,510 @@
+{
+  "run_id": "20261208T201810Z-9c2314",
+  "project": "rice-anton-delivery",
+  "profile": "catalog",
+  "evidence": "автономний",
+  "event": "P1-20261208T201810Z-9c2314",
+  "mode": "links-only",
+  "thresholds": {
+    "link_p95_ms": 500,
+    "ttfb_p95_ms": 1000,
+    "technical_error_fraction_exclusive": 0.01,
+    "dropped_iterations_max": 0,
+    "size_mismatch_max": 0
+  },
+  "main_seconds": 20,
+  "windows": [
+    {
+      "phase": "main",
+      "kind": "link",
+      "executor": "rate",
+      "target": "popular",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 1,
+      "target_rate": 50,
+      "seconds": 20,
+      "planned": 1000,
+      "starts": 1000,
+      "completed": 1000,
+      "successes": 1000,
+      "started_rps": 50.0,
+      "achieved_rps": 50.0,
+      "p50_ms": 6.5885,
+      "p95_ms": 7.918009999999999,
+      "max_ms": 67.126301,
+      "ttfb_p50_ms": 6.4262,
+      "ttfb_p95_ms": 7.727074999999999,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 19.987,
+      "start_spread_seconds": 19.981,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 40,
+          "mean_cpu_percent": 29.62525,
+          "max_cpu_percent": 93.75
+        },
+        "postgres": {
+          "samples": 40,
+          "mean_cpu_percent": 11.20975,
+          "max_cpu_percent": 19.47
+        },
+        "files": {
+          "samples": 40,
+          "mean_cpu_percent": 2.66125,
+          "max_cpu_percent": 5.45
+        },
+        "k6": {
+          "samples": 40,
+          "mean_cpu_percent": 7.03425,
+          "max_cpu_percent": 28.78
+        }
+      },
+      "passed": true,
+      "raw_k6": "main-link-link-popular-50-1.log"
+    },
+    {
+      "phase": "main",
+      "kind": "link",
+      "executor": "rate",
+      "target": "distinct",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 1,
+      "target_rate": 50,
+      "seconds": 20,
+      "planned": 1000,
+      "starts": 1001,
+      "completed": 1001,
+      "successes": 1001,
+      "started_rps": 50.05,
+      "achieved_rps": 50.05,
+      "p50_ms": 6.5938,
+      "p95_ms": 7.6878,
+      "max_ms": 20.0639,
+      "ttfb_p50_ms": 6.4235,
+      "ttfb_p95_ms": 7.4927,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 20.008,
+      "start_spread_seconds": 20.001,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 40,
+          "mean_cpu_percent": 26.57,
+          "max_cpu_percent": 29.91
+        },
+        "postgres": {
+          "samples": 40,
+          "mean_cpu_percent": 10.455499999999999,
+          "max_cpu_percent": 16.22
+        },
+        "files": {
+          "samples": 40,
+          "mean_cpu_percent": 2.39025,
+          "max_cpu_percent": 4.86
+        },
+        "k6": {
+          "samples": 40,
+          "mean_cpu_percent": 6.741249999999999,
+          "max_cpu_percent": 19.09
+        }
+      },
+      "passed": true,
+      "raw_k6": "main-link-link-distinct-50-1.log"
+    },
+    {
+      "phase": "main",
+      "kind": "link",
+      "executor": "rate",
+      "target": "distinct",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 2,
+      "target_rate": 50,
+      "seconds": 20,
+      "planned": 1000,
+      "starts": 1000,
+      "completed": 1000,
+      "successes": 1000,
+      "started_rps": 50.0,
+      "achieved_rps": 50.0,
+      "p50_ms": 6.6880500000000005,
+      "p95_ms": 8.277399999999998,
+      "max_ms": 17.1775,
+      "ttfb_p50_ms": 6.5108,
+      "ttfb_p95_ms": 8.044055,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 19.986,
+      "start_spread_seconds": 19.98,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 40,
+          "mean_cpu_percent": 27.181,
+          "max_cpu_percent": 31.46
+        },
+        "postgres": {
+          "samples": 40,
+          "mean_cpu_percent": 11.5075,
+          "max_cpu_percent": 18.55
+        },
+        "files": {
+          "samples": 40,
+          "mean_cpu_percent": 2.6077500000000002,
+          "max_cpu_percent": 5.34
+        },
+        "k6": {
+          "samples": 40,
+          "mean_cpu_percent": 6.994,
+          "max_cpu_percent": 21.79
+        }
+      },
+      "passed": true,
+      "raw_k6": "main-link-link-distinct-50-2.log"
+    },
+    {
+      "phase": "main",
+      "kind": "link",
+      "executor": "rate",
+      "target": "popular",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 2,
+      "target_rate": 50,
+      "seconds": 20,
+      "planned": 1000,
+      "starts": 1001,
+      "completed": 1001,
+      "successes": 1001,
+      "started_rps": 50.05,
+      "achieved_rps": 50.05,
+      "p50_ms": 6.5509,
+      "p95_ms": 7.792,
+      "max_ms": 73.5109,
+      "ttfb_p50_ms": 6.3882,
+      "ttfb_p95_ms": 7.5823,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 20.01,
+      "start_spread_seconds": 20.001,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 40,
+          "mean_cpu_percent": 26.7155,
+          "max_cpu_percent": 33.57
+        },
+        "postgres": {
+          "samples": 40,
+          "mean_cpu_percent": 10.567,
+          "max_cpu_percent": 16.31
+        },
+        "files": {
+          "samples": 40,
+          "mean_cpu_percent": 2.2787499999999996,
+          "max_cpu_percent": 4.92
+        },
+        "k6": {
+          "samples": 40,
+          "mean_cpu_percent": 6.7345,
+          "max_cpu_percent": 20.46
+        }
+      },
+      "passed": true,
+      "raw_k6": "main-link-link-popular-50-2.log"
+    },
+    {
+      "phase": "main",
+      "kind": "link",
+      "executor": "rate",
+      "target": "popular",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 3,
+      "target_rate": 50,
+      "seconds": 20,
+      "planned": 1000,
+      "starts": 1000,
+      "completed": 1000,
+      "successes": 1000,
+      "started_rps": 50.0,
+      "achieved_rps": 50.0,
+      "p50_ms": 6.5348,
+      "p95_ms": 7.503869999999999,
+      "max_ms": 14.8324,
+      "ttfb_p50_ms": 6.365600000000001,
+      "ttfb_p95_ms": 7.31227,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 19.987,
+      "start_spread_seconds": 19.98,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 40,
+          "mean_cpu_percent": 25.680500000000002,
+          "max_cpu_percent": 29.25
+        },
+        "postgres": {
+          "samples": 40,
+          "mean_cpu_percent": 10.653,
+          "max_cpu_percent": 18.63
+        },
+        "files": {
+          "samples": 40,
+          "mean_cpu_percent": 2.363,
+          "max_cpu_percent": 4.67
+        },
+        "k6": {
+          "samples": 40,
+          "mean_cpu_percent": 6.5665,
+          "max_cpu_percent": 20.49
+        }
+      },
+      "passed": true,
+      "raw_k6": "main-link-link-popular-50-3.log"
+    },
+    {
+      "phase": "main",
+      "kind": "link",
+      "executor": "rate",
+      "target": "distinct",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 3,
+      "target_rate": 50,
+      "seconds": 20,
+      "planned": 1000,
+      "starts": 1001,
+      "completed": 1001,
+      "successes": 1001,
+      "started_rps": 50.05,
+      "achieved_rps": 50.05,
+      "p50_ms": 6.6266,
+      "p95_ms": 8.0193,
+      "max_ms": 16.4373,
+      "ttfb_p50_ms": 6.4622,
+      "ttfb_p95_ms": 7.7953,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 20.007,
+      "start_spread_seconds": 20.0,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 40,
+          "mean_cpu_percent": 27.061,
+          "max_cpu_percent": 30.95
+        },
+        "postgres": {
+          "samples": 40,
+          "mean_cpu_percent": 10.7315,
+          "max_cpu_percent": 17.37
+        },
+        "files": {
+          "samples": 40,
+          "mean_cpu_percent": 2.90825,
+          "max_cpu_percent": 7.96
+        },
+        "k6": {
+          "samples": 40,
+          "mean_cpu_percent": 6.923,
+          "max_cpu_percent": 20.82
+        }
+      },
+      "passed": true,
+      "raw_k6": "main-link-link-distinct-50-3.log"
+    }
+  ],
+  "control_flags": "не застосовно: у профілі catalog немає приймання (intake); паралельні контрольні прапори — у повторі на спільному стенді M3",
+  "environment": {
+    "host": {
+      "os": "Windows-10-10.0.19045-SP0",
+      "logical_cpu": 16,
+      "cpu_model": "AMD Ryzen 7 6800H with Radeon Graphics         ",
+      "ram_bytes": 16371564544,
+      "disks": [
+        {
+          "FriendlyName": "NVMe INTEL SSDPEKNU512GZ",
+          "MediaType": "SSD",
+          "BusType": "NVMe"
+        },
+        {
+          "FriendlyName": "M.2 SSD GTL POSEIDON 2Tb NVMe",
+          "MediaType": "SSD",
+          "BusType": "NVMe"
+        }
+      ],
+      "storage_note": null
+    },
+    "engine": {
+      "ServerVersion": "29.10.1",
+      "OSType": "linux",
+      "OperatingSystem": "Docker Desktop",
+      "Architecture": "x86_64",
+      "NCPU": 16,
+      "MemTotal": 8327667712,
+      "Driver": "overlay2"
+    },
+    "containers": {
+      "api-a": {
+        "image": "rice-anton-delivery-app:local",
+        "image_id": "sha256:67c6076da20162cee518e2d18e5a13a254f8d62983ca806e4edc3905e56161d9",
+        "networks": [
+          "rice-anton-delivery_default"
+        ],
+        "limits": {
+          "NanoCpus": 1000000000,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-anton-delivery_default"
+        }
+      },
+      "postgres": {
+        "image": "postgres:17.12-bookworm",
+        "image_id": "sha256:39d36505873241b90584a61078c0a3af0a226a363854fcc2d722a72ce7a00500",
+        "networks": [
+          "rice-anton-delivery_default"
+        ],
+        "limits": {
+          "NanoCpus": 0,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-anton-delivery_default"
+        }
+      },
+      "files": {
+        "image": "chrislusf/seaweedfs:3.97",
+        "image_id": "sha256:ebb528e4b10c99974dbfbe0bb699f40e487c09346e324d5791ba05060c0eaac0",
+        "networks": [
+          "rice-anton-delivery_default"
+        ],
+        "limits": {
+          "NanoCpus": 0,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-anton-delivery_default"
+        }
+      },
+      "k6": {
+        "image": "grafana/k6:1.0.0",
+        "image_id": "sha256:5f4ce38d0f255612e349585cc23fb25f94be405fdcc547ff284227ab6b4b8a14",
+        "networks": [
+          "rice-anton-delivery_default"
+        ],
+        "limits": {
+          "NanoCpus": 0,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-anton-delivery_default"
+        }
+      }
+    },
+    "compose_version": "5.8.1",
+    "git_commit": "7de62a09d51be02612474b7199e37b026120736f",
+    "git_status": "M evidence/catalog-acceptance.md\n?? evidence/catalog-delivery-tests.log\n?? load/results/20261208T201428Z-fd8e78/",
+    "source_sha256": "7aad8c25952fe5a4b81f22f6177f5c4483eb0d8d99ba58d9aa2c47129c016008",
+    "compose_catalog_sha256": "6cfd8ba59a4e99ecafcba50ded3eb83325d00ee9fc5eb8834490a90b0496f142"
+  },
+  "generator": {
+    "placement": "контейнер у мережі Compose на тому самому Docker Engine",
+    "k6_version": "k6 v1.0.0 (commit/41b4984b75-dirty, go1.24.2, linux/amd64)"
+  },
+  "dataset": {
+    "event": "P1-20261208T201810Z-9c2314",
+    "task_id": "P1-20261208T201810Z-9c2314-task",
+    "participants": 500,
+    "distinct_files": 8,
+    "dataset_seed": "p1-v1",
+    "sizes": {
+      "1mb": 1048576,
+      "25mb": 26214400
+    },
+    "attachments": {
+      "1mb": {
+        "popular": "b1c4596e-0fdc-4fbb-93a9-ed6177f7e2e4",
+        "distinct": [
+          "a28c1d34-7eca-4ac0-87f8-4710dfb715c4",
+          "2e1babfb-94f7-4633-a714-55d1b6074bac",
+          "3c6bbd52-e466-4777-8b47-84b645b54063",
+          "6fe0d00d-882d-40a9-8186-eec6bdc0c7d3",
+          "548d8644-7f7d-437f-aa38-da4c04ff9b07",
+          "da96b7a4-43a9-4f64-858c-74056c00c6e1",
+          "a82ee7e4-e4d1-4093-98bf-41f2381a7217",
+          "6b6a5d7c-f71c-45f7-86de-89d96899a6aa"
+        ]
+      },
+      "25mb": {
+        "popular": "57e55107-8376-4544-a4f9-7ed846ee3af2",
+        "distinct": [
+          "57c724db-9aff-4eeb-8d56-082f7e00880e",
+          "da3c0192-147a-4acd-9ff0-7f53ab9a6537",
+          "59e1a713-0c37-4a9c-9ce3-017c2a626def",
+          "602c3997-3ea7-4c11-8ad2-0b41ebafc8c1",
+          "586eea37-e445-4b8b-bef0-eb88413695c6",
+          "5d741f51-06a5-4e24-92e5-b6c0482ded46",
+          "353e5383-cc33-4f5d-aab5-5e7aca9766c6",
+          "f183b5de-c2cf-4307-83f2-363063c72730"
+        ]
+      }
+    },
+    "window": {
+      "start_at": "2026-12-08T20:17:20.258228+00:00",
+      "end_at": "2026-12-09T02:18:20.258228+00:00"
+    },
+    "upload_seconds": {
+      "count": 18,
+      "total": 4.235594124999807
+    }
+  },
+  "integrity": {
+    "objects": 18,
+    "expected": 18,
+    "all_match": true
+  },
+  "main_rate": {
+    "link": 50
+  },
+  "telemetry_warnings": []
+}

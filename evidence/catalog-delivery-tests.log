@@ -1,0 +1,91 @@
+ Image rice-catalog-test-0a543963c7be-app:local Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 625B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 352B done
+#2 DONE 0.1s
+
+#3 [internal] load metadata for docker.io/library/python:3.12.10-slim-bookworm
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context:
+#4 transferring context: 136B done
+#4 DONE 0.1s
+
+#5 [1/5] FROM docker.io/library/python:3.12.10-slim-bookworm
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 632.86kB 0.1s done
+#6 DONE 0.1s
+
+#7 [4/5] RUN pip install --no-cache-dir -r requirements.txt
+#7 CACHED
+
+#8 [5/5] COPY . .
+#8 DONE 0.2s
+
+#9 exporting to image
+#9 exporting layers 0.1s done
+#9 writing image sha256:9618244bd582e8a0eb54d7500b2bf38c1e85eb0bbc8d48464b089244cc2cbd56 0.0s done
+#9 naming to docker.io/library/rice-catalog-test-0a543963c7be-app:local 0.0s done
+#9 DONE 0.2s
+
+#10 resolving provenance for metadata file
+#10 DONE 0.0s
+ Image rice-catalog-test-0a543963c7be-app:local Built 
+ Volume rice-catalog-test-0a543963c7be_catalog-files Creating 
+ Volume rice-catalog-test-0a543963c7be_catalog-data Creating 
+ Network rice-catalog-test-0a543963c7be_default Creating 
+ Volume rice-catalog-test-0a543963c7be_catalog-data Created 
+ Volume rice-catalog-test-0a543963c7be_catalog-files Created 
+ Network rice-catalog-test-0a543963c7be_default Created 
+ Container rice-catalog-test-0a543963c7be-postgres-1 Creating 
+ Container rice-catalog-test-0a543963c7be-files-1 Creating 
+ Container rice-catalog-test-0a543963c7be-files-1 Created 
+ Container rice-catalog-test-0a543963c7be-postgres-1 Created 
+ Container rice-catalog-test-0a543963c7be-postgres-1 Starting 
+ Container rice-catalog-test-0a543963c7be-files-1 Starting 
+ Container rice-catalog-test-0a543963c7be-files-1 Started 
+ Container rice-catalog-test-0a543963c7be-postgres-1 Started 
+ Container rice-catalog-test-0a543963c7be-postgres-1 Waiting 
+ Container rice-catalog-test-0a543963c7be-files-1 Waiting 
+ Container rice-catalog-test-0a543963c7be-postgres-1 Healthy 
+ Container rice-catalog-test-0a543963c7be-files-1 Healthy 
+ Container rice-catalog-test-0a543963c7be-migrate-run-64a7af687a07 Creating 
+ Container rice-catalog-test-0a543963c7be-migrate-run-64a7af687a07 Created 
+ Container rice-catalog-test-0a543963c7be-migrate-run-d42d15771b16 Creating 
+ Container rice-catalog-test-0a543963c7be-migrate-run-d42d15771b16 Created 
+OK: 28 HTTP operations, 57 types, 15 database entities, 30 classes and ports. Fixture total: 318.
+Verified contract data and independent reference calculations. Runtime and load tests are separate.
+ Container rice-catalog-test-0a543963c7be-migrate-run-38c3ea94f50f Creating 
+ Container rice-catalog-test-0a543963c7be-migrate-run-38c3ea94f50f Created 
+.....................................................                    [100%]
+53 passed in 1.66s
+ Container rice-catalog-test-0a543963c7be-migrate-run-35ad95635a5b Creating 
+ Container rice-catalog-test-0a543963c7be-migrate-run-35ad95635a5b Created 
+................                                                         [100%]
+=============================== warnings summary ===============================
+../usr/local/lib/python3.12/site-packages/starlette/testclient.py:37
+  /usr/local/lib/python3.12/site-packages/starlette/testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+16 passed, 1 warning in 10.80s
+ Container rice-catalog-test-0a543963c7be-files-1 Stopping 
+ Container rice-catalog-test-0a543963c7be-postgres-1 Stopping 
+ Container rice-catalog-test-0a543963c7be-postgres-1 Stopped 
+ Container rice-catalog-test-0a543963c7be-postgres-1 Removing 
+ Container rice-catalog-test-0a543963c7be-postgres-1 Removed 
+ Container rice-catalog-test-0a543963c7be-files-1 Stopped 
+ Container rice-catalog-test-0a543963c7be-files-1 Removing 
+ Container rice-catalog-test-0a543963c7be-files-1 Removed 
+ Network rice-catalog-test-0a543963c7be_default Removing 
+ Volume rice-catalog-test-0a543963c7be_catalog-data Removing 
+ Volume rice-catalog-test-0a543963c7be_catalog-files Removing 
+ Volume rice-catalog-test-0a543963c7be_catalog-data Removed 
+ Volume rice-catalog-test-0a543963c7be_catalog-files Removed 
+ Network rice-catalog-test-0a543963c7be_default Removed 
