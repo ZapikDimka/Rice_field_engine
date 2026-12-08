@@ -39,14 +39,14 @@ from competition_engine.contracts.models import (
     format_utc_z,
 )
 from competition_engine.contracts.modules import CompetitionModule
-from competition_engine.contracts.ports import (
+from competition_engine.contracts.async_ports import (
     AuditWriterPort,
     CatalogAccessPort,
     CheckedFactSink,
     ProgressPort,
     TaskConfigReader,
 )
-from competition_engine.contracts.transaction import Transaction
+from competition_engine.contracts.async_transaction import Transaction
 
 __all__ = [
     "AccessStatus",

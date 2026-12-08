@@ -24,7 +24,7 @@ from competition_engine.contracts.models import (
     TaskAccessContext,
     ensure_utc,
 )
-from competition_engine.contracts.transaction import Transaction
+from competition_engine.contracts.async_transaction import Transaction
 
 
 def compute_ctf_digest(raw_flag: str, hmac_key: str) -> str:
@@ -111,18 +111,11 @@ def build_default_contract_fixture() -> dict[str, Any]:
 
 
 def load_fixture_data(path: str | Path | None = None) -> dict[str, Any]:
-    if path is not None:
-        p = Path(path)
-        if p.exists():
-            return json.loads(p.read_text(encoding="utf-8"))
-    for candidate in (
-        Path("examples/Competition_Contract_Examples.json"),
-        Path("Competition_Contract_Examples.json"),
-        Path("examples/Boundary_Examples.json"),
-    ):
-        if candidate.exists():
-            return json.loads(candidate.read_text(encoding="utf-8"))
-    return build_default_contract_fixture()
+    # Формат intake (T1, U1) не збігається з форматом офіційних examples/ (A, u1).
+    # Набір автономного API та worker не повинен залежати від робочого каталогу.
+    if path is None:
+        return build_default_contract_fixture()
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 class FixtureProgressReader:

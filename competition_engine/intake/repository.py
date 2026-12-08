@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from competition_engine.contracts.enums import IngressStatus, SubmissionStatus
 from competition_engine.contracts.models import ensure_utc
-from competition_engine.contracts.transaction import Transaction
+from competition_engine.contracts.async_transaction import Transaction
 from competition_engine.intake.models import IngressRunModel, SubmissionModel
 
 

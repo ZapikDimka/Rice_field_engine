@@ -21,7 +21,7 @@ from competition_engine.contracts.models import (
     SubmissionView,
     ensure_utc,
 )
-from competition_engine.contracts.ports import (
+from competition_engine.contracts.async_ports import (
     AuditWriterPort,
     CatalogAccessPort,
     TaskConfigReader,

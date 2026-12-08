@@ -17,6 +17,7 @@ services:
 
   api-a:
     build: .
+    command: &intake-api ["uvicorn", "competition_engine.intake.api:app", "--host", "0.0.0.0", "--port", "8000"]
     environment:
       DEPLOYMENT_PROFILE: intake
       INGRESS_ID: A
@@ -39,6 +40,7 @@ services:
 
   api-b:
     build: .
+    command: *intake-api
     environment:
       DEPLOYMENT_PROFILE: intake
       INGRESS_ID: B

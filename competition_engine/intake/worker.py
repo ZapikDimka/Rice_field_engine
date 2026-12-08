@@ -14,8 +14,8 @@ from competition_engine.contracts.models import (
     PreparedAnswer,
     ensure_utc,
 )
-from competition_engine.contracts.ports import CheckedFactSink, TaskConfigReader
-from competition_engine.contracts.transaction import Transaction
+from competition_engine.contracts.async_ports import CheckedFactSink, TaskConfigReader
+from competition_engine.contracts.async_transaction import Transaction
 from competition_engine.intake.db import DatabaseManager
 from competition_engine.intake.models import SubmissionModel
 from competition_engine.intake.repository import SubmissionRepository
