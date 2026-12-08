@@ -1,0 +1,538 @@
+{
+  "run_id": "20261208T201428Z-fd8e78",
+  "project": "rice-anton-delivery",
+  "profile": "catalog",
+  "evidence": "автономний",
+  "event": "P1-20261208T201428Z-fd8e78",
+  "mode": "links-only",
+  "thresholds": {
+    "link_p95_ms": 500,
+    "ttfb_p95_ms": 1000,
+    "technical_error_fraction_exclusive": 0.01,
+    "dropped_iterations_max": 0,
+    "size_mismatch_max": 0
+  },
+  "main_seconds": 20,
+  "windows": [
+    {
+      "phase": "main",
+      "kind": "link",
+      "executor": "rate",
+      "target": "popular",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 1,
+      "target_rate": 100,
+      "seconds": 20,
+      "planned": 2000,
+      "starts": 1742,
+      "completed": 1742,
+      "successes": 1742,
+      "started_rps": 87.1,
+      "achieved_rps": 87.1,
+      "p50_ms": 1106.843903,
+      "p95_ms": 1255.42277395,
+      "max_ms": 1334.663804,
+      "ttfb_p50_ms": 1105.5077529999999,
+      "ttfb_p95_ms": 1254.593423,
+      "dropped_iterations": 258,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 20.648,
+      "start_spread_seconds": 19.99,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 42,
+          "mean_cpu_percent": 90.59857142857143,
+          "max_cpu_percent": 102.64
+        },
+        "postgres": {
+          "samples": 42,
+          "mean_cpu_percent": 16.309047619047618,
+          "max_cpu_percent": 24.12
+        },
+        "files": {
+          "samples": 42,
+          "mean_cpu_percent": 2.6228571428571428,
+          "max_cpu_percent": 6.94
+        },
+        "k6": {
+          "samples": 42,
+          "mean_cpu_percent": 13.193571428571428,
+          "max_cpu_percent": 39.35
+        }
+      },
+      "passed": false,
+      "raw_k6": "main-link-link-popular-100-1.log"
+    },
+    {
+      "phase": "main",
+      "kind": "link",
+      "executor": "rate",
+      "target": "distinct",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 1,
+      "target_rate": 100,
+      "seconds": 20,
+      "planned": 2000,
+      "starts": 1776,
+      "completed": 1776,
+      "successes": 1776,
+      "started_rps": 88.8,
+      "achieved_rps": 88.8,
+      "p50_ms": 728.322002,
+      "p95_ms": 1227.88957725,
+      "max_ms": 1320.842703,
+      "ttfb_p50_ms": 726.840102,
+      "ttfb_p95_ms": 1226.9726030000002,
+      "dropped_iterations": 224,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 20.699,
+      "start_spread_seconds": 19.991,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 41,
+          "mean_cpu_percent": 80.52512195121952,
+          "max_cpu_percent": 101.84
+        },
+        "postgres": {
+          "samples": 41,
+          "mean_cpu_percent": 16.459756097560977,
+          "max_cpu_percent": 24.53
+        },
+        "files": {
+          "samples": 41,
+          "mean_cpu_percent": 2.521219512195122,
+          "max_cpu_percent": 5.99
+        },
+        "k6": {
+          "samples": 41,
+          "mean_cpu_percent": 13.676341463414635,
+          "max_cpu_percent": 26.3
+        }
+      },
+      "passed": false,
+      "raw_k6": "main-link-link-distinct-100-1.log"
+    },
+    {
+      "phase": "main",
+      "kind": "link",
+      "executor": "rate",
+      "target": "distinct",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 2,
+      "target_rate": 100,
+      "seconds": 20,
+      "planned": 2000,
+      "starts": 2001,
+      "completed": 2001,
+      "successes": 2001,
+      "started_rps": 100.05,
+      "achieved_rps": 100.05,
+      "p50_ms": 6.278,
+      "p95_ms": 8.6116,
+      "max_ms": 38.020201,
+      "ttfb_p50_ms": 6.1141,
+      "ttfb_p95_ms": 8.3456,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 20.006,
+      "start_spread_seconds": 20.0,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 40,
+          "mean_cpu_percent": 51.95925,
+          "max_cpu_percent": 75.47
+        },
+        "postgres": {
+          "samples": 40,
+          "mean_cpu_percent": 17.578,
+          "max_cpu_percent": 26.5
+        },
+        "files": {
+          "samples": 40,
+          "mean_cpu_percent": 2.3715,
+          "max_cpu_percent": 5.85
+        },
+        "k6": {
+          "samples": 40,
+          "mean_cpu_percent": 11.3445,
+          "max_cpu_percent": 32.86
+        }
+      },
+      "passed": true,
+      "raw_k6": "main-link-link-distinct-100-2.log"
+    },
+    {
+      "phase": "main",
+      "kind": "link",
+      "executor": "rate",
+      "target": "popular",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 2,
+      "target_rate": 100,
+      "seconds": 20,
+      "planned": 2000,
+      "starts": 2001,
+      "completed": 2001,
+      "successes": 2001,
+      "started_rps": 100.05,
+      "achieved_rps": 100.05,
+      "p50_ms": 6.3362,
+      "p95_ms": 7.9935,
+      "max_ms": 32.057399,
+      "ttfb_p50_ms": 6.1618,
+      "ttfb_p95_ms": 7.8202,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 20.007,
+      "start_spread_seconds": 20.001,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 40,
+          "mean_cpu_percent": 51.376999999999995,
+          "max_cpu_percent": 57.66
+        },
+        "postgres": {
+          "samples": 40,
+          "mean_cpu_percent": 17.502000000000002,
+          "max_cpu_percent": 22.57
+        },
+        "files": {
+          "samples": 40,
+          "mean_cpu_percent": 2.56,
+          "max_cpu_percent": 4.97
+        },
+        "k6": {
+          "samples": 40,
+          "mean_cpu_percent": 11.448,
+          "max_cpu_percent": 28.94
+        }
+      },
+      "passed": true,
+      "raw_k6": "main-link-link-popular-100-2.log"
+    },
+    {
+      "phase": "main",
+      "kind": "link",
+      "executor": "rate",
+      "target": "popular",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 3,
+      "target_rate": 100,
+      "seconds": 20,
+      "planned": 2000,
+      "starts": 1741,
+      "completed": 1741,
+      "successes": 1741,
+      "started_rps": 87.05,
+      "achieved_rps": 87.05,
+      "p50_ms": 1107.1863,
+      "p95_ms": 1239.351205,
+      "max_ms": 1348.020704,
+      "ttfb_p50_ms": 1105.153603,
+      "ttfb_p95_ms": 1236.640903,
+      "dropped_iterations": 260,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 20.734,
+      "start_spread_seconds": 20.0,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 41,
+          "mean_cpu_percent": 94.63170731707318,
+          "max_cpu_percent": 101.34
+        },
+        "postgres": {
+          "samples": 41,
+          "mean_cpu_percent": 15.255121951219513,
+          "max_cpu_percent": 20.64
+        },
+        "files": {
+          "samples": 41,
+          "mean_cpu_percent": 2.5741463414634147,
+          "max_cpu_percent": 6.08
+        },
+        "k6": {
+          "samples": 41,
+          "mean_cpu_percent": 12.959268292682928,
+          "max_cpu_percent": 30.34
+        }
+      },
+      "passed": false,
+      "raw_k6": "main-link-link-popular-100-3.log"
+    },
+    {
+      "phase": "main",
+      "kind": "link",
+      "executor": "rate",
+      "target": "distinct",
+      "size": null,
+      "size_bytes": 0,
+      "repeat": 3,
+      "target_rate": 100,
+      "seconds": 20,
+      "planned": 2000,
+      "starts": 2001,
+      "completed": 2001,
+      "successes": 2001,
+      "started_rps": 100.05,
+      "achieved_rps": 100.05,
+      "p50_ms": 6.1217,
+      "p95_ms": 7.5442,
+      "max_ms": 25.2546,
+      "ttfb_p50_ms": 5.9638,
+      "ttfb_p95_ms": 7.3782,
+      "dropped_iterations": 0,
+      "network_errors": 0,
+      "http_5xx": 0,
+      "other_http_errors": 0,
+      "size_mismatch": 0,
+      "bytes": 0,
+      "wall_seconds": 20.006,
+      "start_spread_seconds": 20.0,
+      "mb_per_s": 0.0,
+      "resources": {
+        "api-a": {
+          "samples": 38,
+          "mean_cpu_percent": 48.97342105263158,
+          "max_cpu_percent": 57.31
+        },
+        "postgres": {
+          "samples": 37,
+          "mean_cpu_percent": 17.377567567567567,
+          "max_cpu_percent": 23.4
+        },
+        "files": {
+          "samples": 37,
+          "mean_cpu_percent": 2.2605405405405405,
+          "max_cpu_percent": 4.92
+        },
+        "k6": {
+          "samples": 37,
+          "mean_cpu_percent": 10.97891891891892,
+          "max_cpu_percent": 32.99
+        }
+      },
+      "passed": true,
+      "raw_k6": "main-link-link-distinct-100-3.log"
+    }
+  ],
+  "control_flags": "не застосовно: у профілі catalog немає приймання (intake); паралельні контрольні прапори — у повторі на спільному стенді M3",
+  "environment": {
+    "host": {
+      "os": "Windows-10-10.0.19045-SP0",
+      "logical_cpu": 16,
+      "cpu_model": "AMD Ryzen 7 6800H with Radeon Graphics         ",
+      "ram_bytes": 16371564544,
+      "disks": [
+        {
+          "FriendlyName": "NVMe INTEL SSDPEKNU512GZ",
+          "MediaType": "SSD",
+          "BusType": "NVMe"
+        },
+        {
+          "FriendlyName": "M.2 SSD GTL POSEIDON 2Tb NVMe",
+          "MediaType": "SSD",
+          "BusType": "NVMe"
+        }
+      ],
+      "storage_note": null
+    },
+    "engine": {
+      "ServerVersion": "29.10.1",
+      "OSType": "linux",
+      "OperatingSystem": "Docker Desktop",
+      "Architecture": "x86_64",
+      "NCPU": 16,
+      "MemTotal": 8327667712,
+      "Driver": "overlay2"
+    },
+    "containers": {
+      "api-a": {
+        "image": "rice-anton-delivery-app:local",
+        "image_id": "sha256:67c6076da20162cee518e2d18e5a13a254f8d62983ca806e4edc3905e56161d9",
+        "networks": [
+          "rice-anton-delivery_default"
+        ],
+        "limits": {
+          "NanoCpus": 1000000000,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-anton-delivery_default"
+        }
+      },
+      "postgres": {
+        "image": "postgres:17.12-bookworm",
+        "image_id": "sha256:39d36505873241b90584a61078c0a3af0a226a363854fcc2d722a72ce7a00500",
+        "networks": [
+          "rice-anton-delivery_default"
+        ],
+        "limits": {
+          "NanoCpus": 0,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-anton-delivery_default"
+        }
+      },
+      "files": {
+        "image": "chrislusf/seaweedfs:3.97",
+        "image_id": "sha256:ebb528e4b10c99974dbfbe0bb699f40e487c09346e324d5791ba05060c0eaac0",
+        "networks": [
+          "rice-anton-delivery_default"
+        ],
+        "limits": {
+          "NanoCpus": 0,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-anton-delivery_default"
+        }
+      },
+      "k6": {
+        "image": "grafana/k6:1.0.0",
+        "image_id": "sha256:5f4ce38d0f255612e349585cc23fb25f94be405fdcc547ff284227ab6b4b8a14",
+        "networks": [
+          "rice-anton-delivery_default"
+        ],
+        "limits": {
+          "NanoCpus": 0,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-anton-delivery_default"
+        }
+      }
+    },
+    "compose_version": "5.8.1",
+    "git_commit": "7de62a09d51be02612474b7199e37b026120736f",
+    "git_status": "?? evidence/catalog-delivery-tests.log",
+    "source_sha256": "7aad8c25952fe5a4b81f22f6177f5c4483eb0d8d99ba58d9aa2c47129c016008",
+    "compose_catalog_sha256": "6cfd8ba59a4e99ecafcba50ded3eb83325d00ee9fc5eb8834490a90b0496f142"
+  },
+  "generator": {
+    "placement": "контейнер у мережі Compose на тому самому Docker Engine",
+    "k6_version": "k6 v1.0.0 (commit/41b4984b75-dirty, go1.24.2, linux/amd64)"
+  },
+  "dataset": {
+    "event": "P1-20261208T201428Z-fd8e78",
+    "task_id": "P1-20261208T201428Z-fd8e78-task",
+    "participants": 500,
+    "distinct_files": 8,
+    "dataset_seed": "p1-v1",
+    "sizes": {
+      "1mb": 1048576,
+      "25mb": 26214400
+    },
+    "attachments": {
+      "1mb": {
+        "popular": "1ad0c045-87d3-44f8-8ad2-c9f181c06bea",
+        "distinct": [
+          "67e484c6-66a2-4a9f-986c-9574068f7bc0",
+          "e6276b74-a0f6-4c0a-bcb3-ba2d34fc922f",
+          "49e7c987-f14d-4dc6-98d9-592f55e2c6ac",
+          "d477e0a8-9d6f-4393-91a4-41ff6de3f4b9",
+          "4da72138-b059-4b87-8f32-33f4a5251849",
+          "15563dcf-c4ce-4ebd-ba00-d72f7e1be3bb",
+          "7c6e47cc-175d-4517-8df8-cd1426c1635c",
+          "452b6160-9df9-42d8-ba71-afa27cec584a"
+        ]
+      },
+      "25mb": {
+        "popular": "38928660-8485-4cc9-805c-23de34467425",
+        "distinct": [
+          "2e5656cb-8c36-4f4f-8dec-02de50f14125",
+          "2d5d1c71-1236-43ff-8f8f-e84a688f594c",
+          "04b20f92-ed17-46db-b26a-1f45a37e20ad",
+          "10232fe4-55b2-4c96-a7cb-69a30e74ca9f",
+          "ca2f83ca-eb65-45a4-98e4-34414befe9b8",
+          "a60e2bff-374d-4cf0-9edc-437503b5ea43",
+          "201a6433-2ac3-4e9b-a1fa-060a69e24277",
+          "189889ad-27e2-4c03-b866-9915bba0b216"
+        ]
+      }
+    },
+    "window": {
+      "start_at": "2026-12-08T20:13:38.443571+00:00",
+      "end_at": "2026-12-09T02:14:38.443571+00:00"
+    },
+    "upload_seconds": {
+      "count": 18,
+      "total": 9.48036758499984
+    }
+  },
+  "integrity": {
+    "objects": 18,
+    "expected": 18,
+    "all_match": true
+  },
+  "main_rate": {
+    "link": 100
+  },
+  "telemetry_warnings": [
+    "{\"BlockIO\":\"--\",\"CPUPerc\":\"--\",\"Container\":\"31e0ce1cead5\",\"ID\":\"31e0ce1cead5\",\"MemPerc\":\"--\",\"MemUsage\":\"-- / --\",\"Name\":\"rice-anton-delivery-files-1\",\"NetIO\":\"--\",\"PIDs\":\"--\"}",
+    "{\"BlockIO\":\"--\",\"CPUPerc\":\"--\",\"Container\":\"1755c6eb4ef9\",\"ID\":\"1755c6eb4ef9\",\"MemPerc\":\"--\",\"MemUsage\":\"-- / --\",\"Name\":\"rice-anton-delivery-k6-run-b371f209d647\",\"NetIO\":\"--\",\"PIDs\":\"--\"}",
+    "{\"BlockIO\":\"--\",\"CPUPerc\":\"--\",\"Container\":\"31e0ce1cead5\",\"ID\":\"31e0ce1cead5\",\"MemPerc\":\"--\",\"MemUsage\":\"-- / --\",\"Name\":\"rice-anton-delivery-files-1\",\"NetIO\":\"--\",\"PIDs\":\"--\"}",
+    "{\"BlockIO\":\"--\",\"CPUPerc\":\"--\",\"Container\":\"1755c6eb4ef9\",\"ID\":\"1755c6eb4ef9\",\"MemPerc\":\"--\",\"MemUsage\":\"-- / --\",\"Name\":\"rice-anton-delivery-k6-run-b371f209d647\",\"NetIO\":\"--\",\"PIDs\":\"--\"}",
+    "{\"BlockIO\":\"--\",\"CPUPerc\":\"--\",\"Container\":\"f6e0c6d43bf0\",\"ID\":\"f6e0c6d43bf0\",\"MemPerc\":\"--\",\"MemUsage\":\"-- / --\",\"Name\":\"rice-anton-delivery-api-a-1\",\"NetIO\":\"--\",\"PIDs\":\"--\"}",
+    "{\"BlockIO\":\"--\",\"CPUPerc\":\"--\",\"Container\":\"3d97a565a35f\",\"ID\":\"3d97a565a35f\",\"MemPerc\":\"--\",\"MemUsage\":\"-- / --\",\"Name\":\"rice-anton-delivery-postgres-1\",\"NetIO\":\"--\",\"PIDs\":\"--\"}",
+    "{\"BlockIO\":\"--\",\"CPUPerc\":\"--\",\"Container\":\"f6e0c6d43bf0\",\"ID\":\"f6e0c6d43bf0\",\"MemPerc\":\"--\",\"MemUsage\":\"-- / --\",\"Name\":\"rice-anton-delivery-api-a-1\",\"NetIO\":\"--\",\"PIDs\":\"--\"}",
+    "{\"BlockIO\":\"--\",\"CPUPerc\":\"--\",\"Container\":\"3d97a565a35f\",\"ID\":\"3d97a565a35f\",\"MemPerc\":\"--\",\"MemUsage\":\"-- / --\",\"Name\":\"rice-anton-delivery-postgres-1\",\"NetIO\":\"--\",\"PIDs\":\"--\"}",
+    "{\"BlockIO\":\"--\",\"CPUPerc\":\"--\",\"Container\":\"f6e0c6d43bf0\",\"ID\":\"f6e0c6d43bf0\",\"MemPerc\":\"--\",\"MemUsage\":\"-- / --\",\"Name\":\"rice-anton-delivery-api-a-1\",\"NetIO\":\"--\",\"PIDs\":\"--\"}",
+    "{\"BlockIO\":\"--\",\"CPUPerc\":\"--\",\"Container\":\"3d97a565a35f\",\"ID\":\"3d97a565a35f\",\"MemPerc\":\"--\",\"MemUsage\":\"-- / --\",\"Name\":\"rice-anton-delivery-postgres-1\",\"NetIO\":\"--\",\"PIDs\":\"--\"}",
+    "{\"BlockIO\":\"--\",\"CPUPerc\":\"--\",\"Container\":\"f6e0c6d43bf0\",\"ID\":\"f6e0c6d43bf0\",\"MemPerc\":\"--\",\"MemUsage\":\"-- / --\",\"Name\":\"rice-anton-delivery-api-a-1\",\"NetIO\":\"--\",\"PIDs\":\"--\"}",
+    "{\"BlockIO\":\"--\",\"CPUPerc\":\"--\",\"Container\":\"31e0ce1cead5\",\"ID\":\"31e0ce1cead5\",\"MemPerc\":\"--\",\"MemUsage\":\"-- / --\",\"Name\":\"rice-anton-delivery-files-1\",\"NetIO\":\"--\",\"PIDs\":\"--\"}",
+    "{\"BlockIO\":\"--\",\"CPUPerc\":\"--\",\"Container\":\"1755c6eb4ef9\",\"ID\":\"1755c6eb4ef9\",\"MemPerc\":\"--\",\"MemUsage\":\"-- / --\",\"Name\":\"rice-anton-delivery-k6-run-b371f209d647\",\"NetIO\":\"--\",\"PIDs\":\"--\"}",
+    "{\"BlockIO\":\"--\",\"CPUPerc\":\"--\",\"Container\":\"f6e0c6d43bf0\",\"ID\":\"f6e0c6d43bf0\",\"MemPerc\":\"--\",\"MemUsage\":\"-- / --\",\"Name\":\"rice-anton-delivery-api-a-1\",\"NetIO\":\"--\",\"PIDs\":\"--\"}",
+    "{\"BlockIO\":\"--\",\"CPUPerc\":\"--\",\"Container\":\"3d97a565a35f\",\"ID\":\"3d97a565a35f\",\"MemPerc\":\"--\",\"MemUsage\":\"-- / --\",\"Name\":\"rice-anton-delivery-postgres-1\",\"NetIO\":\"--\",\"PIDs\":\"--\"}",
+    "{\"BlockIO\":\"--\",\"CPUPerc\":\"--\",\"Container\":\"31e0ce1cead5\",\"ID\":\"31e0ce1cead5\",\"MemPerc\":\"--\",\"MemUsage\":\"-- / --\",\"Name\":\"rice-anton-delivery-files-1\",\"NetIO\":\"--\",\"PIDs\":\"--\"}",
+    "{\"BlockIO\":\"--\",\"CPUPerc\":\"--\",\"Container\":\"31e0ce1cead5\",\"ID\":\"31e0ce1cead5\",\"MemPerc\":\"--\",\"MemUsage\":\"-- / --\",\"Name\":\"rice-anton-delivery-files-1\",\"NetIO\":\"--\",\"PIDs\":\"--\"}",
+    "{\"BlockIO\":\"--\",\"CPUPerc\":\"--\",\"Container\":\"1755c6eb4ef9\",\"ID\":\"1755c6eb4ef9\",\"MemPerc\":\"--\",\"MemUsage\":\"-- / --\",\"Name\":\"rice-anton-delivery-k6-run-b371f209d647\",\"NetIO\":\"--\",\"PIDs\":\"--\"}",
+    "{\"BlockIO\":\"--\",\"CPUPerc\":\"--\",\"Container\":\"31e0ce1cead5\",\"ID\":\"31e0ce1cead5\",\"MemPerc\":\"--\",\"MemUsage\":\"-- / --\",\"Name\":\"rice-anton-delivery-files-1\",\"NetIO\":\"--\",\"PIDs\":\"--\"}",
+    "{\"BlockIO\":\"--\",\"CPUPerc\":\"--\",\"Container\":\"1755c6eb4ef9\",\"ID\":\"1755c6eb4ef9\",\"MemPerc\":\"--\",\"MemUsage\":\"-- / --\",\"Name\":\"rice-anton-delivery-k6-run-b371f209d647\",\"NetIO\":\"--\",\"PIDs\":\"--\"}",
+    "{\"BlockIO\":\"--\",\"CPUPerc\":\"--\",\"Container\":\"3d97a565a35f\",\"ID\":\"3d97a565a35f\",\"MemPerc\":\"--\",\"MemUsage\":\"-- / --\",\"Name\":\"rice-anton-delivery-postgres-1\",\"NetIO\":\"--\",\"PIDs\":\"--\"}",
+    "{\"BlockIO\":\"--\",\"CPUPerc\":\"--\",\"Container\":\"31e0ce1cead5\",\"ID\":\"31e0ce1cead5\",\"MemPerc\":\"--\",\"MemUsage\":\"-- / --\",\"Name\":\"rice-anton-delivery-files-1\",\"NetIO\":\"--\",\"PIDs\":\"--\"}",
+    "{\"BlockIO\":\"--\",\"CPUPerc\":\"--\",\"Container\":\"1755c6eb4ef9\",\"ID\":\"1755c6eb4ef9\",\"MemPerc\":\"--\",\"MemUsage\":\"-- / --\",\"Name\":\"rice-anton-delivery-k6-run-b371f209d647\",\"NetIO\":\"--\",\"PIDs\":\"--\"}",
+    "{\"BlockIO\":\"--\",\"CPUPerc\":\"--\",\"Container\":\"f6e0c6d43bf0\",\"ID\":\"f6e0c6d43bf0\",\"MemPerc\":\"--\",\"MemUsage\":\"-- / --\",\"Name\":\"rice-anton-delivery-api-a-1\",\"NetIO\":\"--\",\"PIDs\":\"--\"}",
+    "{\"BlockIO\":\"--\",\"CPUPerc\":\"--\",\"Container\":\"3d97a565a35f\",\"ID\":\"3d97a565a35f\",\"MemPerc\":\"--\",\"MemUsage\":\"-- / --\",\"Name\":\"rice-anton-delivery-postgres-1\",\"NetIO\":\"--\",\"PIDs\":\"--\"}",
+    "{\"BlockIO\":\"--\",\"CPUPerc\":\"--\",\"Container\":\"f6e0c6d43bf0\",\"ID\":\"f6e0c6d43bf0\",\"MemPerc\":\"--\",\"MemUsage\":\"-- / --\",\"Name\":\"rice-anton-delivery-api-a-1\",\"NetIO\":\"--\",\"PIDs\":\"--\"}",
+    "{\"BlockIO\":\"--\",\"CPUPerc\":\"--\",\"Container\":\"3d97a565a35f\",\"ID\":\"3d97a565a35f\",\"MemPerc\":\"--\",\"MemUsage\":\"-- / --\",\"Name\":\"rice-anton-delivery-postgres-1\",\"NetIO\":\"--\",\"PIDs\":\"--\"}"
+  ]
+}

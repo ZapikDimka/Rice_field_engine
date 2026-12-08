@@ -3,7 +3,7 @@
 {% set zone = user.timezone %}
 <p><a href="/ui/events/{{ event.event_id }}">← {{ event.title }}</a></p>
 <h1>{{ detail.card.title }}{% if admin %} <span class="tag">попередній перегляд організатора</span>{% endif %}</h1>
-<p>Розв’язань: {{ detail.card.unique_solves }} · Поточна вартість для наступних: {% if detail.card.unique_solves == 0 %}перший отримає 120{% elif detail.card.unique_solves == 1 %}100{% else %}{{ detail.card.ordinary_value }}{% endif %}
+<p>Розв’язань: {{ detail.card.unique_solves }} · Поточна вартість: {% if detail.card.unique_solves == 0 %}перший отримає {{ scoring.first_points }}{% elif detail.card.unique_solves == 1 %}наступний отримає {{ scoring.base_points }}{% else %}{{ detail.card.ordinary_value }}{% endif %}
 {% if detail.is_solved %} · <strong class="open">Уже зараховано вашій команді</strong>{% endif %}</p>
 {% if detail.card.access_status == AccessStatus.LOCKED %}
 <p class="note">Завдання ще закрите.

@@ -34,7 +34,7 @@ class Run:
                         '--profile', 'catalog', '--profile', 'load']
         self.event = 'P1-' + self.run_id
         self.data = {'run_id': self.run_id, 'project': args.project, 'profile': 'catalog', 'evidence': 'автономний',
-                     'event': self.event,
+                     'event': self.event, 'mode': 'links-only' if args.links_only else 'full',
                      'thresholds': {'link_p95_ms': args.link_p95_ms, 'ttfb_p95_ms': args.ttfb_p95_ms,
                                     'technical_error_fraction_exclusive': 0.01, 'dropped_iterations_max': 0,
                                     'size_mismatch_max': 0},
@@ -107,15 +107,21 @@ class Run:
                                                     'targets': files_1mb['distinct']})}
         self.checkpoint()
 
-        print('1. Синхронний сплеск запитів на доступ: кожен учасник один раз.', flush=True)
-        for repeat in range(1, 4):
-            for target in TARGETS if repeat % 2 else reversed(TARGETS):
-                self.window('burst', 'link', target, None, 0, 0, repeat)
+        if self.args.links_only:
+            rate = self.args.link_rate
+            print(f'Повтор видачі посилань: 3+3 основні вікна при {rate} старт/с.', flush=True)
+        else:
+            print('1. Синхронний сплеск запитів на доступ: кожен учасник один раз.', flush=True)
+            for repeat in range(1, 4):
+                for target in TARGETS if repeat % 2 else reversed(TARGETS):
+                    self.window('burst', 'link', target, None, 0, 0, repeat)
 
-        print('2. Сталий потік посилань: калібрування й основні повтори.', flush=True)
-        rate = self.ladder('link', None, LINK_LADDER, self.args.link_rate)
+            print('2. Сталий потік посилань: основні повтори й калібрування, якщо швидкість не задано.', flush=True)
+            rate = self.ladder('link', None, LINK_LADDER, self.args.link_rate)
         self.data['main_rate'] = {'link': rate}
         self.main('link', None, rate)
+        if self.args.links_only:
+            return
 
         for size in ('1mb', '25mb'):
             print(f'3. Передачі {size}: калібрування й основні повтори.', flush=True)
@@ -171,13 +177,16 @@ class Run:
         with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, cwd=ROOT, encoding='utf-8',
                               errors='replace') as proc, (self.out / (label + '.log')).open('w', encoding='utf-8') as log:
             for line in proc.stdout:
-                log.write(line)  # як у P3: рядок P1_SUMMARY лишається в лозі як сирі метрики k6
+                # Попередження k6 при помилці GET можуть містити підписаний URL. Зберігаємо лише виміри.
                 if line.startswith('P1_SUMMARY='):
                     metrics = json.loads(line[len('P1_SUMMARY='):])
-                if 'P1_FIRST=' in line:
-                    first = int(line.strip().split('P1_FIRST=', 1)[1]) / 1000
-            if proc.wait() or metrics is None or first is None:
-                raise RuntimeError(f'Неповний вихід k6: {label}.log')
+                    log.write(line)
+                elif line.startswith('P1_FIRST='):
+                    first = int(line[len('P1_FIRST='):]) / 1000
+                    log.write(line)
+            code = proc.wait()
+            if code or metrics is None or first is None:
+                raise RuntimeError(f'Неповний вихід k6 (код {code}): {label}.log')
 
         def count(name):
             return int(metrics.get(name, {}).get('values', {}).get('count', 0))
@@ -223,11 +232,17 @@ if __name__ == '__main__':
     p.add_argument('--dataset-seed', default='p1-v1', help='Seed детермінованих байтів файлів')
     p.add_argument('--link-p95-ms', type=float, default=500, help='Локальна ціль p95 видачі посилання')
     p.add_argument('--ttfb-p95-ms', type=float, default=1000, help='Локальна ціль p95 до першого байта')
+    p.add_argument('--links-only', action='store_true',
+                   help='Лише 3+3 основні вікна видачі посилань; потрібна фіксована --link-rate')
     p.add_argument('--link-rate', type=int, help='Задати сходинку посилань замість калібрування')
     p.add_argument('--main-seconds', type=int, default=20, help='Тривалість кожного основного вікна')
     p.add_argument('--disk', help='Опис диска, на якому Docker зберігає томи')
     p.add_argument('--out', type=Path, default=LOAD / 'results')
     a = p.parse_args()
+    if a.links_only and a.link_rate is None:
+        p.error('Для --links-only задайте --link-rate N')
+    if a.link_rate is not None and a.link_rate < 1:
+        p.error('--link-rate має бути додатним цілим числом')
     if min(a.participants, a.distinct, a.main_seconds) < 1 or min(a.link_p95_ms, a.ttfb_p95_ms) <= 0:
         p.error('Потрібні додатні значення')
     Run(a).start()

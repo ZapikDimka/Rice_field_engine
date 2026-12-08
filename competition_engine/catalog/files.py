@@ -7,7 +7,7 @@ import math
 import os
 import re
 import unicodedata
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import BinaryIO, Protocol
 from urllib.parse import quote
 from uuid import uuid4
@@ -171,8 +171,14 @@ class AttachmentService:
                 raise DomainError(ReasonCode.TASK_LOCKED, 'Завдання ще закрите.')
             expires_at = min(expires_at, event.end_at)
         object_key, file_name, media_type, _ = row
-        expires_s = max(1, math.floor((expires_at - at).total_seconds()))
+        expires_s = math.floor((expires_at - at).total_seconds())
+        if expires_s < 1:
+            raise DomainError(ReasonCode.EVENT_CLOSED, 'До закриття доступу залишилось менше секунди.')
         url = self._store.presign_get(object_key, file_name, media_type, expires_s)
+        # SigV4 рахує TTL від секунди підпису, а не початку перевірки доступу.
+        # Навіть після затримки БД не повертаємо клієнту URL, що переживе подію.
+        if not viewer.is_owner and datetime.now(timezone.utc).replace(microsecond=0) + timedelta(seconds=expires_s) > event.end_at:
+            raise DomainError(ReasonCode.EVENT_CLOSED, 'Не залишилось часу для видачі посилання.')
         return AttachmentLink(download_url=url, expires_at=at + timedelta(seconds=expires_s))
 
     def list_attachments(self, task_id: str, owner_id: str) -> list[tuple[AttachmentView, AttachmentStatus]]:

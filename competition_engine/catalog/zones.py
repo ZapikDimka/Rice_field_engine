@@ -25,26 +25,26 @@ def _known() -> set[str]:
     return _ZONES
 
 
-def local_to_utc(local: datetime, zone_name: str) -> datetime:
-    """Наївний локальний час організатора → UTC.
-
-    Неіснуючий (весняний перехід) або неоднозначний (осінній) момент відхиляється з поясненням
-    і варіантами в UTC — панель просить обрати інший момент (ТЗ §4, «Перехід сезонного часу»).
-    """
+def local_to_utc(local: datetime, zone_name: str, fold: int | None = None) -> datetime:
+    """Наївний локальний час → UTC; для повтореної години потрібен явний вибір 0 або 1."""
     if local.tzinfo is not None:
         raise ValueError('Очікується локальний час без поясу')
+    if fold not in (None, 0, 1):
+        raise DomainError(ReasonCode.INVALID_INPUT, 'Оберіть перше або друге входження локального часу.')
     zone = require_zone(zone_name)
     early, late = local.replace(tzinfo=zone, fold=0), local.replace(tzinfo=zone, fold=1)
     if early.utcoffset() != late.utcoffset():
-        a, b = (x.astimezone(timezone.utc).strftime('%Y-%m-%d %H:%M UTC') for x in (early, late))
         # fold=0/1 дають різні зсуви: або час повторюється, або його не існує.
         if early.astimezone(timezone.utc).astimezone(zone).replace(tzinfo=None) != local:
             raise DomainError(ReasonCode.INVALID_INPUT,
                               f'{local:%Y-%m-%d %H:%M} не існує в {zone_name} (перехід на літній час). '
-                              f'Найближчі моменти: {a} або {b}. Вкажіть інший час.')
+                              'Вкажіть інший місцевий час.')
+        if fold is not None:
+            return (early if fold == 0 else late).astimezone(timezone.utc)
+        a, b = (x.astimezone(timezone.utc).strftime('%Y-%m-%d %H:%M UTC') for x in (early, late))
         raise DomainError(ReasonCode.INVALID_INPUT,
                           f'{local:%Y-%m-%d %H:%M} у {zone_name} трапляється двічі: {a} або {b}. '
-                          'Вкажіть момент у UTC.')
+                          'Оберіть перше або друге входження у формі.')
     return early.astimezone(timezone.utc)
 
 

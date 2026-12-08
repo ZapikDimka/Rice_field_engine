@@ -189,6 +189,8 @@ def test_t04_registration_link_and_access_boundaries(stand):
 
     assert link_error(start - timedelta(milliseconds=1)) == ReasonCode.EVENT_NOT_OPEN
     assert link_error(end) == ReasonCode.EVENT_CLOSED
+    assert link_error(end - timedelta(microseconds=200_000)) == ReasonCode.EVENT_CLOSED
+    assert files.issue_link(a, attachment, early, end - timedelta(seconds=1)).expires_at == end
     assert files.issue_link(a, attachment, early, start).expires_at == start + timedelta(seconds=300)
     capped = files.issue_link(a, attachment, early, end - timedelta(seconds=10))
     assert capped.expires_at == end  # не довше за вікно доступу

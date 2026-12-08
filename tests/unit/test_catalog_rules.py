@@ -82,14 +82,21 @@ def test_one_global_start_in_three_zones(zone, local):
     assert local_to_utc(local, zone) == datetime(2026, 12, 1, 18, 0, tzinfo=UTC)
 
 
-def test_daylight_saving_gap_and_overlap_are_rejected_with_utc_options():
-    with pytest.raises(DomainError) as gap:
-        local_to_utc(datetime(2026, 3, 29, 3, 30), 'Europe/Kyiv')
-    assert gap.value.reason_code == ReasonCode.INVALID_INPUT and 'не існує' in gap.value.message
+def test_dst_overlap_requires_an_explicit_occurrence():
     with pytest.raises(DomainError) as overlap:
         local_to_utc(datetime(2026, 10, 25, 3, 30), 'Europe/Kyiv')
     assert 'двічі' in overlap.value.message and '00:30 UTC' in overlap.value.message
+    repeated = datetime(2026, 10, 25, 3, 30)
+    assert local_to_utc(repeated, 'Europe/Kyiv', 0) == datetime(2026, 10, 25, 0, 30, tzinfo=UTC)
+    assert local_to_utc(repeated, 'Europe/Kyiv', 1) == datetime(2026, 10, 25, 1, 30, tzinfo=UTC)
     assert local_to_utc(datetime(2026, 10, 25, 5, 0), 'Europe/Kyiv') == datetime(2026, 10, 25, 3, 0, tzinfo=UTC)
+
+
+@pytest.mark.parametrize('fold', [None, 0, 1])
+def test_dst_gap_has_no_valid_occurrence(fold):
+    with pytest.raises(DomainError) as gap:
+        local_to_utc(datetime(2026, 3, 29, 3, 30), 'Europe/Kyiv', fold)
+    assert gap.value.reason_code == ReasonCode.INVALID_INPUT and 'не існує' in gap.value.message
 
 
 def test_unknown_zone_is_invalid_input():

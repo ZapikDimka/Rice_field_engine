@@ -12,7 +12,8 @@ foreach ($k in 'CATALOG_DB_PASSWORD','CATALOG_S3_SECRET','FLAG_HMAC_KEY','SESSIO
   if (-not (Select-String -Path .env -Pattern "^$k=" -Quiet)) { "$k=$([guid]::NewGuid().ToString('N'))" | Add-Content .env -Encoding ascii }
 }
 $c = @('compose','-f','compose.catalog.yaml','-p','rice-catalog','--profile','catalog')
-docker @c up -d --build --wait api-a
+docker @c build migrate
+docker @c up -d --wait api-a
 docker @c logs seed
 Start-Process 'http://127.0.0.1:18773/ui'
 ```
@@ -48,7 +49,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/test_catalog.ps1
 
 JSON API — 20 операцій каталогу з `contracts/openapi.json` (ті самі `operationId`) плюс `/health/live`, `/health/ready`. Сесія — cookie `competition_session` (HttpOnly); CSRF — cookie `competition_csrf`, яку клієнт повертає в `X-CSRF-Token` (сервер порівнює з дайджестом у `user_sessions`). Помилки — `ErrorResponse` з кодами розділу 9 словника.
 
-HTML — під `/ui` (звичайні форми, без фонових запитів): каталог подій із входом, `event_detail`, `task_detail`, `organizer_dashboard`, `event_form` (форми `event-form`, `task-form`, `entry-form`, `attachment-form`). Час у формах організатора — місцевий час поясу події; неіснуючий або неоднозначний момент переходу сезонного часу відхиляється з варіантами в UTC.
+HTML — під `/ui` (звичайні форми, без фонових запитів): каталог подій із входом, `event_detail`, `task_detail`, `organizer_dashboard`, `event_form`. Правила балів задаються для завдання **до** публікації. Для часу старту, фінішу і відкриття використовується IANA-пояс події: неіснуюча година відхиляється, а для години, що трапляється двічі, можна обрати перше або друге входження. Для учасника сервер не видає файлове посилання, якщо залишок вікна менший від однієї секунди (мінімальний строк підпису).
 
 ## Стик із компонентами колег
 
@@ -83,6 +84,6 @@ session_service = catalog.session_service # resolve_user(cookie competition_sess
 
 Методика й запуск: [load/P1.md](../load/P1.md) (`py -3.12 load/p1.py --project <окремий проєкт>`). Перший автономний прогін 01.12.2026 і його межі: [evidence/catalog-p1.md](../evidence/catalog-p1.md). Коротко: видача посилань упирається в одне ядро API (~230–280/с; сплеск із 500 запитів ≈ 2 с), передачі з сховища до верху сітки без відмов (1 МБ × 800/с, 25 МБ × 64/с).
 
-## Ще не зроблено
+Повтор на зафіксованій ревізії `7de62a09d5` (окремий стенд Windows, той самий seed, 500 учасників): при [100 запитах/с](../load/results/20261208T201428Z-fd8e78/report.md) пройшли 3/6 вікон, при [50 запитах/с](../load/results/20261208T201810Z-9c2314/report.md) — 6/6. Це перевірена швидкість видачі посилань, не повтор передачі байтів чи сплеску.
 
-Повтор P1 на закоміченому коді для підтвердження посилань 3/3; паралельні контрольні прапори в P1 (лише на спільному стенді, M3). Приймання T01–T04 записано: [evidence/catalog-acceptance.md](../evidence/catalog-acceptance.md).
+**Що залишається команді:** спільний стенд M2/M3, P1 із паралельними контрольними поданнями в реальний intake і спільний P4. Автономне приймання T01–T04 та журнал повторної перевірки: [evidence/catalog-acceptance.md](../evidence/catalog-acceptance.md).

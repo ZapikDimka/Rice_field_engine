@@ -6,14 +6,17 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
-from fastapi import APIRouter, Request, UploadFile
+from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from pydantic import ValidationError
+from starlette.concurrency import run_in_threadpool
+from starlette.datastructures import FormData, UploadFile
 
 from competition_engine.contracts.errors import DomainError
 from competition_engine.contracts.types import (
-    AccessStatus, EntryRequest, EventCreate, EventEdit, EventState, ReasonCode, TaskTextEdit, TaskWrite, TrackInput,
+    AccessStatus, EntryRequest, EventCreate, EventEdit, EventState, ReasonCode, ScoringConfig,
+    TaskTextEdit, TaskWrite, TrackInput,
 )
 from competition_engine.modules.ctf.module import DEFAULT_SCORING
 from . import store
@@ -34,7 +37,18 @@ def _utc(moment: datetime | None) -> str:
 
 def _input(moment: datetime | None, zone: str) -> str:
     """Значення для <input type=datetime-local> у поясі події."""
-    return '' if moment is None else to_local(moment, zone).strftime('%Y-%m-%dT%H:%M')
+    if moment is None:
+        return ''
+    local = to_local(moment, zone).replace(tzinfo=None)
+    return local.isoformat(timespec='milliseconds' if local.microsecond else 'seconds' if local.second else 'minutes')
+
+
+def _input_fold(moment: datetime | None, zone: str) -> int | None:
+    if moment is not None:
+        local = to_local(moment, zone)
+        if local.replace(fold=0).utcoffset() != local.replace(fold=1).utcoffset():
+            return local.fold
+    return None
 
 
 def _size(value: int) -> str:
@@ -45,7 +59,7 @@ def _size(value: int) -> str:
     return str(value)
 
 
-TEMPLATES.env.filters.update(local=_local, utc=_utc, dtinput=_input, size=_size)
+TEMPLATES.env.filters.update(local=_local, utc=_utc, dtinput=_input, dtfold=_input_fold, size=_size)
 
 
 def render(request: Request, name: str, status: int = 200, **context) -> HTMLResponse:
@@ -63,14 +77,24 @@ def _see_other(url: str) -> RedirectResponse:
     return RedirectResponse(url, status_code=303)
 
 
-def _parse_local(value: str | None, zone: str) -> datetime | None:
+def _parse_local(form: FormData, field: str, zone: str, previous: datetime | None = None) -> datetime | None:
+    value = form.get(field)
     if not value:
         return None
     try:
         naive = datetime.fromisoformat(value)
-    except ValueError as exc:
+        if naive.tzinfo is not None:
+            raise ValueError
+    except (ValueError, TypeError) as exc:
         raise DomainError(ReasonCode.INVALID_INPUT, f'Некоректна дата: {value}') from exc
-    return local_to_utc(naive.replace(tzinfo=None), zone)
+    choice = form.get(field + '_fold', '')
+    if choice not in ('', '0', '1'):
+        raise DomainError(ReasonCode.INVALID_INPUT, 'Оберіть перше або друге входження локального часу.')
+    parsed = local_to_utc(naive, zone, int(choice) if choice else None)
+    # datetime-local передає щонайбільше мілісекунди. Не округлюємо збережений момент при F5 → «Зберегти».
+    if previous is not None and parsed == previous.replace(microsecond=previous.microsecond // 1000 * 1000):
+        return previous
+    return parsed
 
 
 def _model(model, **fields):
@@ -79,6 +103,19 @@ def _model(model, **fields):
     except ValidationError as exc:
         details = '; '.join(f"{'.'.join(str(p) for p in e['loc']) or 'форма'}: {e['msg']}" for e in exc.errors()[:5])
         raise DomainError(ReasonCode.INVALID_INPUT, 'Перевірте поля форми: ' + details) from exc
+
+
+def _form_scoring(form: FormData) -> ScoringConfig:
+    fields = ScoringConfig.model_fields.keys() & form.keys()
+    if not fields:  # Старі форми не передавали жодного поля балів.
+        return DEFAULT_SCORING
+    values = {}
+    for field in fields:
+        try:
+            values[field] = int(form[field])
+        except (TypeError, ValueError) as exc:
+            raise DomainError(ReasonCode.INVALID_INPUT, f'{field}: введіть ціле число.') from exc
+    return _model(ScoringConfig, **values)
 
 
 def build_router(catalog, optional_user: Callable[[Request], User | None]) -> APIRouter:
@@ -95,7 +132,7 @@ def build_router(catalog, optional_user: Callable[[Request], User | None]) -> AP
             raise DomainError(ReasonCode.UNAUTHENTICATED, 'Увійдіть, щоб продовжити.')
         return user
 
-    async def form_of(request: Request, user: User) -> dict:
+    async def form_of(request: Request, user: User) -> FormData:
         form = await request.form()
         sessions.verify_csrf(user, form.get('csrf_token'))
         return form
@@ -153,11 +190,13 @@ def build_router(catalog, optional_user: Callable[[Request], User | None]) -> AP
             if entry is not None or is_owner:
                 cards = catalog.task_catalog.list_tasks(event_id, user.user_id, utc_now()).items
                 tracks = catalog.task_catalog.list_tracks(event_id, user.user_id)
-        with connect() as tx:
-            track_of = {t.task_id: t.track_id for t in store.list_tasks(tx, event_id)}
+        task_rows = {}
+        if cards:
+            with connect() as tx:
+                task_rows = {t.task_id: t for t in store.list_tasks(tx, event_id)}
         titles = {c.task_id: c.title for c in cards or []}
         return render(request, 'event_detail.html', status=status, event=event, entry=entry, cards=cards,
-                      tracks=tracks, track_of=track_of, titles=titles, is_owner=is_owner, invite_code=invite_code,
+                      tracks=tracks, task_rows=task_rows, titles=titles, is_owner=is_owner, invite_code=invite_code,
                       registration_open=event.state == EventState.SCHEDULED, AccessStatus=AccessStatus)
 
     @router.get('/events/{event_id}')
@@ -192,13 +231,12 @@ def build_router(catalog, optional_user: Callable[[Request], User | None]) -> AP
             attachments = catalog.attachment_service.list_attachments(task_id, user.user_id)
         except DomainError:
             pass  # не власник — звичайна сторінка учасника
-        prerequisite = None
-        if detail.card.prerequisite_task_id:
-            with connect() as tx:
-                row = store.find_task(tx, detail.card.prerequisite_task_id)
-                prerequisite = row.title if row else detail.card.prerequisite_task_id
+        with connect() as tx:
+            scoring, prerequisite = tx.execute(
+                '''SELECT t.scoring_config, p.title FROM tasks t
+                   LEFT JOIN tasks p ON p.task_id=t.prerequisite_task_id WHERE t.task_id=%s''', (task_id,)).fetchone()
         return render(request, 'task_detail.html', detail=detail, event=event, admin=admin,
-                      owner_attachments=attachments, prerequisite=prerequisite, AccessStatus=AccessStatus)
+                      owner_attachments=attachments, prerequisite=prerequisite, scoring=scoring, AccessStatus=AccessStatus)
 
     @router.post('/tasks/{task_id}/attachments/{attachment_id}/download')
     async def download(request: Request, task_id: str, attachment_id: str):
@@ -224,20 +262,27 @@ def build_router(catalog, optional_user: Callable[[Request], User | None]) -> AP
         return render(request, 'organizer_dashboard.html', events=events, stats=stats,
                       modules=catalog.module_registry.list_modules().items)
 
-    def event_form_page(request: Request, user: User, event_id: str | None, status: int = 200, **extra):
-        event = tasks = tracks = None
+    def event_form_page(request: Request, user: User, event_id: str | None, status: int = 200,
+                        edit_task: str | None = None, **extra):
+        event = tasks = tracks = editing = module = None
         attachments: dict = {}
         if event_id is not None:
             owned(user, event_id)
             event = catalog.event_service.get_event(event_id, user.user_id)
+            module = catalog.module_registry.get_module(event.module_key, event.module_version)
             tracks = catalog.task_catalog.list_tracks(event_id, user.user_id)
             with connect() as tx:
                 tasks = store.list_tasks(tx, event_id)
+            if edit_task is not None and event.state == EventState.DRAFT:
+                editing = next((t for t in tasks if t.task_id == edit_task), None)
+                if editing is None:
+                    raise DomainError(ReasonCode.NOT_FOUND, 'Завдання не належить цій події.')
             attachments = {t.task_id: catalog.attachment_service.list_attachments(t.task_id, user.user_id)
                            for t in tasks}
         return render(request, 'event_form.html', status=status, event=event, tracks=tracks, tasks=tasks,
                       attachments=attachments, modules=catalog.module_registry.list_modules().items,
-                      scoring=DEFAULT_SCORING, zone=(event.timezone if event else user.timezone), **extra)
+                      module=module, editing=editing, scoring=editing.scoring_config if editing else DEFAULT_SCORING,
+                      zone=(event.timezone if event else user.timezone), **extra)
 
     @router.get('/organizer/events/new')
     def new_event(request: Request):
@@ -252,15 +297,15 @@ def build_router(catalog, optional_user: Callable[[Request], User | None]) -> AP
         form = await form_of(request, user)
         zone = str(form.get('timezone') or 'UTC')
         data = _model(EventCreate, title=form.get('title'), description=form.get('description') or '',
-                      timezone=zone, start_at=_parse_local(form.get('start_at'), zone),
-                      end_at=_parse_local(form.get('end_at'), zone), mode=form.get('mode'),
+                      timezone=zone, start_at=_parse_local(form, 'start_at', zone),
+                      end_at=_parse_local(form, 'end_at', zone), mode=form.get('mode'),
                       module_key=form.get('module_key'))
         event = catalog.event_service.create_event(user.user_id, data)
         return _see_other(f'/ui/organizer/events/{event.event_id}')
 
     @router.get('/organizer/events/{event_id}')
-    def edit_event(request: Request, event_id: str):
-        return event_form_page(request, require(request), event_id)
+    def edit_event(request: Request, event_id: str, edit_task: str | None = None):
+        return event_form_page(request, require(request), event_id, edit_task=edit_task)
 
     @router.post('/organizer/events/{event_id}')
     async def update_event(request: Request, event_id: str):
@@ -270,8 +315,8 @@ def build_router(catalog, optional_user: Callable[[Request], User | None]) -> AP
         fields = {'title': form.get('title'), 'description': form.get('description') or ''}
         if not event.published:
             zone = str(form.get('timezone') or event.timezone)
-            fields.update(timezone=zone, start_at=_parse_local(form.get('start_at'), zone),
-                          end_at=_parse_local(form.get('end_at'), zone), mode=form.get('mode'),
+            fields.update(timezone=zone, start_at=_parse_local(form, 'start_at', zone, event.start_at),
+                          end_at=_parse_local(form, 'end_at', zone, event.end_at), mode=form.get('mode'),
                           module_key=form.get('module_key'))
         catalog.event_service.update_event(event_id, user.user_id, _model(EventEdit, **fields))
         return _see_other(f'/ui/organizer/events/{event_id}')
@@ -289,14 +334,17 @@ def build_router(catalog, optional_user: Callable[[Request], User | None]) -> AP
         form = await form_of(request, user)
         event = owned(user, event_id)
         rule = form.get('unlock_rule')
+        task_id = form.get('task_id') or None
+        module = catalog.module_registry.get_module(event.module_key, event.module_version)
+        previous_open = (catalog.task_catalog.preview_task(task_id, user.user_id).opens_at
+                         if task_id and rule == 'at_time' else None)
         data = _model(TaskWrite, track_id=form.get('track_id'), title=form.get('title'),
                       statement=form.get('statement') or '', checker_type=form.get('checker_type'),
                       checker_version=form.get('checker_version'),
-                      checker_config={'expected_answer': form.get('expected_answer') or ''},
-                      scoring_config=DEFAULT_SCORING, unlock_rule=rule,
-                      opens_at=_parse_local(form.get('opens_at'), event.timezone) if rule == 'at_time' else None,
+                      checker_config={k: form[k] for k in module.config_schema['properties'] if k in form},
+                      scoring_config=_form_scoring(form), unlock_rule=rule,
+                      opens_at=_parse_local(form, 'opens_at', event.timezone, previous_open) if rule == 'at_time' else None,
                       prerequisite_task_id=(form.get('prerequisite_task_id') or None) if rule == 'after_solve' else None)
-        task_id = form.get('task_id') or None
         catalog.task_catalog.save_task(event_id, user.user_id, data, task_id)
         return _see_other(f'/ui/organizer/events/{event_id}')
 
@@ -311,11 +359,12 @@ def build_router(catalog, optional_user: Callable[[Request], User | None]) -> AP
     @router.post('/organizer/tasks/{task_id}/attachments')
     async def upload(request: Request, task_id: str):
         user = require(request)
-        form = await form_of(request, user)
-        file = form.get('file')
-        if not isinstance(file, UploadFile) or not file.filename:
-            raise DomainError(ReasonCode.INVALID_INPUT, 'Оберіть файл.')
-        catalog.attachment_service.store_attachment(task_id, user.user_id, file)
+        async with request.form() as form:
+            sessions.verify_csrf(user, form.get('csrf_token'))
+            file = form.get('file')
+            if not isinstance(file, UploadFile) or not file.filename:
+                raise DomainError(ReasonCode.INVALID_INPUT, 'Оберіть файл.')
+            await run_in_threadpool(catalog.attachment_service.store_attachment, task_id, user.user_id, file)
         return _see_other(f'/ui/organizer/events/{catalog.task_catalog.preview_task(task_id, user.user_id).event_id}')
 
     @router.post('/organizer/events/{event_id}/publish')

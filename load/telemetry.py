@@ -16,7 +16,8 @@ def command(args, *, input=None, timeout=60):
     result = subprocess.run(args, input=input, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=ROOT,
                             encoding='utf-8', errors='replace', timeout=timeout)
     if result.returncode:
-        raise RuntimeError(f'{args[:5]}: {result.stderr.strip()} {result.stdout[-1000:]}')
+        # stdout пробника / inspect і stderr клієнта можуть містити токени, підписи та паролі.
+        raise RuntimeError(f'{args[0]}: код завершення {result.returncode}')
     return result.stdout.strip()
 
 
