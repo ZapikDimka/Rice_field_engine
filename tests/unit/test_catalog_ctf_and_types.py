@@ -1,4 +1,4 @@
-"""Тимчасовий ExactFlagChecker, паролі, імена файлів і JSON каталогу проти contracts/types.schema.json."""
+"""CTF, паролі, імена файлів і JSON каталогу проти contracts/types.schema.json."""
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -9,6 +9,7 @@ from pydantic import ValidationError
 
 from competition_engine.catalog.auth import hash_password, verify_password
 from competition_engine.catalog.files import clean_file_name
+from competition_engine.contracts import models as intake
 from competition_engine.contracts import types as T
 from competition_engine.modules.ctf.checker import ExactFlagChecker, normalize_flag
 from competition_engine.modules.ctf.module import DEFAULT_SCORING, CtfModule
@@ -67,6 +68,51 @@ def test_module_rejects_foreign_checker_settings(module):
                                  T.CheckerInput(expected_answer='x', absolute_tolerance='0.1'), DEFAULT_SCORING)
     with pytest.raises(RuntimeError):
         ExactFlagChecker({}, None).reference_digest('flag')
+
+
+def test_catalog_pins_key_and_intake_verifies_the_same_wire_digest():
+    # RFC 4231, приклад 1: зовнішній еталон, а не відбиток від самого checker.
+    key = b'\x0b' * 20
+    digest = 'b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7'
+    writer = CtfModule(ExactFlagChecker(keys={'old': key}, current_key_version='old'))
+    cfg = config(writer, 'A', ' \tHi There\r\n')
+    assert writer.version == cfg.module_version == cfg.checker_version == '1'
+    assert (cfg.key_version, cfg.reference_digest) == ('old', digest)
+
+    rotated = CtfModule(ExactFlagChecker(keys={'new': b'new-key', 'old': key}, current_key_version='new'))
+    prepared = rotated.prepare_answer('Hi There', cfg)
+    assert isinstance(prepared, T.PreparedCtfAnswer)
+    assert prepared.digest == digest and rotated.check(prepared, cfg)
+    assert config(rotated, 'B', 'Hi There').key_version == 'new'
+    assert not rotated.check(prepared.model_copy(update={'key_version': 'new'}), cfg)
+    with pytest.raises(RuntimeError, match='FLAG_HMAC_KEY'):
+        CtfModule(ExactFlagChecker({'new': b'new-key'})).prepare_answer('Hi There', cfg)
+
+    reader = CtfModule(ExactFlagChecker(hmac_key=key.decode('ascii'), default_key_version='old'))
+    for version in ('1', '1.0.0'):
+        wire = cfg.model_dump(mode='json') | {'checker_version': version, 'module_version': version}
+        intake_cfg = intake.CtfTaskConfig.model_validate(wire)
+        answer = reader.prepare_answer('\nHi There ', intake_cfg)
+        assert isinstance(answer, intake.PreparedCtfAnswer)
+        assert (answer.checker_version, answer.key_version, answer.digest) == (version, 'old', digest)
+        assert reader.check(answer, intake_cfg)
+
+
+def test_catalog_env_requires_its_own_key(monkeypatch):
+    monkeypatch.delenv('FLAG_HMAC_KEY', raising=False)
+    monkeypatch.delenv('FLAG_HMAC_KEY_VERSION', raising=False)
+    with pytest.raises(RuntimeError, match='FLAG_HMAC_KEY'):
+        config(CtfModule(), 'A', 'flag-A')
+    monkeypatch.setenv('FLAG_HMAC_KEY', 'catalog-key')
+    assert config(CtfModule(), 'A', 'flag-A').key_version == '1'
+    monkeypatch.setenv('FLAG_HMAC_KEY_VERSION', 'rotated')
+    assert config(CtfModule(), 'A', 'flag-A').key_version == 'rotated'
+
+
+def test_module_uses_real_scoring_policy(module):
+    assert module.score(1, False, DEFAULT_SCORING) == 0
+    with pytest.raises(ValueError):
+        module.score(-1, False, DEFAULT_SCORING)
 
 
 def test_password_hash_round_trip():

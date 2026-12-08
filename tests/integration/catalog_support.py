@@ -18,7 +18,7 @@ from competition_engine.contracts.types import (
     CheckerInput, EntryRequest, EventCreate, TaskWrite, TrackInput,
 )
 from competition_engine.modules.ctf.module import DEFAULT_SCORING
-from tests.doubles import FixtureProgressReader
+from tests.catalog_doubles import FixtureProgressReader
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = json.loads((ROOT / 'contracts/types.schema.json').read_text(encoding='utf-8'))

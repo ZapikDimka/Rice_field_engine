@@ -7,7 +7,8 @@ import pytest
 
 from competition_engine.catalog.rules import EventWindow, UnlockSpec, effective_state, find_cycle, task_access
 from competition_engine.catalog.zones import local_to_utc, require_zone
-from competition_engine.contracts.errors import HTTP_STATUS, DomainError
+from competition_engine.contracts.enums import ReasonCode as IntakeReasonCode
+from competition_engine.contracts.errors import HTTP_STATUS, CompetitionError, DomainError
 from competition_engine.contracts.types import AccessStatus, EventState, ReasonCode, UnlockRule
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -107,6 +108,13 @@ def test_unknown_zone_is_invalid_input():
 
 
 def test_every_reason_code_has_http_status():
-    assert set(HTTP_STATUS) == set(ReasonCode)
+    assert set(HTTP_STATUS) == set(ReasonCode) == set(IntakeReasonCode)
+    for code in ReasonCode:
+        intake_code = IntakeReasonCode(code.value)
+        catalog_error = DomainError(code, 'x')
+        intake_error = CompetitionError(intake_code, 'x')
+        assert catalog_error.reason_code is code
+        assert intake_error.reason_code is intake_code
+        assert catalog_error.status == intake_error.status_code == HTTP_STATUS[code]
     assert DomainError(ReasonCode.TASK_LOCKED, 'x').status == 409
     assert DomainError(ReasonCode.QUOTA_EXCEEDED, 'x').status == 413

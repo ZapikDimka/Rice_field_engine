@@ -19,7 +19,7 @@ from competition_engine.catalog.events import EventService
 from competition_engine.catalog.files import AttachmentService, S3ObjectStore
 from competition_engine.catalog.modules import ModuleRegistry
 from competition_engine.modules.ctf.module import CtfModule
-from tests.doubles import FixtureProgressReader
+from tests.catalog_doubles import FixtureProgressReader
 
 EXAMPLES = Path(__file__).resolve().parents[2] / 'examples'
 ORGANIZER = 'org'

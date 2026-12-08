@@ -1,8 +1,9 @@
-from competition_engine.contracts.types import ScoringConfig
+from competition_engine.contracts import models as intake
+from competition_engine.contracts import types as catalog
 
 
 class CtfScoringPolicy:
-    def score(self, unique_solves: int, is_first: bool, scoring_config: ScoringConfig) -> int:
+    def score(self, unique_solves: int, is_first: bool, scoring_config: catalog.ScoringConfig | intake.ScoringConfig) -> int:
         if unique_solves < 0:
             raise ValueError('Кількість розв’язань не може бути від’ємною')
         if unique_solves == 0:

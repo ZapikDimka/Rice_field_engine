@@ -1,4 +1,5 @@
 .git
+.idea
 .omp-input
 .venv
 .runtime

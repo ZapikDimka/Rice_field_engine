@@ -24,7 +24,7 @@ from competition_engine.catalog.files import AttachmentService, S3ObjectStore
 from competition_engine.catalog.modules import ModuleRegistry
 from competition_engine.contracts.types import CheckerInput
 from competition_engine.modules.ctf.module import DEFAULT_SCORING, CtfModule
-from tests.doubles import FixtureProgressReader
+from tests.catalog_doubles import FixtureProgressReader
 
 SIZES = {'1mb': 1024 * 1024, '25mb': 25 * 1024 * 1024}
 # Підписи для генератора k6: він працює в мережі Compose і бачить сховище як files:9000.

@@ -1,6 +1,6 @@
 # Каталог і доступ (учасник 1)
 
-Профіль `catalog` — автономний внесок учасника 1: облікові записи й сесії, події та їх публікація, участь і команди, напрями й завдання з трьома режимами відкриття, приватні файли за тимчасовими посиланнями, журнал аудиту. Власні PostgreSQL і S3-сховище; коду приймання та заліку цей профіль не запускає. Прогрес розв’язань для режиму `after_solve` дає тестова підміна `FixtureProgressReader` (`tests/doubles.py`) зі списків `solved_tasks` у `catalog_cases`.
+Профіль `catalog` — автономний внесок учасника 1: облікові записи й сесії, події та їх публікація, участь і команди, напрями й завдання з трьома режимами відкриття, приватні файли за тимчасовими посиланнями, журнал аудиту. Власні PostgreSQL і S3-сховище; коду приймання та заліку цей профіль не запускає. Прогрес розв’язань для режиму `after_solve` дає синхронна тестова підміна `FixtureProgressReader` (`tests/catalog_doubles.py`) зі списків `solved_tasks` у `catalog_cases`.
 
 ## Старт із чистої копії (PowerShell)
 
@@ -39,7 +39,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/test_catalog.ps1
 | Перевірка | Де |
 |---|---|
 | Офіційні `catalog_cases`, межі вікна, сезонний час, цикли | `tests/unit/test_catalog_rules.py` |
-| Тимчасовий `ExactFlagChecker` проти `submit_cases`, JSON проти схеми | `tests/unit/test_catalog_ctf_and_types.py` |
+| CTF-перевірник проти `submit_cases`, JSON проти схеми | `tests/unit/test_catalog_ctf_and_types.py` |
 | T01 — змінює лише власник, коди відповіді, аудит із `X-Request-ID` | `test_catalog_api.py::test_t01_…` |
 | T02 — три режими відкриття, закрита картка без умови, файл лише за підписом, цикл і вікно блокують публікацію | `test_catalog_access.py::test_t02_…` |
 | T03 — прогрес команди спільний, особистий — ні | `test_catalog_access.py::test_t03_…` |
@@ -62,7 +62,7 @@ session_service = catalog.session_service # resolve_user(cookie competition_sess
 ```
 
 - **Учасник 2.** `resolve_access(task_id, author_id, received_at)` повертає `TaskAccessContext` з `access_status` на момент `received_at`; вікно `[start_at, end_at)` перевіряє приймання за полями контексту (до старту `access_status` теж `locked`, але правильний код — `event_not_open`). Помилки — `contracts.errors.DomainError` (`not_found`, `forbidden`) з готовим HTTP-статусом. Еталон — `task_config_reader.get_config(task_id, config_version)` → `CtfTaskConfig` (лише HMAC).
-- **`modules/ctf/checker.py` — тимчасовий.** Учасник 1 написав мінімальний `ExactFlagChecker`, бо збереження завдання потребує відбитка еталона. Правило exact_flag_v1: `answer.strip()`, регістр зберігається, UTF-8, HMAC-SHA256 з `FLAG_HMAC_KEY` (те саме `.strip()`, що в `tools/check_contracts.py`). Учасник 2 замінює файл своєю реалізацією; якщо правило зміниться — seed на чистій БД перерахує всі відбитки.
+- **CTF.** Каталог готує відбиток еталона, а приймання перевіряє відповідь. Для `exact_flag_v1` використовується UTF-8, `strip()` без зміни регістру й HMAC-SHA256. Для спільних даних потрібні однаковий `FLAG_HMAC_KEY` та узгоджена `FLAG_HMAC_KEY_VERSION`.
 - **Учасник 3.** Каталог читає `task_scores.unique_solves/ordinary_value` для карток завдань (в автономному профілі — підміна `tests/profile/catalog_external.sql`). `publish_event` встановлює `published_at` і вирівнює `tasks.config_version` з `events.config_version` — саме це перевіряє `ScoreLedger.apply_checked`.
 - **Порядок міграцій у спільній БД:** `competition_engine.catalog.migrate` (без `--standalone`) → intake → scoring (без `--standalone`).
 

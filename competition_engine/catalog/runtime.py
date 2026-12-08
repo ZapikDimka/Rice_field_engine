@@ -54,7 +54,7 @@ class Catalog:
 
 def build_progress_reader(profile: str) -> ProgressPort:
     if profile == 'catalog':
-        from tests.doubles import FixtureProgressReader  # тестова підміна лише в автономному профілі
+        from tests.catalog_doubles import FixtureProgressReader  # синхронний порт каталогу
         return FixtureProgressReader.from_examples()
     if profile == 'integrated':
         from competition_engine.scoring.ledger import ScoreLedger
