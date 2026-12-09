@@ -33,6 +33,8 @@ docker @i run --rm --no-deps -e INTEGRATED_BASE_URL=http://gateway migrate pytho
 
 Без `INTEGRATED_BASE_URL` і `DEMO_PASSWORD` тест пропускається, тож у наборах інших профілів він не заважає.
 
+Навантажувальний тест P2 (квитанції під змішаним потоком, один і два вузли API): [load/P2.md](../load/P2.md).
+
 ## Що робить точка складання
 
 | Сервіс | Точка входу | Що всередині |
