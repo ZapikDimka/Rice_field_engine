@@ -39,6 +39,9 @@ def render(run: dict, directory: Path) -> None:
              f'Профіль `integrated`, {run["participants"]} учасників, '
              f'{run["burst_users"]} учасників у файловому сплеску, '
              f'{run["rate"]} змішаних операцій/с протягом {run["seconds"]} с; зупинки: `{run["fault_mode"]}`.']
+    if run.get('faults') and 'recovery_grace_s' in run:
+        lines += ['', f'План зупинки: {run["fault_hold_s"]} с. Запас після команди повернення: '
+                  f'{run["recovery_grace_s"]} с. Фактичний час для кожного сервісу наведено нижче.']
     if run.get('error'):
         lines += ['', 'Неповний прогін: ' + run['error']]
     metrics = run.get('k6_metrics', {})

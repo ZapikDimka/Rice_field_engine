@@ -1,14 +1,85 @@
-{% extends "base.html" %}{% block title %}Панель організатора{% endblock %}
+{% extends "base.html" %}
+{% from "ui_parts.html" import state_badge, mode_label %}
+{% set ui_area = 'organizer' %}
+{% block title %}Робоче місце організатора{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/assets/ui/organizer.css">{% endblock %}
 {% block main %}
-<h1>Панель організатора</h1>
-<p><a href="/ui/organizer/events/new">+ Нова подія</a></p>
-<div class="scroll"><table><thead><tr><th>Подія</th><th>Стан</th><th>Початок / фініш (UTC)</th><th>Завдань</th><th>Учасників заліку</th><th>Остання зміна</th></tr></thead><tbody>
-{% for e in events %}{% set s = stats[e.event_id] %}<tr>
-<td><a href="/ui/organizer/events/{{ e.event_id }}">{{ e.title }}</a> · <a href="/ui/events/{{ e.event_id }}">сторінка</a>
-{% if integrated %} · <a href="/events/{{ e.event_id }}/monitor">Стан черги подань (JSON)</a>{% endif %}</td>
-<td>{{ e.state.value }}</td><td>{{ e.start_at|utc }}<br>{{ e.end_at|utc }}</td><td>{{ s[0] }}</td><td>{{ s[1] }}</td>
-<td>{{ s[2]|utc if s[2] else '—' }}</td></tr>
-{% else %}<tr><td colspan="6">Подій ще немає.</td></tr>{% endfor %}</tbody></table></div>
-<h2>Зареєстровані модулі</h2>
-<ul>{% for m in modules %}<li><strong>{{ m.module_key }}</strong> v{{ m.version }} · перевірки: {{ m.checker_types|join(', ') }}</li>{% endfor %}</ul>
+{% set selected = state_filter|default('') %}
+{% set visible = events|selectattr('state.value', 'equalto', selected)|list if selected else events %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Керування подіями</p>
+    <h1>Робоче місце організатора</h1>
+    <p class="lead">Готуйте завдання, публікуйте події та стежте за перебігом змагань.</p>
+  </div>
+  <a class="btn" href="/ui/organizer/events/new">Створити подію</a>
+</header>
+
+<section class="metric-grid" aria-label="Показники власних подій">
+  <div class="metric"><small>Власних подій</small><strong>{{ events|length }}</strong></div>
+  <div class="metric"><small>У чернетках</small><strong>{{ events|selectattr('state.value', 'equalto', 'draft')|list|length }}</strong></div>
+  <div class="metric"><small>Завдань у подіях</small><strong>{{ stats.values()|sum(attribute=0) }}</strong></div>
+  <div class="metric"><small>Записів у заліках</small><strong>{{ stats.values()|sum(attribute=1) }}</strong></div>
+</section>
+
+<section class="org-section" aria-labelledby="owned-events">
+  <div class="panel-head">
+    <div><p class="eyebrow">Робочий простір</p><h2 id="owned-events">Мої події</h2></div>
+    {% if events %}
+    <form action="/ui/organizer#owned-events" method="get" class="org-filter">
+      <label>Стан події
+        <select name="state">
+          {% for key, label in [('', 'Усі стани'), ('draft', 'Чернетки'), ('scheduled', 'Заплановані'), ('live', 'Тривають'), ('finalizing', 'Підбиття підсумків'), ('finished', 'Завершені')] %}
+          <option value="{{ key }}" {% if selected == key %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button class="btn secondary" type="submit">Показати</button>
+    </form>
+    {% endif %}
+  </div>
+  <div class="org-events">
+    {% for e in visible %}
+    {% set counts = stats[e.event_id] %}
+    {% set studio = '/ui/organizer/events/' ~ e.event_id %}
+    <article class="card org-event">
+      <div class="org-event-meta">{{ state_badge(e.state.value) }} <span>{{ mode_label(e.mode.value) }}</span></div>
+      <h3><a href="{{ studio }}">{{ e.title }}</a></h3>
+      <p class="muted">Модуль {{ e.module_key }} · версія {{ e.module_version }}</p>
+      <dl class="org-event-dates">
+        <div><dt>Початок</dt><dd>{{ e.start_at|local(e.timezone) }} <small>{{ e.start_at|utc }}</small></dd></div>
+        <div><dt>Завершення</dt><dd>{{ e.end_at|local(e.timezone) }} <small>{{ e.end_at|utc }}</small></dd></div>
+      </dl>
+      <div class="org-event-counts"><span>Завдань <b>{{ counts[0] }}</b></span><span>Записів у заліку <b>{{ counts[1] }}</b></span></div>
+      {% if counts[2] %}<p class="muted">Остання зміна: {{ counts[2]|local(user.timezone) }}</p>{% endif %}
+      <div class="actions">
+        <a class="btn secondary" href="{{ studio }}">До студії</a>
+        <a class="btn quiet" href="/ui/events/{{ e.event_id }}">Сторінка події</a>
+      </div>
+      <div class="org-links">
+        {% if e.state.value == 'draft' %}<a href="{{ studio }}#tracks">Напрями й завдання</a><a href="{{ studio }}#publication">Публікація</a>{% endif %}
+        {% if integrated %}<a href="/events/{{ e.event_id }}/monitor/view">Монітор подань</a><a href="/events/{{ e.event_id }}/monitor" aria-label="Дані монітора події «{{ e.title }}» у JSON">Дані JSON</a>{% endif %}
+      </div>
+    </article>
+    {% else %}
+      <div class="empty">
+        {% if events %}
+        <h3>У цьому стані подій немає</h3><p><a href="/ui/organizer#owned-events">Показати всі мої події</a></p>
+        {% else %}
+        <h3>Створіть першу чернетку</h3><p>Спочатку вкажіть назву й розклад. Напрями, завдання та матеріали можна додати перед публікацією.</p>
+        <a class="btn" href="/ui/organizer/events/new">Створити чернетку</a>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel org-section" aria-labelledby="modules">
+  <div class="panel-head"><div><p class="eyebrow">Інструменти перевірки</p><h2 id="modules">Зареєстровані модулі</h2></div></div>
+  <ul class="org-module-list">
+    {% for m in modules %}
+    <li><strong>{{ m.module_key }}</strong><span>Версія {{ m.version }}</span><span>Перевірки: {{ m.checker_types|join(', ') }}</span></li>
+    {% else %}<li>Модулів для створення подій поки немає.</li>{% endfor %}
+  </ul>
+</section>
 {% endblock %}

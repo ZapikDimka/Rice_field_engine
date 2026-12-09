@@ -1,3 +1,6 @@
-{% extends "base.html" %}{% block title %}Помилка{% endblock %}
-{% block main %}<h1>Не вдалося виконати дію</h1><p class="error">{{ message }}</p>
-<p><a href="javascript:history.back()">← Назад</a> · <a href="/ui">До списку подій</a></p>{% endblock %}
+{% extends "base.html" %}{% block title %}Не вдалося виконати дію{% endblock %}
+{% block main %}
+<section class="panel"><p class="eyebrow">Повідомлення</p><h1>Не вдалося виконати дію</h1>
+<p role="alert" class="error">{{ message }}</p>
+<div class="actions"><a class="btn secondary" href="/ui">До каталогу подій</a>{% if not user %}<a class="btn" href="/ui/login">Увійти</a>{% endif %}</div></section>
+{% endblock %}

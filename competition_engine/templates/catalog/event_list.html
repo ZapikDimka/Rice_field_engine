@@ -1,20 +1,40 @@
-{% extends "base.html" %}{% block title %}Каталог подій{% endblock %}
+{% extends "base.html" %}
+{% from "ui_parts.html" import icon, state_badge, mode_label %}
+{% block title %}Каталог подій{% endblock %}
 {% block main %}
-{% if not user %}<h1>Вхід</h1>
-<form class="stack" method="post" action="/ui/login">
-<label>Логін <input name="login" autocomplete="username" required></label>
-<label>Пароль <input name="password" type="password" autocomplete="current-password" required></label>
-<button>Увійти</button></form>
-{% else %}
-<form class="row" method="post" action="/ui/me/timezone"><input type="hidden" name="csrf_token" value="{{ csrf }}">
-<label>Мій часовий пояс (IANA) <input name="timezone" value="{{ user.timezone }}" placeholder="Europe/Kyiv" required></label>
-<button>Зберегти</button></form>{% endif %}
-<h1>Каталог подій</h1>
+<section class="landing" aria-labelledby="catalog-title">
+  <div class="eyebrow">Rice Field &nbsp;/&nbsp; Змагання</div>
+  <h1 id="catalog-title">Каталог подій</h1>
+  <p class="lead">Оберіть змагання, перегляньте правила участі та розклад завдань.</p>
+</section>
+<div class="catalog-info"><div><p class="eyebrow">Календар</p><h2>Усі змагання</h2></div>
+  <small>У каталозі: <b>{{ total }}</b> &nbsp;·&nbsp; Тривають: <b>{{ counts.live }}</b></small>
+</div>
+<form class="filters" action="/ui" method="get" role="search">
+  <label>Пошук за назвою<span class="search-box">{{ icon('search') }}<input type="search" name="q" value="{{ q }}" placeholder="Назва змагання"></span></label>
+  <label>Стан<select name="state"><option value="">Усі стани</option>
+  {% for key,label in [('live','Триває'),('scheduled','Заплановано'),('finalizing','Підбиття підсумків'),('finished','Завершено'),('draft','Чернетка')] if key != 'draft' or user and user.is_organizer %}
+    <option value="{{ key }}" {% if state == key %}selected{% endif %}>{{ label }}</option>
+  {% endfor %}</select></label>
+  <button>Знайти</button>{% if q or state %}<a class="btn secondary" href="/ui">Скинути</a>{% endif %}
+</form>
 {% set zone = user.timezone if user else 'UTC' %}
-<div class="scroll"><table><thead><tr><th>Назва</th><th>Стан</th><th>Пояс події</th><th>Початок</th><th>Фініш</th></tr></thead><tbody>
-{% for e in events %}<tr><td><a href="/ui/events/{{ e.event_id }}">{{ e.title }}</a> <span class="tag">{{ e.mode.value }}</span></td>
-<td>{{ e.state.value }}</td><td>{{ e.timezone }}</td>
-<td>{{ e.start_at|local(zone) }}<br><span class="muted">{{ e.start_at|utc }}</span></td>
-<td>{{ e.end_at|local(zone) }}<br><span class="muted">{{ e.end_at|utc }}</span></td></tr>
-{% else %}<tr><td colspan="5">Опублікованих подій немає.</td></tr>{% endfor %}</tbody></table></div>
+{% set months = ['січ','лют','бер','кві','тра','чер','лип','сер','вер','жов','лис','гру'] %}
+{% if events %}<ul class="catalog-list">
+{% for e in events %}{% set date = e.start_at|in_zone(zone) %}
+<li class="event-tile">
+  <div class="calendar-stamp" aria-hidden="true"><b>{{ '%02d'|format(date.day) }}</b><span>{{ months[date.month-1] }}</span></div>
+  <div>{{ state_badge(e.state.value) }} <span class="event-format">{{ mode_label(e.mode.value) }}</span>
+    <h3><a href="/ui/events/{{ e.event_id|urlencode }}">{{ e.title }}</a></h3>
+    <div class="event-meta"><span>{{ icon('calendar') }} {{ e.start_at|local(zone) }} — {{ e.end_at|local(zone) }}</span></div>
+    <details class="exact-time"><summary>Час у UTC</summary><small>{{ e.start_at|utc }} — {{ e.end_at|utc }} · Пояс події: {{ e.timezone }}</small></details>
+  </div>
+  <a class="tile-open" href="/ui/events/{{ e.event_id|urlencode }}" aria-label="Відкрити: {{ e.title }}">{{ icon('arrow') }}</a>
+</li>{% endfor %}</ul>
+{% elif q or state %}<div class="empty"><h3>Нічого не знайдено</h3><p>Спробуйте іншу назву або <a href="/ui">перегляньте всі події</a>.</p></div>
+{% else %}<div class="empty"><h3>Подій поки немає</h3><p>{% if user and user.is_organizer %}<a href="/ui/organizer/events/new">Створіть перше змагання</a>.{% else %}Тут з’являться опубліковані змагання.{% endif %}</p></div>{% endif %}
+{% if user %}<details class="settings"><summary>Мій часовий пояс · {{ zone }}</summary>
+  <form class="row" method="post" action="/ui/me/timezone"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label>Часовий пояс IANA<input name="timezone" required value="{{ zone }}" placeholder="Europe/Kyiv"></label><button>Зберегти</button>
+  </form></details>{% endif %}
 {% endblock %}

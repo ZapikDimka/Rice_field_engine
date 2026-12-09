@@ -148,6 +148,14 @@ async def test_full_http_submission_lifecycle_and_html_history(http_env) -> None
     mon_before = await client.get("/events/E1/monitor", headers={"X-User-Id": "ORG1"})
     assert mon_before.status_code == 200
     assert mon_before.json()["pending_count"] == 1
+    monitor_page = await client.get("/events/E1/monitor/view", headers={"X-User-Id": "ORG1"})
+    assert monitor_page.status_code == 200 and monitor_page.headers["cache-control"] == "no-store"
+    assert 'id="pending-count">1</strong>' in monitor_page.text
+    assert 'id="processing-error-count">0</strong>' in monitor_page.text
+    oldest = mon_before.json()["oldest_pending_at"].replace("Z", "+00:00")
+    assert f'id="oldest-pending"><time datetime="{oldest}"' in monitor_page.text
+    assert 'id="latest-snapshot">' in monitor_page.text and 'href="/ui/organizer' not in monitor_page.text
+    assert sub_id not in monitor_page.text
 
     # 7. Фоновий воркер перевіряє чергу
     assert await worker.run_batch(batch_size=10) == 1
@@ -162,6 +170,11 @@ async def test_full_http_submission_lifecycle_and_html_history(http_env) -> None
     assert html_res.status_code == 200
     assert sub_id in html_res.text
     assert "correct" in html_res.text
+    assert f'id="receipt-{sub_id}"' in html_res.text and f'href="#receipt-{sub_id}"' in html_res.text
+    assert 'Правильно' in html_res.text and 'CTF{reverse_alpha_1}' not in html_res.text
+    other = await client.get("/events/E1/submissions/history", headers={"X-User-Id": "U3"})
+    assert other.status_code == 200 and 'Квитанцій ще немає' in other.text
+    assert sub_id not in other.text and 'id="receipt-' not in other.text
 
     # 10. Prometheus метрики
     metrics_res = await client.get("/metrics")

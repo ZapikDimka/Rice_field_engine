@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Вхід{% endblock %}
+{% block main %}
+<nav class="breadcrumbs" aria-label="Навігація"><a href="/ui">Каталог подій</a><span>/</span>Вхід</nav>
+<section class="login-card">
+  <div class="login-art"><div><p class="eyebrow">Rice Field</p><h2>Простір учасника</h2></div><img src="/assets/ui/mark.svg" width="42" height="42" alt=""></div>
+  <div class="login-fields"><p class="eyebrow">Обліковий запис</p><h1>Вхід</h1><p class="lead">Увійдіть, щоб зареєструватися на змагання та подавати відповіді.</p>
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <form class="stack" method="post" action="/ui/login">
+      {% if event_id %}<input type="hidden" name="event_id" value="{{ event_id }}">{% endif %}
+      <label>Логін<input name="login" autocomplete="username" required value="{{ login|default('') }}"></label>
+      <label>Пароль<input name="password" type="password" autocomplete="current-password" required></label>
+      <button>Увійти</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

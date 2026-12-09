@@ -10,18 +10,22 @@ from competition_engine.config import Settings
 from competition_engine.intake.api import create_intake_app
 
 
-def test_history_requires_real_session_and_keeps_json_route_unchanged(monkeypatch):
+@pytest.mark.parametrize(('view_path', 'json_path'), [
+    ('submissions/history?task_id=A', 'submissions/me?task_id=A'),
+    ('monitor/view', 'monitor'),
+])
+def test_private_pages_require_real_session_and_keep_json_route_unchanged(monkeypatch, view_path, json_path):
     monkeypatch.setenv('DEPLOYMENT_PROFILE', 'integrated')
     monkeypatch.setenv('SESSION_SECRET', 'participant-page-test-secret')
     app = create_intake_app(settings=Settings(DEPLOYMENT_PROFILE='integrated'), run_migrations_on_startup=False)
     with TestClient(app) as client:
         # Заголовок автономного профілю не замінює cookie-сесію; відмова не потребує БД.
         client.headers['X-User-Id'] = 'u1'
-        page = client.get('/events/E1/submissions/history?task_id=A')
+        page = client.get(f'/events/E1/{view_path}')
         assert page.status_code == 401 and page.headers['content-type'].startswith('text/html')
         assert 'Увійдіть' in page.text and 'href="/ui"' in page.text
-        assert 'id="receipt-' not in page.text
-        api = client.get('/events/E1/submissions/me?task_id=A')
+        assert 'id="receipt-' not in page.text and 'id="pending-count"' not in page.text
+        api = client.get(f'/events/E1/{json_path}')
         assert api.status_code == 401 and api.json()['reason_code'] == 'unauthenticated'
 
 
@@ -38,4 +42,4 @@ def test_external_page_links_match_the_profile(integrated):
         **context, events=[event], stats={'E': (1, 1, None)}, modules=[])
     assert ('href="/events/E/leaderboard/view"' in detail) == integrated
     assert ('href="/events/E/submissions/history?task_id=A"' in detail) == integrated
-    assert ('href="/events/E/monitor"' in owner) == integrated
+    assert ('href="/events/E/monitor/view"' in owner) == integrated

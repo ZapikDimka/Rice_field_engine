@@ -1,77 +1,224 @@
-{% extends "base.html" %}{% block title %}{{ event.title if event else 'Нова подія' }}{% endblock %}
+{% extends "base.html" %}
+{% from "ui_parts.html" import state_badge, mode_label %}
+{% set ui_area = 'organizer' %}
+{% block title %}{{ event.title if event else 'Нова подія' }} · Студія події{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="/assets/ui/organizer.css">
+<script defer src="/assets/ui/organizer.js"></script>
+{% endblock %}
 {% block main %}
-{% set draft = (not event) or event.state.value == 'draft' %}
-{% macro local_time(name, label, moment=none, required=false) -%}
-{% set fold = moment|dtfold(zone) %}
-<label>{{ label }} — місцевий час події <input type="datetime-local" name="{{ name }}" step="any" {% if required %}required{% endif %} value="{{ moment|dtinput(zone) }}"></label>
-<label>{{ label }} — якщо час повторюється <select name="{{ name }}_fold">
-<option value="" {{ 'selected' if fold is none }}>Без вибору</option>
-<option value="0" {{ 'selected' if fold == 0 }}>Перше входження (раніше)</option>
-<option value="1" {{ 'selected' if fold == 1 }}>Друге входження (пізніше)</option>
-</select></label>
+{% set draft = not event or event.state.value == 'draft' %}
+{% set studio = '/ui/organizer/events/' ~ event.event_id if event else '/ui/organizer/events' %}
+{% set submitted = form_values|default({}) %}
+{% set basics = submitted if problem_at == 'event-form' else {} %}
+{% set task_values = submitted if problem_at == 'task-form' else {} %}
+{% set rules = {'at_start':'Зі старту події', 'at_time':'У визначений час', 'after_solve':'Після розв’язання завдання'} %}
+{% set sections = [('basics', 'Основне'), ('tracks', 'Напрями й завдання'), ('materials', 'Матеріали'), ('publication', 'Публікація')] %}
+{% macro csrf_field() -%}<input type="hidden" name="csrf_token" value="{{ csrf }}">{%- endmacro %}
+{% macro local_time(name, label, moment, values, required=false) -%}
+  {% set fold = moment|dtfold(zone) %}
+  {% set choice = values.get(name ~ '_fold', fold|string if fold is not none else '') %}
+  <div class="field-grid">
+    <label>{{ label }} · місцевий час
+      <input type="datetime-local" name="{{ name }}" step="any" value="{{ values.get(name, moment|dtinput(zone)) }}" {% if required %}required{% endif %}>
+    </label>
+    <label>{{ label }} · повторена година
+      <select name="{{ name }}_fold">
+        {% for key, text in [('', 'Не повторюється'), ('0', 'Перше входження (раніше)'), ('1', 'Друге входження (пізніше)')] %}
+        <option value="{{ key }}" {% if choice == key %}selected{% endif %}>{{ text }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
 {%- endmacro %}
-<p><a href="/ui/organizer">← Панель</a>{% if event %} · <a href="/ui/events/{{ event.event_id }}">Сторінка події</a>{% endif %}</p>
-<h1>{{ event.title if event else 'Нова подія' }}{% if event %} <span class="tag">{{ event.state.value }}</span>{% endif %}</h1>
-{% if publish_error %}<p class="error">{{ publish_error }}</p>{% endif %}
+{% macro section_head(step, title, subtitle) -%}
+  <div class="org-section-head">
+    <span class="org-step" aria-hidden="true">{{ step }}</span>
+    <div><h2>{{ title }}</h2><p class="muted">{{ subtitle }}</p></div>
+  </div>
+{%- endmacro %}
+<nav class="breadcrumbs" aria-label="Навігаційний шлях"><a href="/ui/organizer">Робоче місце</a><span aria-hidden="true">/</span><span>Студія події</span></nav>
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Студія події</p>
+    <h1>{{ event.title if event else 'Нова подія' }}</h1>
+    {% if event %}
+      <div class="org-event-meta">{{ state_badge(event.state.value) }} <span>{{ mode_label(event.mode.value) }} · {{ event.module_key }} v{{ event.module_version }}</span></div>
+    {% else %}
+      <p class="lead">Почніть з назви й розкладу. Чернетка доступна лише вам до публікації.</p>
+    {% endif %}
+  </div>
+  {% if event %}<div class="actions"><a class="btn secondary" href="/ui/events/{{ event.event_id }}">Переглянути подію</a>{% if integrated %}<a class="btn quiet" href="/events/{{ event.event_id }}/monitor/view">Монітор подань</a>{% endif %}</div>{% endif %}
+</header>
 
-<form id="event-form" class="stack" method="post" action="{{ '/ui/organizer/events/' ~ event.event_id if event else '/ui/organizer/events' }}">
-<input type="hidden" name="csrf_token" value="{{ csrf }}">
-<label>Назва <input name="title" maxlength="200" required value="{{ event.title if event }}"></label>
-<label>Опис <textarea name="description" rows="4">{{ event.description if event }}</textarea></label>
-{% if draft %}
-<label>Часовий пояс події (IANA) <input name="timezone" required value="{{ zone }}" placeholder="Europe/Kyiv"></label>
-{{ local_time('start_at', 'Початок', event.start_at if event else none, true) }}
-{{ local_time('end_at', 'Фініш', event.end_at if event else none, true) }}
-{% if event %}<p class="muted">UTC: {{ event.start_at|utc }} — {{ event.end_at|utc }}</p>{% endif %}
-<label>Режим <select name="mode">{% for m in ['team', 'individual'] %}<option value="{{ m }}" {{ 'selected' if event and event.mode.value == m }}>{{ m }}</option>{% endfor %}</select></label>
-<label>Тематичний модуль <select name="module_key">{% for m in modules %}<option value="{{ m.module_key }}" {{ 'selected' if event and (m.module_key, m.version) == (event.module_key, event.module_version) }}>{{ m.module_key }} v{{ m.version }}</option>{% endfor %}</select></label>
-{% else %}<p class="muted">Подію опубліковано: розклад і правила заліку зафіксовані (версія {{ event.config_version }}). Змінюються лише назва, опис і тексти завдань.</p>{% endif %}
-<button>{{ 'Зберегти' if event else 'Створити чернетку' }}</button></form>
+{% if problem %}
+<div class="error" role="alert"><strong>Дію не виконано.</strong> {{ problem }}
+  <a href="#{{ problem_at if draft or problem_at not in ('task-form','track-form') else 'tracks' }}">До відповідного розділу</a>
+</div>
+{% endif %}
+<nav class="org-steps" aria-label="Розділи студії">
+  {% for key, label in sections %}{% if event or loop.first %}
+    <a href="#{{ key }}"><b aria-hidden="true">0{{ loop.index }}</b>{{ label }}</a>
+  {% else %}<span aria-disabled="true"><b aria-hidden="true">0{{ loop.index }}</b>{{ label }}</span>{% endif %}{% endfor %}
+</nav>
+
+<section class="panel org-section" id="basics">
+  {{ section_head('01', 'Основне', 'Назва й опис відображаються на сторінці події.') }}
+  <form id="event-form" class="stack" method="post" action="{{ studio }}">
+    {{ csrf_field() }}
+    <label>Назва події <input name="title" maxlength="200" required value="{{ basics.get('title', event.title if event else '') }}"></label>
+    <label>Опис для учасників <textarea name="description" rows="3">{{ basics.get('description', event.description if event else '') }}</textarea></label>
+    {% if draft %}
+    <fieldset class="org-fieldset"><legend>Розклад події</legend>
+      <label>Часовий пояс (IANA) <input name="timezone" required value="{{ basics.get('timezone', zone) }}" placeholder="Europe/Kyiv"></label>
+      <p class="muted">Вводьте час у поясі події. Якщо під час переходу на зимовий час година повторюється, виберіть її перше або друге входження.</p>
+      {{ local_time('start_at', 'Початок', event.start_at if event else none, basics, true) }}
+      {{ local_time('end_at', 'Завершення', event.end_at if event else none, basics, true) }}
+      {% if event %}<p class="muted">Збережений розклад у UTC: {{ event.start_at|utc }} — {{ event.end_at|utc }}.</p>{% endif %}
+    </fieldset>
+    <div class="field-grid">
+      <label>Формат заліку
+        <select name="mode">{% for key in ['team','individual'] %}<option value="{{ key }}" {% if basics.get('mode', event.mode.value if event else 'team') == key %}selected{% endif %}>{{ mode_label(key) }}</option>{% endfor %}</select>
+      </label>
+      <label>Тематичний модуль
+        <select name="module_key" required>{% for m in modules %}<option value="{{ m.module_key }}" {% if basics.get('module_key', event.module_key if event else '') == m.module_key %}selected{% endif %}>{{ m.module_key }} · версія {{ m.version }}</option>{% endfor %}</select>
+      </label>
+    </div>
+    {% else %}
+    <div class="note"><strong>Розклад і правила зафіксовано.</strong> Після публікації можна змінювати назву, опис і тексти завдань.</div>
+    <dl class="org-event-dates">
+      <div><dt>Початок · {{ zone }}</dt><dd>{{ event.start_at|local(zone) }} <small>{{ event.start_at|utc }}</small></dd></div>
+      <div><dt>Завершення · {{ zone }}</dt><dd>{{ event.end_at|local(zone) }} <small>{{ event.end_at|utc }}</small></dd></div>
+    </dl>
+    {% endif %}
+    <div class="actions"><button class="btn" type="submit">{{ 'Зберегти основне' if event else 'Створити чернетку' }}</button></div>
+  </form>
+</section>
 
 {% if event %}
-<h2>Напрями й завдання</h2>
-{% for track in tracks %}<h3>{{ track.title }}</h3>
-{% for t in tasks if t.track_id == track.track_id %}
-<fieldset><legend><a href="/ui/tasks/{{ t.task_id }}">{{ t.title }}</a> · {{ t.unlock_rule.value }}{% if t.opens_at %} · {{ t.opens_at|local(event.timezone) }} ({{ t.opens_at|utc }}){% endif %}{% if t.prerequisite_task_id %} · після «{{ (tasks|selectattr('task_id', 'equalto', t.prerequisite_task_id)|first).title }}»{% endif %}</legend>
-<p class="task-scoring" data-task-id="{{ t.task_id }}">Бали: {{ t.scoring_config.first_points }} першому, {{ t.scoring_config.base_points }} другому, −{{ t.scoring_config.decay }} за кожного наступного, мінімум {{ t.scoring_config.floor }}.</p>
-{% if draft %}<p><a href="?edit_task={{ t.task_id|urlencode }}#task-form">Змінити правила завдання</a></p>{% endif %}
-<form class="stack" method="post" action="/ui/organizer/tasks/{{ t.task_id }}/text"><input type="hidden" name="csrf_token" value="{{ csrf }}">
-<label>Назва <input name="title" value="{{ t.title }}" maxlength="200" required></label>
-<label>Умова <textarea name="statement" rows="3">{{ t.statement }}</textarea></label><button>Зберегти тексти</button></form>
-{% for a, status in attachments[t.task_id] %}<p>{{ a.file_name }} · {{ a.size_bytes|size }} · <span class="tag">{{ status.value }}</span></p>{% endfor %}
-{% if draft %}<form id="attachment-form" class="row" method="post" enctype="multipart/form-data" action="/ui/organizer/tasks/{{ t.task_id }}/attachments">
-<input type="hidden" name="csrf_token" value="{{ csrf }}"><input type="file" name="file" required><button>Додати файл</button></form>{% endif %}
-</fieldset>{% else %}<p class="muted">Завдань немає.</p>{% endfor %}
-{% endfor %}
+<section class="panel org-section" id="tracks">
+  {{ section_head('02', 'Напрями й завдання', 'Згрупуйте завдання за темою. Для кожного визначте умову, правила доступу та бали.') }}
+  <p class="org-event-counts"><span>Напрямів <b>{{ tracks|length }}</b></span><span>Завдань <b>{{ tasks|length }}</b></span></p>
+  {% for track in tracks %}
+  <div class="org-track">
+    <div class="org-track-title"><span class="eyebrow">Напрям {{ loop.index }}</span><h3>{{ track.title }}</h3></div>
+    {% for t in track_tasks.get(track.track_id, ()) %}
+    {% set text_id = 'text-' ~ t.task_id %}
+    {% set text_values = submitted if problem_at == text_id else {} %}
+    <article class="org-task">
+      <div class="org-task-head"><h4><a href="/ui/tasks/{{ t.task_id }}">{{ t.title }}</a></h4>
+        {% if draft %}<a href="{{ studio }}?edit_task={{ t.task_id|urlencode }}#task-form">Змінити правила</a>{% endif %}
+      </div>
+      <p>{{ rules[t.unlock_rule.value] }}{% if t.opens_at %} · {{ t.opens_at|local(zone) }} ({{ t.opens_at|utc }}){% endif %}{% if t.prerequisite_task_id %} «{{ task_titles[t.prerequisite_task_id] }}»{% endif %}</p>
+      <p class="task-scoring" data-task-id="{{ t.task_id }}">Бали: {{ t.scoring_config.first_points }} першому, {{ t.scoring_config.base_points }} другому, −{{ t.scoring_config.decay }} за кожного наступного, мінімум {{ t.scoring_config.floor }}.</p>
+      <details id="{{ text_id }}" class="org-disclosure" {% if problem_at == text_id %}open{% endif %}>
+        <summary>Назва й умова завдання</summary>
+        <form class="stack" method="post" action="/ui/organizer/tasks/{{ t.task_id }}/text">
+          {{ csrf_field() }}
+          <label>Назва завдання <input name="title" value="{{ text_values.get('title', t.title) }}" maxlength="200" required></label>
+          <label>Умова <textarea name="statement" rows="3">{{ text_values.get('statement', t.statement) }}</textarea></label>
+          <div class="actions"><button class="btn secondary" type="submit">Зберегти тексти</button></div>
+        </form>
+      </details>
+    </article>
+    {% else %}<p class="muted">У цьому напрямі ще немає завдань.</p>{% endfor %}
+  </div>
+  {% else %}<p class="empty">Напрямів ще немає.{% if draft %} Створіть перший напрям, щоб додати завдання.{% endif %}</p>{% endfor %}
+  {% if draft %}
+  <form id="track-form" class="org-inline-form" method="post" action="{{ studio }}/tracks">
+    {{ csrf_field() }}
+    <label>Назва нового напряму <input name="title" maxlength="200" required value="{{ submitted.get('title', '') if problem_at == 'track-form' else '' }}"></label>
+    <button class="btn secondary" type="submit">Додати напрям</button>
+  </form>
+  {% if tracks %}
+  <form id="task-form" class="stack org-editor" method="post" action="{{ studio }}/tasks">
+    <div><p class="eyebrow">Редактор завдання</p><h3>{{ 'Редагування завдання' if editing else 'Нове завдання' }}</h3></div>
+    {{ csrf_field() }}
+    {% if editing %}
+    <input type="hidden" name="task_id" value="{{ editing.task_id }}">
+    <p class="note">Ви редагуєте правила завдання «{{ editing.title }}». Потрібно заново ввести еталонну відповідь. <a href="{{ studio }}#task-form">Перейти до нового завдання</a></p>
+    {% endif %}
+    <div class="field-grid">
+      <label>Напрям завдання
+        <select name="track_id">{% for track in tracks %}<option value="{{ track.track_id }}" {% if task_values.get('track_id', editing.track_id if editing else '') == track.track_id %}selected{% endif %}>{{ track.title }}</option>{% endfor %}</select>
+      </label>
+      <label>Назва завдання <input name="title" maxlength="200" required value="{{ task_values.get('title', editing.title if editing else '') }}"></label>
+    </div>
+    <label>Умова <textarea name="statement" rows="4">{{ task_values.get('statement', editing.statement if editing else '') }}</textarea></label>
+    <fieldset class="org-fieldset"><legend>Перевірка відповіді</legend>
+      <div class="field-grid">
+        <label>Тип перевірки <select name="checker_type">{% for c in module.checker_types %}<option value="{{ c }}" {% if task_values.get('checker_type', editing.checker_type if editing else '') == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
+        <input type="hidden" name="checker_version" value="{{ module.checker_version }}">
+        {% for key, spec in module.config_schema.properties.items() %}
+        <label>{{ 'Еталонна відповідь' if key == 'expected_answer' else spec.title|default(key) }}
+          <input name="{{ key }}" type="{{ 'password' if spec.writeOnly or key == 'expected_answer' else 'text' }}" autocomplete="off" {% if key in module.config_schema.required %}required{% endif %} {% if spec.minLength is defined %}minlength="{{ spec.minLength }}"{% endif %}>
+          {% if spec.description %}<small>{{ spec.description }}</small>{% endif %}
+        </label>
+        {% endfor %}
+      </div>
+      <p class="muted">Збережений еталон не відображається. Після помилки введіть його повторно.</p>
+    </fieldset>
+    <fieldset class="org-fieldset"><legend>Відкриття завдання</legend>
+      <label>Правило доступу <select name="unlock_rule">{% for key, label in rules.items() %}<option value="{{ key }}" {% if task_values.get('unlock_rule', editing.unlock_rule.value if editing else 'at_start') == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+      <div data-for-rule="at_time">
+        <p class="muted">Для відкриття за часом вкажіть момент у поясі {{ zone }} в межах вікна події.</p>
+        {{ local_time('opens_at', 'Час відкриття', editing.opens_at if editing else none, task_values) }}
+      </div>
+      <div data-for-rule="after_solve">
+        <label>Попереднє завдання
+          <select name="prerequisite_task_id"><option value="">Виберіть завдання</option>{% for t in tasks if not editing or t.task_id != editing.task_id %}<option value="{{ t.task_id }}" {% if task_values.get('prerequisite_task_id', editing.prerequisite_task_id if editing else '') == t.task_id %}selected{% endif %}>{{ t.title }}</option>{% endfor %}</select>
+        </label>
+      </div>
+    </fieldset>
+    <fieldset class="org-fieldset"><legend>Бали за завдання</legend>
+      <p class="muted">Першому учаснику нараховується не менше балів, ніж другому. Мінімум не може перевищувати бали другого.</p>
+      <div class="org-scores">
+        {% for key, label in [('first_points','Першому'), ('base_points','Другому'), ('decay','Зменшення за кожного наступного'), ('floor','Мінімум')] %}
+        <label>{{ label }} <input type="number" name="{{ key }}" min="0" step="1" value="{{ task_values.get(key, scoring[key]) }}" required></label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <div class="actions"><button class="btn" type="submit">{{ 'Зберегти правила' if editing else 'Додати завдання' }}</button></div>
+  </form>
+  {% endif %}{% endif %}
+</section>
 
-{% if draft %}
-<form class="row" method="post" action="/ui/organizer/events/{{ event.event_id }}/tracks"><input type="hidden" name="csrf_token" value="{{ csrf }}">
-<label>Новий напрям <input name="title" maxlength="200" required></label><button>Додати напрям</button></form>
-{% if tracks %}<h3>{{ 'Редагування завдання' if editing else 'Нове завдання' }}</h3>
-<form id="task-form" class="stack" method="post" action="/ui/organizer/events/{{ event.event_id }}/tasks"><input type="hidden" name="csrf_token" value="{{ csrf }}">
-{% if editing %}<input type="hidden" name="task_id" value="{{ editing.task_id }}">
-<p>Для заміни правил введіть еталонну відповідь знову: попередня не зберігається відкритим текстом. <a href="/ui/organizer/events/{{ event.event_id }}#task-form">Перейти до створення завдання</a></p>{% endif %}
-<label>Напрям <select name="track_id">{% for track in tracks %}<option value="{{ track.track_id }}" {{ 'selected' if editing and editing.track_id == track.track_id }}>{{ track.title }}</option>{% endfor %}</select></label>
-<label>Назва <input name="title" maxlength="200" required value="{{ editing.title if editing }}"></label>
-<label>Умова <textarea name="statement" rows="4">{{ editing.statement if editing }}</textarea></label>
-<label>Тип перевірки <select name="checker_type">{% for c in module.checker_types %}<option value="{{ c }}" {{ 'selected' if editing and editing.checker_type == c }}>{{ c }}</option>{% endfor %}</select></label>
-<input type="hidden" name="checker_version" value="{{ module.checker_version }}">
-{% for key, spec in module.config_schema.properties.items() %}
-<label>{{ 'Еталонна відповідь (зберігається лише як HMAC)' if key == 'expected_answer' else key }}
-<input name="{{ key }}" type="{{ 'password' if spec.writeOnly else 'text' }}" autocomplete="off" {% if key in module.config_schema.required %}required{% endif %} {% if spec.minLength is defined %}minlength="{{ spec.minLength }}"{% endif %}>
-{{ spec.description }}</label>
-{% endfor %}
-<label>Відкриття <select name="unlock_rule">{% for rule, label in [('at_start','зі старту'), ('at_time','за часом'), ('after_solve','після розв’язання попереднього')] %}<option value="{{ rule }}" {{ 'selected' if editing and editing.unlock_rule.value == rule }}>{{ label }}</option>{% endfor %}</select></label>
-{{ local_time('opens_at', 'Час відкриття', editing.opens_at if editing else none) }}
-<label>Попереднє завдання <select name="prerequisite_task_id"><option value="">—</option>{% for t in tasks if not editing or t.task_id != editing.task_id %}<option value="{{ t.task_id }}" {{ 'selected' if editing and t.task_id == editing.prerequisite_task_id }}>{{ t.title }}</option>{% endfor %}</select></label>
-<fieldset><legend>Бали за завдання</legend>
-{% for key, label in [('first_points','Першому'), ('base_points','Другому'), ('decay','Зменшення за кожного наступного'), ('floor','Мінімум')] %}
-<label>{{ label }} <input type="number" name="{{ key }}" min="0" step="1" value="{{ scoring[key] }}" required></label>
-{% endfor %}</fieldset>
-<button>{{ 'Зберегти правила' if editing else 'Додати завдання' }}</button></form>{% endif %}
+<section class="panel org-section" id="materials">
+  {{ section_head('03', 'Матеріали', 'Учасники бачать лише готові файли у відкритих для них завданнях.') }}
+  {% for t in tasks %}
+  <div class="org-track" id="files-{{ t.task_id }}">
+    <h3>{{ t.title }}</h3>
+    <ul class="org-files">
+      {% for a, status in attachments[t.task_id] %}
+      <li><div><strong>{{ a.file_name }}</strong> <small>{{ a.size_bytes|size }}</small></div>
+        <span class="badge" data-status="{{ status.value }}">{{ {'ready':'Готовий', 'staged':'Записується', 'failed':'Помилка запису'}[status.value] }}</span>
+        {% if status.value == 'ready' %}
+        <form method="post" action="/ui/tasks/{{ t.task_id }}/attachments/{{ a.attachment_id }}/download">{{ csrf_field() }}<button class="btn quiet" type="submit" aria-label="Завантажити файл {{ a.file_name }}">Завантажити</button></form>
+        {% endif %}
+      </li>
+      {% else %}<li class="muted">До цього завдання ще не додано файлів.</li>{% endfor %}
+    </ul>
+    {% if draft %}
+    <form id="{{ 'attachment-form' if loop.first else 'attachment-form-' ~ t.task_id }}" class="org-inline-form" method="post" enctype="multipart/form-data" action="/ui/organizer/tasks/{{ t.task_id }}/attachments">
+      {{ csrf_field() }}
+      <label>Файл до завдання «{{ t.title }}» <input type="file" name="file" required></label>
+      <button class="btn secondary" type="submit">Додати файл</button>
+    </form>
+    {% endif %}
+  </div>
+  {% else %}<p class="empty">Поки немає завдань із матеріалами.{% if draft %} <a href="#tracks">Спочатку додайте завдання.</a>{% endif %}</p>{% endfor %}
+</section>
 
-<form method="post" action="/ui/organizer/events/{{ event.event_id }}/publish"><input type="hidden" name="csrf_token" value="{{ csrf }}">
-<p>Публікація перевіряє вікно, часи відкриття, перевірки, вкладення та цикли передумов і фіксує правила.</p>
-<button>Опублікувати</button></form>
-{% endif %}{% endif %}
+<section class="panel org-section" id="publication">
+  {{ section_head('04', 'Публікація', 'Перевірте вміст і розклад перед відкриттям події для учасників.') }}
+  <p class="org-event-counts"><span>Напрямів <b>{{ tracks|length }}</b></span><span>Завдань <b>{{ tasks|length }}</b></span><span>Файлів <b>{{ file_count }}</b></span></p>
+  {% if draft %}
+  <p>Під час публікації сервер перевірить час відкриття завдань, перевірки модуля, незавершені вкладення та цикли передумов. Після цього розклад і правила нарахування балів будуть зафіксовані.</p>
+  <form method="post" action="{{ studio }}/publish">{{ csrf_field() }}<button class="btn" type="submit">Опублікувати подію</button></form>
+  {% else %}
+  <p class="note">Подію опубліковано. Зафіксована версія правил: <strong>{{ event.config_version }}</strong>.</p>
+  <a class="btn secondary" href="/ui/events/{{ event.event_id }}">До сторінки події</a>
+  {% endif %}
+</section>
+{% endif %}
 {% endblock %}

@@ -5,13 +5,12 @@ import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
-from pathlib import Path
 from typing import Protocol
 
 from fastapi import APIRouter, Depends, FastAPI, Header, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
-from fastapi.templating import Jinja2Templates
+from competition_engine.ui import mount_ui_assets, ui_templates
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from competition_engine.config import Settings, get_settings
@@ -26,7 +25,6 @@ from competition_engine.contracts.models import (
     SubmissionCreate,
     SubmissionReceipt,
     SubmissionView,
-    format_utc_z,
 )
 from competition_engine.contracts.async_ports import (
     AuditWriterPort,
@@ -156,7 +154,7 @@ def create_intake_app(
     )
 
     resolver = session_resolver or FixtureSessionResolver()
-    templates = Jinja2Templates(directory=Path(__file__).resolve().parents[2] / "templates" / "intake")
+    templates = ui_templates('intake')
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -173,6 +171,7 @@ def create_intake_app(
         version="0.2.1",
         lifespan=lifespan,
     )
+    mount_ui_assets(app)
     app.state.db = db
     app.state.submission_service = service
     app.state.ingress_tracker = tracker
@@ -322,17 +321,16 @@ def create_intake_app(
         status = 200
         try:
             user = await get_current_user(request)
+            context["viewer"] = user
             my_subs = await service.list_my_submissions(
                 event_id=event_id, viewer_id=user.user_id, reference_task_id=task_id,
             )
-            context.update(viewer=user, items=my_subs.model_dump(mode="json")["items"],
-                           rendered_at=format_utc_z(datetime.now(timezone.utc)))
+            context["items"] = my_subs.items
         except CompetitionError as exc:
-            if not integrated:
-                raise
             status = exc.status_code
             context["error"] = {
-                ReasonCode.UNAUTHENTICATED: "Сесія завершилася. Увійдіть у каталог, щоб прочитати історію.",
+                ReasonCode.UNAUTHENTICATED: ("Увійдіть у каталог, щоб прочитати історію." if integrated
+                                             else "Для перегляду історії потрібна сесія учасника."),
                 ReasonCode.FORBIDDEN: "Історія доступна лише учасникам цього змагання.",
                 ReasonCode.NOT_FOUND: "Подію або завдання не знайдено.",
             }.get(exc.reason_code, "Не вдалося прочитати історію. Спробуйте оновити сторінку.")
@@ -359,6 +357,15 @@ def create_intake_app(
             request_id=request_id,
         )
 
+    async def read_event_monitor(event_id: str, owner_id: str) -> EventMonitor:
+        monitor = await service.get_event_monitor(event_id=event_id, owner_id=owner_id)
+        PENDING_SUBMISSIONS.labels(event_id=event_id).set(monitor.pending_count)
+        age = 0.0
+        if monitor.oldest_pending_at is not None:
+            age = max(0.0, (datetime.now(timezone.utc) - monitor.oldest_pending_at).total_seconds())
+        OLDEST_PENDING_SECONDS.labels(event_id=event_id).set(age)
+        return monitor
+
     @app.get(
         "/events/{event_id}/monitor",
         operation_id="get_event_monitor",
@@ -369,14 +376,30 @@ def create_intake_app(
         event_id: str,
         organizer: SessionView = Depends(require_organizer),
     ) -> EventMonitor:
-        monitor = await service.get_event_monitor(event_id=event_id, owner_id=organizer.user_id)
-        PENDING_SUBMISSIONS.labels(event_id=event_id).set(monitor.pending_count)
-        if monitor.oldest_pending_at is not None:
-            age = max(0.0, (datetime.now(timezone.utc) - monitor.oldest_pending_at).total_seconds())
-            OLDEST_PENDING_SECONDS.labels(event_id=event_id).set(age)
-        else:
-            OLDEST_PENDING_SECONDS.labels(event_id=event_id).set(0.0)
-        return monitor
+        return await read_event_monitor(event_id, organizer.user_id)
+
+    @app.get("/events/{event_id}/monitor/view", response_class=HTMLResponse, include_in_schema=False)
+    async def render_event_monitor_page(event_id: str, request: Request) -> HTMLResponse:
+        integrated = cfg.deployment_profile == "integrated"
+        context = {"integrated": integrated, "event_id": event_id}
+        status = 200
+        try:
+            viewer = await get_current_user(request)
+            context["viewer"] = viewer
+            organizer = await require_organizer(viewer)
+            context["monitor"] = await read_event_monitor(event_id, organizer.user_id)
+        except CompetitionError as exc:
+            status = exc.status_code
+            context["error"] = {
+                ReasonCode.UNAUTHENTICATED: ("Увійдіть у каталог як організатор, щоб відкрити монітор." if integrated
+                                             else "Для перегляду монітора потрібна сесія організатора."),
+                ReasonCode.FORBIDDEN: "Монітор доступний лише організатору цієї події.",
+                ReasonCode.NOT_FOUND: "Подію не знайдено.",
+            }.get(exc.reason_code, "Не вдалося прочитати стан черги. Спробуйте оновити сторінку.")
+        return templates.TemplateResponse(
+            request=request, name="event_monitor.html", context=context, status_code=status,
+            headers={"Cache-Control": "no-store"},
+        )
 
     @app.get(
         "/health/live",

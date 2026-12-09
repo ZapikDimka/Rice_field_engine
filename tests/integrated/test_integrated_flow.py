@@ -236,8 +236,17 @@ def test_competition_through_gateway():
     monitor = organizer.get(f'/events/{event_id}/monitor')
     assert monitor.status_code == 200, monitor.text
     assert (monitor.json()['pending_count'], monitor.json()['processing_error_count']) == (0, 0)
+    monitor_page = organizer.get(f'/events/{event_id}/monitor/view')
+    assert monitor_page.status_code == 200 and monitor_page.headers['cache-control'] == 'no-store'
+    assert 'id="pending-count">0</strong>' in monitor_page.text
+    assert 'id="processing-error-count">0</strong>' in monitor_page.text
+    snapshot_at = monitor.json()['latest_snapshot_at'].replace('Z', '+00:00')
+    assert f'id="latest-snapshot"><time datetime="{snapshot_at}"' in monitor_page.text
     leaderboard_html = u4.get(f'/events/{event_id}/leaderboard/view')
     assert leaderboard_html.status_code == 200 and f'href="/ui/events/{event_id}"' in leaderboard_html.text
+    assert 'Фінальний' in leaderboard_html.text
+    for row in final['rows']:
+        assert row['display_name'] in leaderboard_html.text and row['entry_id'] not in leaderboard_html.text
     assert 'competition_submissions_received_total' in organizer.get('/metrics').text
     assert 'competition_snapshot_cache_hits_total' in organizer.get('/metrics/leaderboard').json()
     assert Person.nodes == {'A', 'B'}

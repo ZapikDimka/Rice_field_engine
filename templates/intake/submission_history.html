@@ -1,73 +1,61 @@
-<!DOCTYPE html>
-<html lang="uk">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Мої подання — {{ event_id }}</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; margin: 2rem auto; max-width: 960px; padding: 0 1rem; color: #111827; }
-    h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
-    .meta { color: #4b5563; font-size: 0.9rem; margin-bottom: 1.5rem; }
-    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
-    th, td { border: 1px solid #e5e7eb; padding: 0.65rem 0.8rem; text-align: left; font-size: 0.92rem; }
-    th { background-color: #f9fafb; font-weight: 600; }
-    .badge { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 9999px; font-size: 0.8rem; font-weight: 600; }
-    .status-pending { background: #fef3c7; color: #92400e; }
-    .status-correct { background: #d1fae5; color: #065f46; }
-    .status-already_solved { background: #dbeafe; color: #1e40af; }
-    .status-incorrect { background: #fee2e2; color: #991b1b; }
-    .status-processing_error { background: #f3e8ff; color: #6b21a8; }
-    tr:target { outline: 3px solid #1565c0; background: #eff6ff; }
-    .selected-receipt { display: none; } tr:target .selected-receipt { display: block; }
-    .empty { padding: 1.5rem; background: #f9fafb; border: 1px dashed #d1d5db; text-align: center; color: #6b7280; }
-  </style>
-</head>
-<body>
-  {% if integrated %}<nav>
-    <a href="/ui">Каталог</a> · <a id="history-event" href="/ui/events/{{ event_id }}">Подія</a>
-    · <a id="history-task" href="/ui/tasks/{{ task_id|urlencode }}">До завдання</a>
-    · <a id="history-leaderboard" href="/events/{{ event_id }}/leaderboard/view">Рейтинг</a>
-  </nav>{% endif %}
-  <h1>Історія подань · Подія {{ event_id }}</h1>
-  {% if error %}<p role="alert">{{ error }}</p>{% else %}
-  <div class="meta">
-    Учасник: <strong>{{ viewer.public_name }}</strong> ({{ viewer.user_id }}) · Час відображення: {{ rendered_at }}
+{% extends "ui_shell.html" %}
+{% set ui_area = "history" %}
+{% block title %}Історія подань · {{ event_id }}{% endblock %}
+{% block main %}
+{% if integrated %}
+<nav class="breadcrumbs" aria-label="Навігаційний шлях">
+  <a href="/ui">Каталог</a><span aria-hidden="true">/</span>
+  <a id="history-event" href="/ui/events/{{ event_id|urlencode }}">Подія {{ event_id }}</a><span aria-hidden="true">/</span>
+  <span aria-current="page">Історія подань</span>
+</nav>
+{% endif %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Квитанції · {{ event_id }}</p>
+    <h1>Історія подань</h1>
+    <p class="lead">Ваші спроби та спроби вашої команди в цій події.</p>
   </div>
-  <p>Оновіть сторінку (F5), щоб побачити результат перевірки. Повторно надсилати прапор не потрібно.</p>
-  {% set statuses = {'pending': 'Прийнято до перевірки', 'incorrect': 'Неправильна відповідь',
-                     'correct': 'Правильно', 'already_solved': 'Уже зараховано',
-                     'processing_error': 'Помилка перевірки — зверніться до організатора'} %}
-
-  {% if items %}
-  <table>
-    <thead>
-      <tr>
-        <th>Квитанція (ID)</th>
-        <th>Завдання</th>
-        <th>Учасник заліку</th>
-        <th>Автор</th>
-        <th>Час приймання (UTC)</th>
-        <th>Стан</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for item in items %}
-      <tr id="receipt-{{ item.id }}">
-        <td><strong class="selected-receipt">Вибрана квитанція</strong><a href="#receipt-{{ item.id }}"><code>{{ item.id }}</code></a></td>
-        <td>{% if integrated %}<a href="/ui/tasks/{{ item.task_id|urlencode }}">{{ item.task_id }}</a>{% else %}{{ item.task_id }}{% endif %}</td>
-        <td>{{ item.entry_id }}</td>
-        <td>{{ item.author_id }}</td>
-        <td>{{ item.received_at }}</td>
-        <td>
-          <span class="badge status-{{ item.status }}">{{ statuses[item.status] }}</span>
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  {% else %}
-  <div class="empty">Подань для цієї події ще немає. Оновіть сторінку (F5) після надсилання відповіді.</div>
+  {% if integrated and not error %}
+  <div class="actions">
+    <a class="btn secondary" id="history-task" href="/ui/tasks/{{ task_id|urlencode }}">До завдання</a>
+    <a class="btn quiet" id="history-leaderboard" href="/events/{{ event_id|urlencode }}/leaderboard/view">Рейтинг події</a>
+  </div>
   {% endif %}
-  {% endif %}
-</body>
-</html>
+</header>
+{% if error %}
+  <section class="panel error" role="alert"><h2>Не вдалося відкрити історію</h2><p>{{ error }}</p>
+    {% if integrated and not viewer %}<a class="btn secondary" href="/ui/login">Увійти до каталогу</a>{% endif %}
+  </section>
+{% else %}
+  <section class="panel" aria-labelledby="history-heading">
+    <div class="panel-head">
+      <div><p class="eyebrow">{{ viewer.public_name }}</p><h2 id="history-heading">Квитанції <span class="badge">{{ items|length }}</span></h2></div>
+      <a class="btn secondary" href="?task_id={{ task_id|urlencode }}">Оновити історію</a>
+    </div>
+    {% if items %}
+      {% set statuses = {'pending': 'Прийнято до перевірки', 'incorrect': 'Неправильна відповідь',
+                         'correct': 'Правильно', 'already_solved': 'Уже зараховано',
+                         'processing_error': 'Помилка перевірки — зверніться до організатора'} %}
+      <div class="scroll" role="region" aria-label="Таблиця квитанцій" tabindex="0">
+        <table aria-labelledby="history-heading">
+          <thead><tr><th scope="col">Квитанція</th><th scope="col">Стан</th><th scope="col">Завдання</th><th scope="col">Автор / заліковий запис</th><th scope="col">Час приймання</th></tr></thead>
+          <tbody>{% for item in items %}
+            <tr id="receipt-{{ item.id }}" tabindex="-1">
+              <th scope="row"><strong class="selected-receipt">Вибрана квитанція</strong><a href="#receipt-{{ item.id }}"><code>{{ item.id }}</code></a></th>
+              <td><span class="badge status-{{ item.status.value }}">{{ statuses[item.status.value] }}</span></td>
+              <td>{% if integrated %}<a href="/ui/tasks/{{ item.task_id|urlencode }}">{{ item.task_id }}</a>{% else %}{{ item.task_id }}{% endif %}</td>
+              <td>{{ item.author_id }}<br><small class="muted">{{ item.entry_id }}</small></td>
+              <td><time datetime="{{ item.received_at.isoformat() }}">{{ item.received_at|utc }}</time>
+                {% if viewer.timezone != 'UTC' %}<br><small class="muted">{{ item.received_at|local(viewer.timezone) }}</small>{% endif %}</td>
+            </tr>
+          {% endfor %}</tbody>
+        </table>
+      </div>
+      <p class="muted">Часовий пояс: {{ viewer.timezone }}. Посилання на номер квитанції виділяє її в історії.</p>
+    {% else %}
+      <div class="empty"><h3>Квитанцій ще немає</h3><p>Після приймання першої відповіді тут з’являться номер і стан перевірки.</p></div>
+    {% endif %}
+  </section>
+  <p class="note">Оновіть сторінку (F5), щоб побачити результат перевірки. Надсилати відповідь повторно не потрібно.</p>
+{% endif %}
+{% endblock %}

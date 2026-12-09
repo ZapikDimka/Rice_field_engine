@@ -1,15 +1,18 @@
-<h2>Подати прапор</h2>
-<form id="submission-form" class="stack" method="post" action="/tasks/{{ detail.card.task_id }}/submissions">
-  <input type="hidden" name="csrf_token" value="{{ csrf }}">
-  <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}">
-  <label>Ваша відповідь <input name="answer" required autocomplete="off" spellcheck="false"></label>
-  <button type="submit" disabled>Подати відповідь</button>
-</form>
-<noscript>Увімкніть JavaScript, щоб надіслати відповідь. Історія та рейтинг доступні без нього.</noscript>
-<p id="submission-result" role="status"></p>
-<a id="new-attempt" hidden href="/ui/tasks/{{ detail.card.task_id }}">Відкрити форму для нової відповіді</a>
+<section id="answer-section" class="panel participant-answer" aria-labelledby="answer-title">
+  <p class="eyebrow">Подання відповіді</p><h2 id="answer-title">Подати прапор</h2>
+  <form id="submission-form" class="stack" method="post" action="/tasks/{{ detail.card.task_id }}/submissions">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}">
+    <label>Ваша відповідь <input name="answer" required autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="answer-hint"></label>
+    <small id="answer-hint" class="muted">Регістр має значення. Пробіли на початку та в кінці відповіді не враховуються.</small>
+    <button class="btn" type="submit" disabled>Подати відповідь</button>
+  </form>
+  <noscript><p class="note">Увімкніть JavaScript, щоб надіслати відповідь. Історія та рейтинг доступні без нього.</p></noscript>
+  <p id="submission-result" role="status" aria-live="polite"></p>
+  <a id="new-attempt" hidden href="/ui/tasks/{{ detail.card.task_id }}">Відкрити форму для нової відповіді</a>
+</section>
 <script>
-(() => {
+document.addEventListener('DOMContentLoaded', () => {
   const form = document.getElementById('submission-form');
   const button = form.querySelector('button');
   const answer = form.elements.answer;
@@ -30,6 +33,7 @@
     event.preventDefault();
     if (button.disabled) return;
     button.disabled = true;
+    form.setAttribute('aria-busy', 'true');
     answer.readOnly = true; // Повтор на цій формі завжди має той самий ключ і вміст.
     result.textContent = 'Надсилаємо відповідь…';
     try {
@@ -56,9 +60,11 @@
       result.textContent = 'Квитанцію не отримано. Перевірте історію або повторіть цю спробу з тим самим ключем.';
       button.textContent = 'Повторити цю спробу';
       button.disabled = false;
+    } finally {
+      form.removeAttribute('aria-busy');
     }
     document.getElementById('new-attempt').hidden = false;
   });
   button.disabled = false;
-})();
+});
 </script>

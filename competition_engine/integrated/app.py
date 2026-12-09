@@ -33,7 +33,7 @@ log = logging.getLogger('competition.integrated')
 
 # Маршрути приймання (intake/api.py) і рейтингу (scoring/runtime.py); решта належить каталогу.
 INTAKE_PATH = re.compile(
-    r'^/(tasks/[^/]+/submissions|submissions(/.*)?|events/[^/]+/(submissions(/.*)?|monitor)|metrics)/?$')
+    r'^/(tasks/[^/]+/submissions|submissions(/.*)?|events/[^/]+/(submissions(/.*)?|monitor(/view)?)|metrics)/?$')
 SCORING_PATH = re.compile(r'^/events/[^/]+/leaderboard(/view)?/?$')
 SCORING_METRICS_PATH = '/metrics/leaderboard'
 

@@ -1,21 +1,64 @@
-<!doctype html>
-<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Рейтинг · {{ event_id }}</title>
-<style>
-:root { color-scheme:light dark; font:100%/1.5 system-ui,sans-serif } body { max-width:54rem; margin:5vh auto; padding:0 1rem } h1 { margin-bottom:0 } p { margin:.4rem 0 1rem } table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums } th,td { text-align:right; padding:.5em; border-bottom:1px solid GrayText } th:nth-child(2),td:nth-child(2) { text-align:left } nav { display:flex; flex-wrap:wrap; gap:1rem; margin-top:1em } .scroll { overflow-x:auto }
-</style></head><body><main>
-{% if integrated %}<a id="leaderboard-event" href="/ui/events/{{ event_id }}">← До події</a>{% endif %}
-<h1>Рейтинг · {{ event_id }}</h1>
-{% if error %}<p role="status">{{ error }}. <a href="?page=1">Перевірити останню версію</a></p>
-{% else %}
-<p><strong>{{ 'Фінальний' if board.final else 'Попередній' }}</strong> · Версія {{ board.version }} · <time datetime="{{ board.built_at.isoformat() }}">{{ board.built_at.strftime('%d.%m.%Y %H:%M:%S UTC') }}</time></p>
-<div class="scroll"><table><thead><tr><th>Місце</th><th>Учасник / команда</th><th>Бали</th><th>First blood</th><th>Розв’язання</th></tr></thead>
-<tbody>{% for row in board.rows %}<tr><td>{{ row.rank }}</td><td>{{ row.display_name }}</td><td>{{ row.points }}</td><td>{{ row.firsts }}</td><td>{{ row.solves }}</td></tr>{% else %}<tr><td colspan="5">На цій сторінці немає учасників.</td></tr>{% endfor %}</tbody></table></div>
-<p>Сторінка {{ board.page }} · Записів у версії: {{ board.total_entries }}</p>
-<nav aria-label="Сторінки рейтингу">
-{% if board.page > 1 %}<a href="?page={{ board.page - 1 }}&amp;version={{ board.version }}">← Попередня</a>{% endif %}
-{% if board.page * board.page_size < board.total_entries %}<a href="?page={{ board.page + 1 }}&amp;version={{ board.version }}">Наступна →</a>{% endif %}
-<a href="?page=1">Остання версія</a></nav>
-<p>F5 перечитує сторінку. Посилання між сторінками зберігають версію; автоматичних запитів немає.</p>
+{% extends "ui_shell.html" %}
+{% set ui_area = "results" %}
+{% block title %}Рейтинг · {{ event_id }}{% endblock %}
+{% block main %}
+{% if integrated %}
+<nav class="breadcrumbs" aria-label="Навігаційний шлях">
+  <a href="/ui">Каталог</a><span aria-hidden="true">/</span>
+  <a id="leaderboard-event" href="/ui/events/{{ event_id|urlencode }}">Подія {{ event_id }}</a><span aria-hidden="true">/</span>
+  <span aria-current="page">Рейтинг</span>
+</nav>
 {% endif %}
-</main></body></html>
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Публічний залік · {{ event_id }}</p>
+    <h1>Рейтинг</h1>
+    <p class="lead">Місця учасників і команд за опублікованим знімком результатів.</p>
+  </div>
+  <div class="actions"><a class="btn" href="?page=1">Перевірити останню версію</a></div>
+</header>
+{% if error %}
+  <section class="panel error" role="alert">
+    <h2>Рейтинг недоступний</h2><p>{{ error }}</p>
+  </section>
+{% else %}
+  <section class="panel" aria-labelledby="snapshot">
+    <div class="panel-head">
+      <h2 id="snapshot">Знімок рейтингу</h2>
+      <span class="badge {{ 'state-finished' if board.final else 'state-live' }}"><i aria-hidden="true"></i>{{ 'Фінальний' if board.final else 'Попередній' }}</span>
+    </div>
+    <div class="metric-grid">
+      <div class="metric"><small>Версія</small><strong>{{ board.version }}</strong></div>
+      <div class="metric"><small>Записів у заліку</small><strong>{{ board.total_entries }}</strong></div>
+    </div>
+    <p class="muted">Опубліковано <time datetime="{{ board.built_at.isoformat() }}">{{ board.built_at|utc }}</time>.</p>
+  </section>
+  <section class="panel" aria-labelledby="standings">
+    <div class="panel-head"><h2 id="standings">Турнірна таблиця</h2><span class="badge">Сторінка {{ board.page }}</span></div>
+    {% if board.rows %}
+      <p>Порядок визначають бали, потім перші розв’язання, потім усі розв’язання. За рівності всіх трьох показників місце спільне.</p>
+      <div class="scroll" role="region" aria-label="Рядки рейтингу" tabindex="0">
+        <table aria-labelledby="standings">
+          <thead><tr><th scope="col">Місце</th><th scope="col">Учасник / команда</th><th scope="col">Бали</th><th scope="col">Перші розв’язання</th><th scope="col">Усього розв’язань</th></tr></thead>
+          <tbody>{% for row in board.rows %}
+            <tr><td>{{ row.rank }}</td><th scope="row">{{ row.display_name }}</th><td><strong>{{ row.points }}</strong></td><td>{{ row.firsts }}</td><td>{{ row.solves }}</td></tr>
+          {% endfor %}</tbody>
+        </table>
+      </div>
+    {% elif board.total_entries %}
+      <div class="empty"><p>На цій сторінці немає записів.</p><a href="?page=1&amp;version={{ board.version }}">До першої сторінки цієї версії</a></div>
+    {% else %}
+      <div class="empty">У цьому знімку ще немає учасників.</div>
+    {% endif %}
+    {% set pages = (board.total_entries + board.page_size - 1) // board.page_size %}
+    {% if board.rows and pages > 1 %}
+      <nav class="actions" aria-label="Сторінки рейтингу">
+        {% if board.page > 1 %}<a class="btn secondary" rel="prev" href="?page={{ board.page - 1 }}&amp;version={{ board.version }}">← Попередня</a>{% endif %}
+        <span>Сторінка {{ board.page }} з {{ pages }}</span>
+        {% if board.page < pages %}<a class="btn secondary" rel="next" href="?page={{ board.page + 1 }}&amp;version={{ board.version }}">Наступна →</a>{% endif %}
+      </nav>
+    {% endif %}
+  </section>
+  <p class="note">Перехід між сторінками зберігає версію знімка. F5 перечитує відкриту сторінку; нові результати не підвантажуються автоматично.</p>
+{% endif %}
+{% endblock %}

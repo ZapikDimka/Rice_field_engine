@@ -26,6 +26,7 @@ const burstUsers = integer('BURST_USERS', Math.min(16, users.length));
 const faults = __ENV.FAULTS || 'both';
 const workerAt = integer('WORKER_AT', Math.max(12, seconds - 58));
 const apiAt = integer('API_AT', Math.max(34, seconds - 36));
+const faultWindow = integer('FAULT_WINDOW_S'); // єдине значення від драйвера: зупинка + запас відновлення
 if (!['both', 'worker', 'api', 'none'].includes(faults) || users.length < 6 || burstUsers < 2 ||
     burstUsers > users.length || new Set(users.map((u) => u.entry_id)).size !== users.length ||
     files.some((f) => !f || !/^[a-f0-9]{64}$/.test(f.sha256))) throw new Error('Непридатна фікстура або профіль');
@@ -102,8 +103,7 @@ function ensure(ok, reason) {
 function phase(start, end) {
     const first = exec.scenario.startTime;
     for (const [key, at] of windows) {
-        // 8 с зупинки + 5 с запасу на відновлення; інтервал запиту, не лише час відповіді.
-        if (start < first + (at + 13) * 1000 && end >= first + at * 1000) return key;
+        if (start < first + (at + faultWindow) * 1000 && end >= first + at * 1000) return key;
     }
     return end < first + baselineEnd * 1000 || !windows.length ? 'baseline' : 'healthy';
 }

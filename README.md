@@ -2,6 +2,15 @@
 
 **Повний проєкт:** `compose.integrated.yaml` запускає каталог, два вузли приймання, worker, рейтинг та приватне файлове сховище за одним Nginx. [Запуск і демовхід](docs/integrated.md). Автономні профілі `catalog`, `intake` і `scoring` призначені для окремих експериментів, а не для запуску всього змагання.
 
+**Відкрити фронтенд на Windows** (з кореня проєкту, запущений Docker Desktop):
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/start_frontend.ps1
+Start-Process 'http://127.0.0.1:18780/ui'
+```
+
+Каталог і рейтинг доступні без входу. Демовхід: `u1`–`u4` — учасники, `org` — організатор; локальний пароль у `.runtime/frontend/compose.env` (`DEMO_PASSWORD`). Скрипт не змінює вашу `.env`. [Сторінки, сценарії та зупинка демо](docs/integrated.md#браузерний-інтерфейс).
+
 **Один навантажувальний тест усього стенда** (PowerShell, Docker Desktop):
 
 ```powershell

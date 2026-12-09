@@ -21,6 +21,8 @@ from integrated_report import render
 
 COMPOSE_FILE = 'compose.integrated.yaml'
 SERVICES = ('gateway', 'api-a', 'api-b', 'worker', 'publisher', 'postgres', 'redis', 'files')
+FAULT_HOLD_S = 8
+RECOVERY_GRACE_S = 10
 
 
 def dump(path, value):
@@ -69,7 +71,8 @@ class Experiment:
         self.offsets = {'worker': max(12, args.seconds-58), 'api-b': max(34, args.seconds-36)}
         self.report = {'run_id':self.name,'project':self.project,'profile':'integrated', 'rate':args.rate,
                        'seconds':args.seconds,'participants':args.users,'burst_users':args.burst,
-                       'fault_mode':args.faults,'faults':{},'passed':False}
+                       'fault_mode':args.faults,'fault_hold_s':FAULT_HOLD_S,
+                       'recovery_grace_s':RECOVERY_GRACE_S,'faults':{},'passed':False}
         self.ids = {}
         self.disposable = []
         self.samples = []
@@ -144,7 +147,7 @@ class Experiment:
                 record['surviving_ingress'] = command(['docker','exec',self.ids['observer'],'python','-c',code])
                 if self.args.api_kill:
                     record['before_restart'] = self.b_runs()
-            self.stop.wait(max(0, target+8-time.time()))
+            self.stop.wait(max(0, target+FAULT_HOLD_S-time.time()))
         finally:
             record['restart_requested'] = time.time()
             command(['docker','start',cid])
@@ -190,7 +193,8 @@ class Experiment:
         args=self.args
         k6=['docker','exec']
         for k,v in {'MIX_RATE':args.rate,'MIX_SECONDS':args.seconds,'BURST_USERS':args.burst,'FAULTS':args.faults,
-                    'WORKER_AT':self.offsets['worker'],'API_AT':self.offsets['api-b']}.items():
+                    'WORKER_AT':self.offsets['worker'],'API_AT':self.offsets['api-b'],
+                    'FAULT_WINDOW_S':FAULT_HOLD_S + RECOVERY_GRACE_S}.items():
             k6 += ['-e', f'{k}={v}']
         k6 += [self.ids['k6'],'k6','run','--quiet','--log-format','raw','--log-output','stdout','/load/integrated.js']
         receipts, calls, first, metrics = set(), 0, None, None
@@ -284,8 +288,10 @@ class Experiment:
             (not w or (w['max_pending_offline']>0 and w['drain_observed_s'] is not None)) and
             (not api or api.get('surviving_ingress')=='A'))
         if self.report['faults']:
-            self.report['k6_guard_respected'] = all(f['restarted'] <= self.report['mix_start']+self.offsets[s]+13
-                                                     for s,f in faults.items())
+            self.report['k6_guard_respected'] = all(
+                f['restarted'] <= self.report['mix_start'] + self.offsets[s] + FAULT_HOLD_S + RECOVERY_GRACE_S
+                and f['restarted'] - f['restart_requested'] <= RECOVERY_GRACE_S
+                for s,f in faults.items())
             self.report['passed'] &= self.report['k6_guard_respected']
         if self.args.api_kill:
             old = {k for k,v in api['before_kill'].items() if v['status']=='accepting'}

@@ -1,30 +1,99 @@
-{% extends "base.html" %}{% block title %}{{ detail.card.title }}{% endblock %}
+{% extends "base.html" %}
+{% from "ui_parts.html" import state_badge, mode_label %}
+{% block title %}{{ detail.card.title }} · {{ event.title }}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/assets/ui/participant.css">{% endblock %}
 {% block main %}
 {% set zone = user.timezone %}
-<nav><a id="task-event" href="/ui/events/{{ event.event_id }}">← {{ event.title }}</a>
-{% if integrated and not admin %} · <a id="submission-history" href="/events/{{ event.event_id }}/submissions/history?task_id={{ detail.card.task_id|urlencode }}">Мої подання та стан квитанцій</a>{% endif %}
-{% if integrated and event.state.value in ('live', 'finalizing', 'finished') %} · <a id="task-leaderboard" href="/events/{{ event.event_id }}/leaderboard/view">Рейтинг</a>{% endif %}</nav>
-<h1>{{ detail.card.title }}{% if admin %} <span class="tag">попередній перегляд організатора</span>{% endif %}</h1>
-<p>Розв’язань: {{ detail.card.unique_solves }} · Поточна вартість: {% if detail.card.unique_solves == 0 %}перший отримає {{ scoring.first_points }}{% elif detail.card.unique_solves == 1 %}наступний отримає {{ scoring.base_points }}{% else %}{{ detail.card.ordinary_value }}{% endif %}
-{% if detail.is_solved %} · <strong class="open">Уже зараховано вашій команді</strong>{% endif %}</p>
-{% if detail.card.access_status == AccessStatus.LOCKED %}
-<p class="note">Завдання ще закрите.
-{% if event.state.value == 'scheduled' %}Відкриється після старту: {{ event.start_at|local(zone) }} ({{ event.start_at|utc }}).
-{% elif detail.card.unlock_rule.value == 'at_time' %}Відкриється {{ detail.card.opens_at|local(zone) }} ({{ detail.card.opens_at|utc }}).
-{% elif detail.card.unlock_rule.value == 'after_solve' %}Потрібно спершу розв’язати «{{ prerequisite }}».{% endif %}</p>
-{% else %}
-<h2>Умова</h2><pre>{{ detail.statement }}</pre>
-<p class="muted">Перевірка exact_flag_v1: регістр має значення, пробіли й переведення рядка на краях ігноруються.</p>
-<h2>Файли</h2>
-{% for a in detail.attachments %}<form class="row" method="post" action="/ui/tasks/{{ detail.card.task_id }}/attachments/{{ a.attachment_id }}/download">
-<input type="hidden" name="csrf_token" value="{{ csrf }}"><span>{{ a.file_name }} · {{ a.size_bytes|size }}</span><button>Отримати посилання (5 хв)</button></form>
-{% else %}<p>Файлів немає.</p>{% endfor %}
-{% if idempotency_key %}{% include "submission_form.html" %}
-{% elif integrated and not admin %}<p class="note">Приймання відповідей завершено. Квитанції та результати залишаються в історії подань.</p>{% endif %}
-{% endif %}
-{% if admin %}<h2>Налаштування (бачить лише власник)</h2>
-<p>{{ admin.checker_type }} v{{ admin.checker_version }} · відкриття: {{ admin.unlock_rule.value }} ·
-бали {{ admin.scoring_config.first_points }}/{{ admin.scoring_config.base_points }}/{{ admin.scoring_config.decay }}/{{ admin.scoring_config.floor }} · еталон зберігається лише як HMAC</p>
-{% for a, status in owner_attachments %}<p>{{ a.file_name }} · {{ a.size_bytes|size }} · <span class="tag">{{ status.value }}</span></p>{% endfor %}
-{% endif %}
+{% set card = detail.card %}
+{% set locked = card.access_status == AccessStatus.LOCKED %}
+{% set ended = event.state.value in ('finalizing', 'finished') %}
+{% set points = scoring.first_points if card.unique_solves == 0 else scoring.base_points if card.unique_solves == 1 else card.ordinary_value %}
+<nav class="breadcrumbs" aria-label="Навігаційний шлях">
+  <a href="/ui">Каталог подій</a><span aria-hidden="true">/</span>
+  <a id="task-event" href="/ui/events/{{ event.event_id }}">{{ event.title }}</a><span aria-hidden="true">/</span><span aria-current="page">Завдання</span>
+</nav>
+<header class="page-head participant-head">
+  <p class="eyebrow">{{ event.module_key|upper }} <span aria-hidden="true">/</span> Напрям «{{ track }}»</p>
+  <h1>{{ card.title }}</h1>
+  <div class="row">{{ state_badge(event.state.value) }} <span class="badge">{{ mode_label(event.mode.value) }}</span>
+    {% if admin %}<span class="badge">Перегляд власника</span>
+    {% elif detail.is_solved %}<span class="participant-state done">Зараховано {{ 'команді' if event.mode.value == 'team' else 'вам' }}</span>
+    {% elif locked %}<span class="participant-state locked">Заблоковано</span>{% else %}<span class="participant-state">Відкрито</span>{% endif %}
+  </div>
+</header>
+
+<div class="participant-layout">
+  <div class="participant-column">
+    {% if locked %}
+    <section class="panel" aria-labelledby="access-title">
+      <p class="eyebrow">Доступ до умови</p><h2 id="access-title">Завдання заблоковано</h2>
+      {% if event.state.value == 'scheduled' %}<p>Подія ще не почалася. Старт: {{ event.start_at|local(zone) }} ({{ event.start_at|utc }}).</p>{% endif %}
+      {% if card.unlock_rule.value == 'at_time' %}<p>Завдання відкриється за розкладом: {{ card.opens_at|local(zone) }} ({{ card.opens_at|utc }}).</p>
+      {% elif card.unlock_rule.value == 'after_solve' %}<p>Передумова: спочатку потрібно розв’язати <a href="/ui/tasks/{{ card.prerequisite_task_id }}">«{{ prerequisite }}»</a>.</p>{% endif %}
+      <p class="muted">Умова й файли недоступні, доки діє обмеження.</p>
+      <a class="btn secondary" href="/ui/events/{{ event.event_id }}#tasks">Повернутися до завдань</a>
+    </section>
+    {% else %}
+    <article class="panel participant-statement" aria-labelledby="statement-title">
+      <div class="panel-head"><div><p class="eyebrow">Матеріали завдання</p><h2 id="statement-title">Умова</h2></div></div>
+      {% if detail.statement %}<div class="participant-prose">{{ detail.statement }}</div>{% else %}<p class="empty">Організатор не додав тексту умови.</p>{% endif %}
+    </article>
+    <section class="panel" aria-labelledby="files-title">
+      <div class="panel-head"><h2 id="files-title">Файли</h2><span class="badge">{{ detail.attachments|length }}</span></div>
+      {% for file in detail.attachments %}
+      <div class="participant-file">
+        <div><strong>{{ file.file_name }}</strong><small>{{ file.size_bytes|size }}</small></div>
+        {% if admin or not ended %}
+        <form method="post" action="/ui/tasks/{{ card.task_id }}/attachments/{{ file.attachment_id }}/download">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}">
+          <button class="btn secondary" type="submit" aria-label="Завантажити файл {{ file.file_name }}">Завантажити</button>
+        </form>
+        {% endif %}
+      </div>
+      {% else %}<p class="empty">До завдання не додано файлів для завантаження.</p>{% endfor %}
+      {% if detail.attachments %}<p class="muted">{% if ended and not admin %}Після завершення події нові посилання не видаються.{% else %}Кнопка відкриє тимчасове посилання на файл.{% if not admin %} Посилання діє не довше, ніж триває подія.{% endif %}{% endif %}</p>{% endif %}
+    </section>
+    {% if idempotency_key %}
+      {% include "submission_form.html" %}
+    {% elif not admin %}
+    <section class="panel"><h2>Подання відповіді</h2><p>{% if ended %}Приймання відповідей завершено.{% if integrated %} Квитанції та результати залишаються в історії подань.{% endif %}
+      {% else %}У цьому профілі доступний каталог завдань без приймання відповідей.{% endif %}</p></section>
+    {% endif %}
+    {% endif %}
+    {% if admin %}
+    <section class="panel" aria-labelledby="preview-title"><p class="eyebrow">Лише для власника</p><h2 id="preview-title">Налаштування завдання</h2>
+      <dl class="participant-facts">
+        <div><dt>Перевірка</dt><dd><code>{{ admin.checker_type }}</code>, версія {{ admin.checker_version }}</dd></div>
+        <div><dt>Умова відкриття</dt><dd>{% if admin.unlock_rule.value == 'at_time' %}За розкладом: {{ admin.opens_at|local(zone) }} ({{ admin.opens_at|utc }}){% elif admin.unlock_rule.value == 'after_solve' %}Після розв’язання «{{ prerequisite }}»{% else %}На старті події{% endif %}</dd></div>
+      </dl>
+      <p class="muted">Еталон відповіді зберігається лише як HMAC. Попередній перегляд не створює спроб.</p>
+      {% for file, status in owner_attachments if status.value != 'ready' %}
+      <div class="participant-file"><strong>{{ file.file_name }}</strong><span class="badge">{{ 'Обробляється' if status.value == 'staged' else 'Помилка завантаження' }}</span></div>
+      {% endfor %}
+      <a class="btn secondary" href="/ui/organizer/events/{{ event.event_id }}">Керувати подією</a>
+    </section>
+    {% endif %}
+  </div>
+
+  <aside class="participant-column" aria-label="Оцінювання й навігація">
+    <section class="panel participant-score" aria-labelledby="score-title">
+      <p class="eyebrow">Оцінювання</p><h2 id="score-title">Вартість завдання</h2>
+      <p class="participant-points"><strong>{{ points }}</strong> <span>балів</span></p>
+      <p>{{ 'За перше розв’язання' if card.unique_solves == 0 else 'За друге розв’язання' if card.unique_solves == 1 else 'Поточна вартість звичайного розв’язання' }}</p>
+      <dl class="participant-facts"><div><dt>Унікальних розв’язань</dt><dd>{{ card.unique_solves }}</dd></div></dl>
+      <details><summary>Як нараховуються бали</summary>
+        <p>За правилами завдання перший отримає {{ scoring.first_points }} б., другий — {{ scoring.base_points }} б. За кожне наступне розв’язання звичайна вартість зменшується на {{ scoring.decay }} б., але не нижче {{ scoring.floor }} б. Бал першого не змінюється.</p>
+      </details>
+    </section>
+    <section class="panel" aria-labelledby="activity-title"><p class="eyebrow">Ця подія</p><h2 id="activity-title">Дії та результати</h2>
+      <p class="muted">Завершення · виключно<br><time datetime="{{ event.end_at.isoformat() }}">{{ event.end_at|local(zone) }}</time><br>{{ event.end_at|utc }}</p>
+      <div class="participant-links">
+        {% if idempotency_key %}<a class="btn" href="#answer-section">До форми відповіді</a>{% endif %}
+        {% if integrated and not admin %}<a id="submission-history" class="btn secondary" href="/events/{{ event.event_id }}/submissions/history?task_id={{ card.task_id|urlencode }}">Мої подання та квитанції</a>{% endif %}
+        {% if integrated and event.state.value in ('live', 'finalizing', 'finished') %}<a id="task-leaderboard" class="btn secondary" href="/events/{{ event.event_id }}/leaderboard/view">Рейтинг події</a>{% endif %}
+        <a href="/ui/events/{{ event.event_id }}#tasks">Усі завдання події</a>
+      </div>
+    </section>
+  </aside>
+</div>
 {% endblock %}

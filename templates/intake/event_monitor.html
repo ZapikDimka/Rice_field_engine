@@ -1,0 +1,47 @@
+{% extends "ui_shell.html" %}
+{% set ui_area = "monitor" %}
+{% block title %}Монітор перевірки · {{ event_id }}{% endblock %}
+{% block main %}
+{% if integrated %}
+<nav class="breadcrumbs" aria-label="Навігаційний шлях">
+  <a href="/ui">Каталог</a><span aria-hidden="true">/</span>
+  {% if monitor %}<a href="/ui/organizer/events/{{ event_id|urlencode }}">Керування подією {{ event_id }}</a><span aria-hidden="true">/</span>{% endif %}
+  <span aria-current="page">Монітор перевірки</span>
+</nav>
+{% endif %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Робоча область організатора · {{ event_id }}</p>
+    <h1>Монітор перевірки</h1>
+    <p class="lead">Черга подань, помилки перевірки та час останнього готового знімка рейтингу.</p>
+  </div>
+</header>
+{% if error %}
+  <section class="panel error" role="alert"><h2>Не вдалося відкрити монітор</h2><p>{{ error }}</p>
+    {% if integrated and not viewer %}<a class="btn secondary" href="/ui/login">Увійти до каталогу</a>{% endif %}
+  </section>
+{% else %}
+  <section class="panel" aria-labelledby="queue-heading">
+    <div class="panel-head"><h2 id="queue-heading">Черга подань</h2><a class="btn secondary" href="/events/{{ event_id|urlencode }}/monitor/view">Оновити стан</a></div>
+    <div class="metric-grid">
+      <div class="metric"><small>Очікують на перевірку</small><strong id="pending-count">{{ monitor.pending_count }}</strong></div>
+      <div class="metric"><small>Помилки обробки</small><strong id="processing-error-count">{{ monitor.processing_error_count }}</strong></div>
+    </div>
+    {% if monitor.processing_error_count %}<p class="note">Ці подання завершилися технічною помилкою, а не неправильною відповіддю.</p>{% endif %}
+  </section>
+  <section class="panel" aria-labelledby="timeline-heading">
+    <div class="panel-head"><h2 id="timeline-heading">Часові позначки</h2><span class="badge">{{ viewer.timezone }}</span></div>
+    <dl>
+      {% for field, label, stamp, empty in [
+        ('oldest-pending', 'Найдавніше подання в черзі', monitor.oldest_pending_at, 'У черзі немає подань.'),
+        ('latest-snapshot', 'Останній готовий знімок рейтингу', monitor.latest_snapshot_at, 'Готових знімків ще немає.' if integrated else 'В автономному профілі приймання знімки рейтингу недоступні.')
+      ] %}
+        <dt>{{ label }}</dt>
+        <dd id="{{ field }}">{% if stamp %}<time datetime="{{ stamp.isoformat() }}">{{ stamp|utc }}</time>{% if viewer.timezone != 'UTC' %} · {{ stamp|local(viewer.timezone) }}{% endif %}{% else %}{{ empty }}{% endif %}</dd>
+      {% endfor %}
+    </dl>
+    {% if integrated and monitor.latest_snapshot_at %}<a class="btn quiet" href="/events/{{ event_id|urlencode }}/leaderboard/view">Переглянути рейтинг</a>{% endif %}
+  </section>
+  <p class="note">Стан на момент відкриття. Натисніть F5 або «Оновити стан», щоб перечитати чергу. Автоматичного опитування немає.</p>
+{% endif %}
+{% endblock %}

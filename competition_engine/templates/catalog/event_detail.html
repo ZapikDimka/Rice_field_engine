@@ -1,48 +1,124 @@
-{% extends "base.html" %}{% block title %}{{ event.title }}{% endblock %}
+{% extends "base.html" %}
+{% from "ui_parts.html" import state_badge, mode_label %}
+{% block title %}{{ event.title }} · Огляд події{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/assets/ui/participant.css">{% endblock %}
 {% block main %}
 {% set zone = user.timezone if user else event.timezone %}
-<h1>{{ event.title }}</h1>
-<p><span class="tag">{{ event.state.value }}</span> <span class="tag">{{ event.mode.value }}</span> <span class="tag">{{ event.module_key }} v{{ event.module_version }}</span>
-{% if integrated and event.state.value in ('live', 'finalizing', 'finished') %} · <a id="event-leaderboard" href="/events/{{ event.event_id }}/leaderboard/view">Рейтинг</a>{% endif %}
-{% if integrated and entry and cards %} · <a id="event-history" href="/events/{{ event.event_id }}/submissions/history?task_id={{ cards[0].task_id|urlencode }}">Мої подання</a>{% endif %}</p>
-<table><tr><th></th><th>Початок (включно)</th><th>Фініш (виключно)</th></tr>
-<tr><td>Ваш час ({{ zone }})</td><td>{{ event.start_at|local(zone) }}</td><td>{{ event.end_at|local(zone) }}</td></tr>
-<tr><td>Час події ({{ event.timezone }})</td><td>{{ event.start_at|local(event.timezone) }}</td><td>{{ event.end_at|local(event.timezone) }}</td></tr>
-<tr><td>UTC</td><td>{{ event.start_at|utc }}</td><td>{{ event.end_at|utc }}</td></tr></table>
-<pre>{{ event.description }}</pre>
-<p class="muted">Бали CTF задаються окремо для кожного завдання. Перший розв’язок має окрему вартість; вартість для решти зменшується з кожним наступним розв’язанням, але не нижче за встановлений мінімум.</p>
+{% set team = event.mode.value == 'team' %}
+<nav class="breadcrumbs" aria-label="Навігаційний шлях"><a href="/ui">Каталог подій</a><span aria-hidden="true">/</span><span aria-current="page">Огляд події</span></nav>
+<header class="page-head participant-head">
+  <p class="eyebrow">Змагання <span aria-hidden="true">/</span> {{ event.module_key|upper }} · версія {{ event.module_version }}</p>
+  <h1>{{ event.title }}</h1>
+  <div class="row">{{ state_badge(event.state.value) }} <span class="badge">{{ mode_label(event.mode.value) }}</span></div>
+  {% if event.description %}<p class="lead participant-prose">{{ event.description }}</p>{% endif %}
+</header>
 
-{% if invite_code %}<p class="note">Команду створено. Код запрошення (показується один раз): <strong><code>{{ invite_code }}</code></strong></p>{% endif %}
+<div class="participant-layout">
+  <section class="panel participation" aria-labelledby="participation-title">
+    <p class="eyebrow">{{ 'Майстерня організатора' if is_owner else 'Участь у події' }}</p>
+    {% if is_owner %}
+      <h2 id="participation-title">Попередній перегляд</h2>
+      <p>Як власник ви бачите всі завдання, навіть закриті для учасників. Реєстрація та подання відповідей у власній події недоступні.</p>
+      <div class="actions"><a class="btn" href="/ui/organizer/events/{{ event.event_id }}">Керувати подією</a><a class="btn secondary" href="#tasks">Переглянути завдання</a></div>
+    {% elif entry %}
+      <h2 id="participation-title">{{ entry.display_name }}</h2>
+      <p>{{ 'Ви в команді. Зараховані розв’язки відкривають завдання для всього складу.' if team else 'Ви зареєстровані. Розв’язки зараховуються у ваш особистий результат.' }}</p>
+      {% if invite_code %}
+      <div class="note"><strong>Команду створено.</strong> Збережіть і передайте код учасникам. Він показується лише один раз.
+        <div class="participant-code"><code>{{ invite_code }}</code></div>
+      </div>
+      {% endif %}
+      <div class="participant-progress">
+        {% if cards %}
+        <label for="entry-progress">{{ 'Прогрес команди' if team else 'Ваш прогрес' }} <strong>{{ solved|length }} з {{ cards|length }}</strong></label>
+        <progress id="entry-progress" value="{{ solved|length }}" max="{{ cards|length }}">{{ solved|length }} з {{ cards|length }}</progress>
+        <small>Доступно для перегляду: {{ open_count }} · усього завдань: {{ cards|length }}</small>
+        {% else %}<p class="muted">У події поки немає завдань.</p>{% endif %}
+      </div>
+      <div class="actions">
+        <a class="btn" href="#tasks">До завдань</a>
+        {% if integrated and cards %}<a id="event-history" class="btn secondary" href="/events/{{ event.event_id }}/submissions/history?task_id={{ cards[0].task_id|urlencode }}">Мої подання</a>{% endif %}
+      </div>
+      {% if registration_open %}
+      <form class="participant-leave row" method="post" action="/ui/events/{{ event.event_id }}/leave">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <small class="muted">До старту можна змінити рішення.</small>
+        <button class="btn quiet" type="submit">Вийти з {{ 'команди' if team else 'події' }}</button>
+      </form>
+      {% endif %}
+    {% elif not user %}
+      <h2 id="participation-title">{{ 'Приєднатися до змагання' if registration_open else 'Кабінет учасника' }}</h2>
+      <p>{% if registration_open %}Увійдіть, щоб {{ 'створити команду або приєднатися за кодом' if team else 'зареєструватися на подію' }} до старту.{% else %}Реєстрацію завершено. Якщо ви зареєстровані, увійдіть, щоб побачити свої завдання й прогрес.{% endif %}</p>
+      <a class="btn" href="/ui/login?event_id={{ event.event_id|urlencode }}">Увійти до кабінету</a>
+    {% elif registration_open %}
+      <h2 id="participation-title">{{ 'Оберіть команду' if team else 'Індивідуальна реєстрація' }}</h2>
+      <p>{{ 'Створіть команду й запросіть інших або скористайтеся кодом від своєї команди.' if team else 'Розв’язуйте завдання самостійно. У рейтингу відображатиметься вказане вами ім’я.' }}</p>
+      {% if team %}
+      <div class="participant-options">
+        <form id="entry-form" class="stack" method="post" action="/ui/events/{{ event.event_id }}/entry">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}"><input type="hidden" name="action" value="create_team">
+          <label>Назва нової команди <input name="display_name" required maxlength="200" placeholder="Назва для рейтингу"></label>
+          <button class="btn" type="submit">Створити команду</button>
+        </form>
+        <form id="entry-join-form" class="stack" method="post" action="/ui/events/{{ event.event_id }}/entry">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}"><input type="hidden" name="action" value="join_team">
+          <label>Код запрошення <input name="invite_code" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Код від команди"></label>
+          <button class="btn secondary" type="submit">Приєднатися за кодом</button>
+        </form>
+      </div>
+      {% else %}
+      <form id="entry-form" class="stack" method="post" action="/ui/events/{{ event.event_id }}/entry">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}"><input type="hidden" name="action" value="individual">
+        <label>Ім’я в рейтингу (необов’язково) <input name="display_name" maxlength="200" placeholder="{{ user.public_name }}" aria-describedby="public-name-hint"></label>
+        <small id="public-name-hint" class="muted">Без змін у рейтингу буде ім’я «{{ user.public_name }}».</small>
+        <button class="btn" type="submit">Зареєструватися</button>
+      </form>
+      {% endif %}
+      <p class="muted">На старті склад учасників фіксується.</p>
+    {% else %}
+      <h2 id="participation-title">Реєстрацію закрито</h2>
+      <p>Ви не зареєстровані у цій події. Після старту склад уже не змінюється; завдання доступні лише її учасникам.</p>
+      <a class="btn secondary" href="/ui">Переглянути інші події</a>
+    {% endif %}
+  </section>
+  <aside class="panel participant-window" aria-labelledby="window-title">
+    <p class="eyebrow">Час події</p><h2 id="window-title">Вікно змагання</h2>
+    <p class="muted">{{ 'Ваш часовий пояс' if user else 'Часовий пояс події' }} · {{ zone }}</p>
+    <dl class="participant-timeline">
+      {% for label, moment in [('Початок · включно', event.start_at), ('Завершення · виключно', event.end_at)] %}
+      <div><dt>{{ label }}</dt><dd><time datetime="{{ moment.isoformat() }}">{{ moment|local(zone) }}</time>
+        {% if zone != event.timezone %}<small>Час події · {{ moment|local(event.timezone) }} ({{ event.timezone }})</small>{% endif %}
+        <small>{{ moment|utc }}</small></dd></div>
+      {% endfor %}
+    </dl>
+    {% if integrated and event.state.value in ('live', 'finalizing', 'finished') %}<a id="event-leaderboard" class="btn secondary" href="/events/{{ event.event_id }}/leaderboard/view">Рейтинг події</a>{% endif %}
+  </aside>
+</div>
 
-{% if user and not is_owner %}<h2>Участь</h2>
-{% if entry %}<p>Ви берете участь як <strong>{{ entry.display_name }}</strong> ({{ entry.kind.value }}).</p>
-{% if registration_open %}<form method="post" action="/ui/events/{{ event.event_id }}/leave"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button>Вийти з {{ 'команди' if entry.kind.value == 'team' else 'події' }}</button></form>{% endif %}
-{% elif registration_open %}
-<form id="entry-form" class="stack" method="post" action="/ui/events/{{ event.event_id }}/entry"><input type="hidden" name="csrf_token" value="{{ csrf }}">
-{% if event.mode.value == 'team' %}
-<label><span><input type="radio" name="action" value="create_team" checked> Створити команду</span></label>
-<label>Назва команди <input name="display_name" maxlength="200"></label>
-<label><span><input type="radio" name="action" value="join_team"> Приєднатися за кодом</span></label>
-<label>Код запрошення <input name="invite_code" autocomplete="off"></label>
-{% else %}<input type="hidden" name="action" value="individual">
-<label>Публічне ім’я в рейтингу (необов’язково) <input name="display_name" maxlength="200" placeholder="{{ user.public_name }}"></label>{% endif %}
-<button>Зареєструватися</button></form>
-<p class="muted">Склад фіксується на старті; до старту можна вийти й змінити команду.</p>
-{% else %}<p>Реєстрацію закрито: склад зафіксовано на старті.</p>{% endif %}{% endif %}
-
-{% if cards is not none %}<h2>Завдання</h2>
-{% for track in tracks %}<h3>{{ track.title }}</h3>
-<div class="scroll"><table><thead><tr><th>Завдання</th><th>Доступ</th><th>Розв’язань</th><th>Поточна вартість</th></tr></thead><tbody>
-{% for c in cards if task_rows[c.task_id].track_id == track.track_id %}<tr>
-<td>{% if c.access_status == AccessStatus.OPEN %}<a href="/ui/tasks/{{ c.task_id }}">{{ c.title }}</a>{% else %}{{ c.title }}{% endif %}</td>
-<td>{% if c.access_status == AccessStatus.OPEN %}<span class="open">відкрито</span>
-{% elif event.state.value == 'scheduled' %}<span class="locked">відкриється після старту {{ event.start_at|local(zone) }}</span>
-{% elif c.unlock_rule.value == 'at_time' %}<span class="locked">відкриється {{ c.opens_at|local(zone) }} ({{ c.opens_at|utc }})</span>
-{% elif c.unlock_rule.value == 'after_solve' %}<span class="locked">після розв’язання «{{ titles.get(c.prerequisite_task_id, c.prerequisite_task_id) }}»</span>
-{% else %}<span class="locked">закрито</span>{% endif %}</td>
-<td>{{ c.unique_solves }}</td><td>{% if c.unique_solves == 0 %}перший отримає {{ task_rows[c.task_id].scoring_config.first_points }}{% elif c.unique_solves == 1 %}наступний отримає {{ task_rows[c.task_id].scoring_config.base_points }}{% else %}{{ c.ordinary_value }}{% endif %}</td></tr>
-{% else %}<tr><td colspan="4">У напрямі немає завдань.</td></tr>{% endfor %}</tbody></table></div>
-{% endfor %}
-{% elif user and not is_owner %}<p class="muted">Каталог завдань доступний зареєстрованим учасникам.</p>{% endif %}
-{% if is_owner %}<p><a href="/ui/organizer/events/{{ event.event_id }}">Редагувати подію</a></p>{% endif %}
+{% if cards is not none %}
+<section id="tasks" class="participant-board" aria-labelledby="tasks-title">
+  <div class="panel-head"><div><p class="eyebrow">Каталог завдань</p><h2 id="tasks-title">Завдання за напрямами</h2></div><span class="badge">Усього: {{ cards|length }}</span></div>
+  {% for track in tracks %}
+  <article class="panel participant-track">
+    <div class="panel-head"><div><p class="eyebrow">Напрям {{ '%02d'|format(loop.index) }}</p><h3>{{ track.title }}</h3></div></div>
+    {% for c, scoring in by_track.get(track.track_id, []) %}
+    <div class="participant-task">
+      <div><span class="participant-state{% if c.task_id in solved %} done{% elif c.access_status == AccessStatus.LOCKED %} locked{% endif %}">{{ 'Перегляд власника' if is_owner else 'Зараховано' if c.task_id in solved else 'Відкрито' if c.access_status == AccessStatus.OPEN else 'Заблоковано' }}</span>
+        <h4>{% if c.access_status == AccessStatus.OPEN %}<a href="/ui/tasks/{{ c.task_id }}">{{ c.title }}</a>{% else %}{{ c.title }}{% endif %}</h4>
+        {% if c.access_status == AccessStatus.LOCKED %}
+        <p class="muted">{% if c.unlock_rule.value == 'at_time' %}Відкриття за розкладом: {{ c.opens_at|local(zone) }} ({{ c.opens_at|utc }}).
+          {% elif c.unlock_rule.value == 'after_solve' %}Доступ після розв’язання «{{ titles[c.prerequisite_task_id] }}».
+          {% else %}Відкриється на старті: {{ event.start_at|local(zone) }} ({{ event.start_at|utc }}).{% endif %}
+          {% if event.state.value == 'scheduled' and c.unlock_rule.value != 'at_start' %} Подія ще не почалася.{% endif %}</p>
+        {% endif %}
+      </div>
+      <div class="participant-task-value"><small>Поточна вартість</small>
+        <strong>{% if c.unique_solves == 0 %}перший отримає {{ scoring.first_points }}{% elif c.unique_solves == 1 %}наступний отримає {{ scoring.base_points }}{% else %}{{ c.ordinary_value }}{% endif %} б.</strong>
+        <small>Унікальних розв’язань: {{ c.unique_solves }}</small></div>
+    </div>
+    {% else %}<p class="empty">У цьому напрямі ще немає завдань.</p>{% endfor %}
+  </article>
+  {% else %}<p class="empty">Напрями ще не додано.</p>{% endfor %}
+</section>
+{% endif %}
 {% endblock %}

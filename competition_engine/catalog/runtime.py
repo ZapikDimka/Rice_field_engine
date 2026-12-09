@@ -20,6 +20,7 @@ from competition_engine.contracts.types import (
     TaskDetail, TaskTextEdit, TaskWrite, TrackInput, TrackView, ZoneUpdate,
 )
 from competition_engine.modules.ctf.module import CtfModule
+from competition_engine.ui import mount_ui_assets
 from .access import CatalogAccessService, TaskConfigReader
 from .audit import AuditWriter
 from .auth import CSRF_COOKIE, CSRF_HEADER, SESSION_COOKIE, SESSION_TTL, SessionService, User
@@ -101,6 +102,7 @@ def clear_session_cookies(response: Response) -> None:
 def create_app(catalog: Catalog | None = None) -> FastAPI:
     catalog = catalog or build_catalog()
     app = FastAPI(title='Каталог і доступ')
+    mount_ui_assets(app)
     app.state.catalog = catalog
     sessions = catalog.session_service
 

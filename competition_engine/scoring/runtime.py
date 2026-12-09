@@ -3,14 +3,13 @@ import logging
 import os
 import sys
 import time
-from pathlib import Path
 from typing import Annotated
 from uuid import uuid4
 
 from fastapi import FastAPI, Path as PathParam, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
-from fastapi.templating import Jinja2Templates
+from competition_engine.ui import mount_ui_assets, ui_templates
 from psycopg import OperationalError
 
 from competition_engine.contracts.types import LeaderboardPage
@@ -20,8 +19,9 @@ from .publisher import LeaderboardPublisher
 from .query import LeaderboardReader, SnapshotNotFound
 
 app = FastAPI(title='Публічний рейтинг')
+mount_ui_assets(app)
 leaderboard_reader = LeaderboardReader()
-templates = Jinja2Templates(directory=Path(__file__).resolve().parents[1] / 'templates' / 'scoring')
+templates = ui_templates('scoring')
 EventID = Annotated[str, PathParam(min_length=1, max_length=128)]
 Positive = Annotated[int, Query(ge=1)]
 
@@ -44,7 +44,10 @@ async def unavailable(request: Request, exc: OperationalError):
 
 @app.exception_handler(RequestValidationError)
 async def invalid(request: Request, exc: RequestValidationError):
-    return error(422, 'invalid_input', 'Перевірте ідентифікатор події, номер сторінки та версію.')
+    message = 'Перевірте ідентифікатор події, номер сторінки та версію.'
+    if request.scope.get('endpoint') is leaderboard_page:
+        return _render_board(request, request.path_params['event_id'], 422, error=message)
+    return error(422, 'invalid_input', message)
 
 
 @app.get('/events/{event_id}/leaderboard', response_model=LeaderboardPage, operation_id='get_leaderboard')
@@ -52,18 +55,23 @@ def get_leaderboard(event_id: EventID, page: Positive = 1, version: Positive | N
     return leaderboard_reader.get_page(event_id, page, version)
 
 
+def _render_board(request: Request, event_id: str, status: int, **fields):
+    context = {'event_id': event_id, 'integrated': os.getenv('DEPLOYMENT_PROFILE') == 'integrated', **fields}
+    return templates.TemplateResponse(
+        request=request, name='leaderboard_page.html', context=context, status_code=status,
+        headers={'Cache-Control': 'no-cache'},
+    )
+
+
 @app.get('/events/{event_id}/leaderboard/view', response_class=HTMLResponse, include_in_schema=False)
 def leaderboard_page(request: Request, event_id: EventID, page: Positive = 1, version: Positive | None = None):
-    integrated = os.getenv('DEPLOYMENT_PROFILE') == 'integrated'
-    context = {'event_id': event_id, 'integrated': integrated}
-    status = 200
     try:
-        context['board'] = leaderboard_reader.get_page(event_id, page, version)
+        board = leaderboard_reader.get_page(event_id, page, version)
     except SnapshotNotFound as exc:
-        if not integrated:
-            raise
-        context['error'], status = str(exc), 404
-    return templates.TemplateResponse(request=request, name='leaderboard_page.html', context=context, status_code=status)
+        return _render_board(request, event_id, 404, error=str(exc))
+    except OperationalError:
+        return _render_board(request, event_id, 503, error='База рейтингу тимчасово недоступна.')
+    return _render_board(request, event_id, 200, board=board)
 
 
 @app.get('/metrics', include_in_schema=False)

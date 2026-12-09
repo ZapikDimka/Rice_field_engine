@@ -1,0 +1,26 @@
+{% from 'ui_parts.html' import icon %}
+{% set has_catalog = catalog_ui or integrated|default(false) %}
+{% set person = user|default(none) or viewer|default(none) %}
+{% set area = ui_area|default(active_page|default('catalog')) %}
+{% set path = request.url.path if request is defined else '' %}
+{% set owner = person and (person.is_organizer or (person.role is defined and person.role == 'organizer')) %}
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102e2a"><title>{% block title %}Змагання{% endblock %} · Rice Field</title>
+<link rel="icon" href="/assets/ui/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/ui/app.css">{% block styles %}{% endblock %}</head>
+<body><a class="skip" href="#content">До вмісту</a><div class="app-frame">
+<aside class="rail" aria-label="Головна навігація">
+{% if has_catalog %}<a class="brand" href="/ui">{% else %}<div class="brand">{% endif %}<img src="/assets/ui/mark.svg" width="38" height="38" alt=""><span>Rice Field<small>РУШІЙ ЗМАГАНЬ</small></span>{% if has_catalog %}</a>{% else %}</div>{% endif %}
+<div class="rail-body"><p class="rail-label">Робочий простір</p><nav class="rail-links">
+{% if has_catalog %}<a href="/ui" {% if path == '/ui' and not state %}aria-current="page"{% endif %}>{{ icon('grid') }}Каталог подій</a>
+<a href="/ui?state=live" {% if path == '/ui' and state == 'live' %}aria-current="page"{% endif %}>{{ icon('pulse') }}Зараз тривають</a>
+<a href="/ui?state=scheduled" {% if path == '/ui' and state == 'scheduled' %}aria-current="page"{% endif %}>{{ icon('calendar') }}Заплановані</a>
+{% endif %}
+{% if has_catalog and owner %}<a href="/ui/organizer" {% if path.startswith('/ui/organizer') %}aria-current="page"{% endif %}>{{ icon('sliders') }}Організатор</a>{% endif %}
+{% if not has_catalog %}<span aria-current="page">{{ icon('layers') }}{{ 'Таблиця рейтингу' if area in ('results','leaderboard') else 'Приймання подань' }}</span>{% endif %}
+</nav></div><div class="rail-foot"><i></i> Розподілений рушій<br><span>онлайн-змагань</span></div></aside>
+<div class="workspace"><header class="topbar"><div class="workspace-name"><span class="dot-square"></span>Платформа змагань</div>
+{% if has_catalog and person %}<div class="session"><span class="avatar" aria-hidden="true">{{ person.public_name[:1]|upper }}</span><span>{{ person.public_name }}</span>{% if csrf %}<form method="post" action="/ui/logout"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="icon-button" title="Вийти" aria-label="Вийти">{{ icon('exit') }}</button></form>{% endif %}</div>
+{% elif catalog_ui and path != '/ui/login' %}<a class="btn small secondary" href="/ui/login">{{ icon('user') }}Увійти</a>{% elif has_catalog and not catalog_ui %}<a class="top-link" href="/ui">До каталогу {{ icon('arrow') }}</a>{% endif %}
+</header><main id="content" tabindex="-1">{% block main %}{% endblock %}</main>
+<footer class="app-footer"><b>Rice Field</b><span>Рушій онлайн-змагань</span>{% if now is defined %}<time datetime="{{ now.isoformat() }}">{{ now|utc }}</time>{% endif %}</footer></div></div></body></html>
