@@ -108,6 +108,8 @@ class IngressTracker:
         self._lock = asyncio.Lock()
         self._runs: dict[str, _RunState] = {}
         self._active_run_by_event: dict[str, str] = {}
+        # Події, для яких вузол уже закрив приймання (drain_event): новий запуск для них не відкривається.
+        self._closed_events: dict[str, str] = {}
 
     async def start_run(
         self,
@@ -154,6 +156,11 @@ class IngressTracker:
                 state = self._runs.get(existing_id)
                 if state is not None and state.status == IngressStatus.ACCEPTING:
                     return existing_id
+            closed_id = self._closed_events.get(event_id)
+            if closed_id is not None:
+                # Після drain_event повертаємо закритий запуск: повтор за ключем отримає свою квитанцію,
+                # а нове подання — відмову track_inflight замість нового запуску після дедлайну.
+                return closed_id
 
         run_view = await self.start_run(event_id=event_id, ingress_id=ingress_id)
         return run_view.ingress_run_id
@@ -228,3 +235,22 @@ class IngressTracker:
                 drained_at=drained_at,
                 tx=tx,
             )
+
+    async def drain_event(self, event_id: str) -> list[str]:
+        """
+        Після дедлайну: закриває приймання події на цьому вузлі й переводить у drained
+        усі запуски цього процесу для події. Повертає ID щойно закритих запусків.
+        Запуски попередніх процесів вузла не чіпає: зниклий запуск не підтверджується.
+        """
+        async with self._lock:
+            pending = [
+                run_id
+                for run_id, state in self._runs.items()
+                if state.event_id == event_id and state.status != IngressStatus.DRAINED
+            ]
+            known = [run_id for run_id, state in self._runs.items() if state.event_id == event_id]
+            if known:
+                self._closed_events[event_id] = known[-1]
+        for run_id in pending:
+            await self.drain_run(run_id)
+        return pending
