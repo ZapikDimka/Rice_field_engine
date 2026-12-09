@@ -16,6 +16,7 @@ from competition_engine.intake.db import DatabaseManager
 from competition_engine.intake.ingress import IngressTracker
 from competition_engine.intake.models import IngressRunModel
 from competition_engine.integrated.lifecycle import IntegratedSubmissionRepository
+from competition_engine.integrated.recovery import IngressOwnership
 
 EVENT = "E-drain-event"
 
@@ -145,7 +146,7 @@ async def test_orderly_lifespan_waits_for_commit_without_admitting_or_adopting_r
 
 @pytest.mark.asyncio
 async def test_restarted_node_cannot_register_after_final_snapshot(db_manager: DatabaseManager) -> None:
-    repo = IntegratedSubmissionRepository()
+    repo = IntegratedSubmissionRepository(IngressOwnership(db_manager, "A"))
     async with db_manager.transaction() as tx:
         # Локальна таблиця лише цієї транзакції; автономний профіль intake не має каталогу.
         await tx.session.execute(text("CREATE TEMP TABLE events (event_id text PRIMARY KEY, state text) ON COMMIT DROP"))

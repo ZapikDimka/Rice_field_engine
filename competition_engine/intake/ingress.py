@@ -2,80 +2,53 @@ from __future__ import annotations
 
 import asyncio
 import uuid
-from collections.abc import AsyncIterator, Callable
-from contextlib import asynccontextmanager
+from collections import defaultdict
+from collections.abc import AsyncIterator, Awaitable, Callable, Iterator, Sequence
+from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
 from fastapi import Request, Response
-from fastapi.responses import JSONResponse
-from starlette.middleware.base import BaseHTTPMiddleware
-from starlette.types import ASGIApp
+from fastapi.routing import APIRoute
 
-from competition_engine.config import Settings, get_settings
 from competition_engine.contracts.enums import IngressStatus, ReasonCode
 from competition_engine.contracts.errors import CompetitionError
-from competition_engine.contracts.models import ErrorResponse, IngressRunView, ensure_utc
+from competition_engine.contracts.models import IngressRunView
 from competition_engine.intake.db import DatabaseManager
 from competition_engine.intake.models import IngressRunModel
 from competition_engine.intake.repository import SubmissionRepository
 
 
-class ReceiptClockMiddleware(BaseHTTPMiddleware):
+class ReceiptClockMiddleware(APIRoute):
     """
-    Middleware приймання (об'єкт receipt_clock).
-    Фіксує мітку серверного часу UTC одразу після повного отримання тіла запиту,
-    до будь-якого очікування БД, і зберігає її в request.state.received_at.
+    Обгортка маршруту подання. Читає тіло один раз (Request його кешує) до розбору JSON,
+    автентифікації та доступу до БД. У тому самому виконанні ASGI тримає допуск до
+    готової відповіді або повного розкручування стека, зокрема при скасуванні запиту.
     """
-
-    def __init__(
-        self,
-        app: ASGIApp,
-        max_body_bytes: int | None = None,
-        settings: Settings | None = None,
-    ) -> None:
-        super().__init__(app)
-        cfg = settings or get_settings()
-        self._max_body_bytes = max_body_bytes if max_body_bytes is not None else cfg.submission_max_bytes
 
     async def capture_received_at(self, request: Request) -> datetime:
-        existing = getattr(request.state, "received_at", None)
-        if isinstance(existing, datetime):
-            return ensure_utc(existing)
-
         body = await request.body()
-        if len(body) > self._max_body_bytes:
+        max_body_bytes = request.app.state.settings.submission_max_bytes
+        if len(body) > max_body_bytes:
             raise CompetitionError(
                 ReasonCode.QUOTA_EXCEEDED,
-                f"Request body exceeds limit of {self._max_body_bytes} bytes",
+                f"Розмір тіла запиту перевищує {max_body_bytes} байтів",
             )
 
         captured = datetime.now(timezone.utc)
         request.state.received_at = captured
         return captured
 
-    async def dispatch(self, request: Request, call_next: Callable[[Request], Response]) -> Response:
-        request_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
-        request.state.request_id = request_id
+    def get_route_handler(self) -> Callable[[Request], Awaitable[Response]]:
+        handle = super().get_route_handler()
 
-        if request.method == "POST" and request.url.path.endswith("/submissions"):
-            try:
-                await self.capture_received_at(request)
-            except CompetitionError as exc:
-                err = ErrorResponse(
-                    reason_code=exc.reason_code,
-                    message=exc.message,
-                    request_id=request_id,
-                )
-                return JSONResponse(
-                    status_code=exc.status_code,
-                    content=err.model_dump(mode="json"),
-                    headers={"X-Request-ID": request_id},
-                )
+        async def handle_submission(request: Request) -> Response:
+            received_at = await self.capture_received_at(request)
+            # Між фіксацією часу і реєстрацією немає точки перемикання корутин.
+            with request.app.state.ingress_tracker.track_receipt(request.path_params["task_id"], received_at):
+                return await handle(request)
 
-        response = await call_next(request)
-        response.headers.setdefault("X-Request-ID", request_id)
-        return response
+        return handle_submission
 
 
 @dataclass
@@ -107,6 +80,20 @@ class IngressTracker:
         self._active_run_by_event: dict[str, str] = {}
         self._closed_events: set[str] = set()
         self._stopping = False
+        self._receipts: dict[str, dict[object, datetime]] = defaultdict(dict)
+
+    @contextmanager
+    def track_receipt(self, task_id: str, received_at: datetime) -> Iterator[None]:
+        """Синхронний допуск за завданням із маршруту, ще до визначення події та автора."""
+        ticket = object()
+        active = self._receipts[task_id]
+        active[ticket] = received_at
+        try:
+            yield
+        finally:
+            del active[ticket]
+            if not active:
+                del self._receipts[task_id]
 
     def _check_open(self, event_id: str) -> None:
         if self._stopping or event_id in self._closed_events:
@@ -180,10 +167,10 @@ class IngressTracker:
         try:
             yield
         finally:
-            async with self._lock:
-                state.active_requests -= 1
-                if state.active_requests == 0:
-                    state.zero_active_event.set()
+            # Без await: скасування під час відкату не залишає лічильник активним.
+            state.active_requests -= 1
+            if state.active_requests == 0:
+                state.zero_active_event.set()
 
     async def drain_run(self, ingress_run_id: str) -> None:
         """
@@ -213,13 +200,25 @@ class IngressTracker:
                     )
                 state.status = IngressStatus.DRAINED
 
-    async def drain_event(self, event_id: str) -> list[str]:
+    async def drain_event(
+        self, event_id: str, *, window: tuple[datetime, datetime] | None = None, task_ids: Sequence[str] = (),
+    ) -> list[str]:
         """
-        Після дедлайну: закриває приймання події на цьому вузлі й переводить у drained
-        усі запуски цього процесу для події. Повертає ID щойно закритих запусків.
-        Запуски попередніх процесів вузла не чіпає: зниклий запуск не підтверджується.
+        За вікном і списком завдань відкладає закриття, поки є вчасні запити цієї події.
+        Без вікна закриває допуск безумовно. Чекає активних COMMIT вже відкритих запусків.
+        Повертає ID щойно закритих запусків цього процесу; не підтверджує чужих.
         """
         async with self._lock:
+            if window is not None:
+                start_at, end_at = window
+                # Дедлайн БД вже минув. Дочікуємось його й на годиннику цього API:
+                # після цього множина вчасних квитків може лише зменшуватися.
+                if datetime.now(timezone.utc) < end_at or any(
+                    start_at <= received_at < end_at
+                    for task_id in task_ids if task_id in self._receipts
+                    for received_at in self._receipts[task_id].values()
+                ):
+                    return []  # наступний такт спробує знову, решта подій не чекає
             self._closed_events.add(event_id)
             pending = [
                 run_id

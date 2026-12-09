@@ -171,15 +171,19 @@ class AttachmentService:
                 raise DomainError(ReasonCode.TASK_LOCKED, 'Завдання ще закрите.')
             expires_at = min(expires_at, event.end_at)
         object_key, file_name, media_type, _ = row
-        expires_s = math.floor((expires_at - at).total_seconds())
-        if expires_s < 1:
-            raise DomainError(ReasonCode.EVENT_CLOSED, 'До закриття доступу залишилось менше секунди.')
-        url = self._store.presign_get(object_key, file_name, media_type, expires_s)
-        # SigV4 рахує TTL від секунди підпису, а не початку перевірки доступу.
-        # Навіть після затримки БД не повертаємо клієнту URL, що переживе подію.
-        if not viewer.is_owner and datetime.now(timezone.utc).replace(microsecond=0) + timedelta(seconds=expires_s) > event.end_at:
-            raise DomainError(ReasonCode.EVENT_CLOSED, 'Не залишилось часу для видачі посилання.')
-        return AttachmentLink(download_url=url, expires_at=at + timedelta(seconds=expires_s))
+        # Перевірка сесії/доступу може зайняти кілька секунд. Тривалість
+        # обчислюємо на час підписання, а не на початок HTTP-запиту.
+        issued = max(at, datetime.now(timezone.utc))
+        while (expires_s := math.floor((expires_at - issued).total_seconds())) >= 1:
+            url = self._store.presign_get(object_key, file_name, media_type, expires_s)
+            signed_by = max(issued, datetime.now(timezone.utc).replace(microsecond=0))
+            bound = signed_by + timedelta(seconds=expires_s)
+            if bound <= expires_at:
+                return AttachmentLink(download_url=url, expires_at=bound)
+            # SigV4 рахує цілі секунди. Підпис перетнув межу секунди:
+            # цей URL не передаємо; зменшуємо TTL, доки ще є час.
+            issued = signed_by
+        raise DomainError(ReasonCode.EVENT_CLOSED, 'До закриття доступу залишилось менше секунди.')
 
     def list_attachments(self, task_id: str, owner_id: str) -> list[tuple[AttachmentView, AttachmentStatus]]:
         """Для панелі організатора: усі вкладення зі станом, зокрема staged/failed."""

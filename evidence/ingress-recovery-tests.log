@@ -1,0 +1,28 @@
+..................                                                       [100%]
+=============================== warnings summary ===============================
+../usr/local/lib/python3.12/site-packages/starlette/testclient.py:37
+  /usr/local/lib/python3.12/site-packages/starlette/testclient.py:37: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/integrated/test_deadline_backpressure.py::test_received_before_finish_commits_after_another_node_drains
+PASSED tests/integrated/test_ingress_recovery.py::test_duplicate_foreign_and_unattributed_upgrade_run
+PASSED tests/integrated/test_ingress_recovery.py::test_takeover_waits_for_receipt_and_fences_late_writer[commit]
+PASSED tests/integrated/test_ingress_recovery.py::test_takeover_waits_for_receipt_and_fences_late_writer[rollback]
+PASSED tests/integrated/test_ingress_recovery.py::test_takeover_includes_previously_invisible_run_registration
+PASSED tests/integrated/test_ingress_recovery.py::test_startup_reopens_drained_event_before_http
+PASSED tests/integrated/test_integrated_flow.py::test_competition_through_gateway
+PASSED tests/integrated/test_monitor_owner.py::test_another_organizer_cannot_read_demo_monitor
+PASSED tests/unit/test_capacity_search.py::test_failing_confirmation_falls_back_to_three_verified_windows
+PASSED tests/unit/test_capacity_search.py::test_capacity_reports_only_a_lower_bound_at_the_search_ceiling
+PASSED tests/unit/test_integrated_composition.py::test_every_module_route_reaches_its_owner
+PASSED tests/unit/test_integrated_composition.py::test_dispatch_rewrites_scoring_metrics_and_marks_the_node
+PASSED tests/unit/test_integrated_composition.py::test_lifespan_starts_ticker_after_modules_and_stops_it_first
+PASSED tests/unit/test_integrated_composition.py::test_placeholders_become_numbered_and_ledger_sql_has_no_other_percent
+PASSED tests/unit/test_integrated_composition.py::test_sink_runs_ledger_on_worker_connection_and_converts_types
+PASSED tests/intake/test_deadline_admission.py::test_pre_deadline_http_survives_drain_before_first_run
+PASSED tests/intake/test_deadline_admission.py::test_cancelled_http_releases_only_its_ticket[auth]
+PASSED tests/intake/test_deadline_admission.py::test_cancelled_http_releases_only_its_ticket[inserts]
+18 passed, 1 warning in 47.60s

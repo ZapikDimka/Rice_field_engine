@@ -164,7 +164,7 @@ def test_resolve_access_matches_boundary_contract(stand):
     assert config.checker_type == context.checker_type and 'flag-A' not in config.model_dump_json()
 
 
-def test_t04_registration_link_and_access_boundaries(stand):
+def test_t04_registration_link_and_access_boundaries(stand, monkeypatch):
     owner = stand.user('org', 'organizer')
     start, end = now() + timedelta(hours=1), now() + timedelta(hours=3)
     event = stand.event(owner, start=start, end=end, zone='Europe/Kyiv')
@@ -195,6 +195,19 @@ def test_t04_registration_link_and_access_boundaries(stand):
     capped = files.issue_link(a, attachment, early, end - timedelta(seconds=10))
     assert capped.expires_at == end  # не довше за вікно доступу
     assert files.issue_link(a, attachment, owner, end + timedelta(days=1)).expires_at > end  # власник
+    # Контроль доступу завершився через 4 с після приймання запиту.
+    # Це скорочує TTL підпису, але не закриває завдання раніше за дедлайн.
+    from competition_engine.catalog import files as file_module
+    signed_at = end - timedelta(seconds=6)
+    class SigningClock(file_module.datetime):
+        @classmethod
+        def now(cls, tz):
+            return signed_at.astimezone(tz)
+    monkeypatch.setattr(file_module, 'datetime', SigningClock)
+    delayed = files.issue_link(a, attachment, early, end - timedelta(seconds=10))
+    from urllib.parse import parse_qs, urlsplit
+    assert parse_qs(urlsplit(delayed.download_url).query)['X-Amz-Expires'] == ['6']
+    assert delayed.expires_at == end
 
 
 def test_t04_same_start_shown_in_each_viewer_zone(stand):

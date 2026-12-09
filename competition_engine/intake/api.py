@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 import time
-from collections.abc import AsyncIterator
+import uuid
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Protocol
 
-from fastapi import Depends, FastAPI, Header, Request, Response
+from fastapi import APIRouter, Depends, FastAPI, Header, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
@@ -177,11 +178,13 @@ def create_intake_app(
     app.state.ingress_tracker = tracker
     app.state.settings = cfg
 
-    app.add_middleware(
-        ReceiptClockMiddleware,
-        max_body_bytes=cfg.submission_max_bytes,
-        settings=cfg,
-    )
+    @app.middleware("http")
+    async def identify_request(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
+        request_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
+        request.state.request_id = request_id
+        response = await call_next(request)
+        response.headers.setdefault("X-Request-ID", request_id)
+        return response
 
     @app.exception_handler(CompetitionError)
     async def competition_error_handler(request: Request, exc: CompetitionError) -> JSONResponse:
@@ -229,7 +232,9 @@ def create_intake_app(
 
     # --- Ендпоінти приймання (Розділ 9 специфікації) ---
 
-    @app.post(
+    timed_submissions = APIRouter(route_class=ReceiptClockMiddleware)
+
+    @timed_submissions.post(
         "/tasks/{task_id}/submissions",
         operation_id="submit_answer",
         response_model=SubmissionReceipt,
@@ -244,7 +249,6 @@ def create_intake_app(
         user: SessionView = Depends(get_current_user),
     ) -> SubmissionReceipt:
         start_perf = time.perf_counter()
-        received_at: datetime = getattr(request.state, "received_at", datetime.now(timezone.utc))
 
         outcome = "error"
         try:
@@ -253,7 +257,7 @@ def create_intake_app(
                 author_id=user.user_id,
                 answer=payload.answer,
                 idempotency_key=idempotency_key or "",
-                received_at=received_at,
+                received_at=request.state.received_at,
                 ingress_id=cfg.ingress_id,
             )
             if created:
@@ -268,6 +272,8 @@ def create_intake_app(
         finally:
             elapsed = time.perf_counter() - start_perf
             RECEIPT_SECONDS.labels(ingress_id=cfg.ingress_id, outcome=outcome).observe(elapsed)
+
+    app.include_router(timed_submissions)
 
     @app.get(
         "/submissions/{submission_id}",

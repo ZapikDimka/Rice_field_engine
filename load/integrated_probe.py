@@ -241,6 +241,25 @@ def verify(event_id, receipts):
             'final_snapshots': len(finals), 'public_pages_checked': pages}
 
 
+def storage(event_id):
+    from competition_engine.catalog.files import S3ObjectStore
+    with connect() as tx:
+        rows = tx.execute('SELECT object_key,file_name,media_type FROM attachments JOIN tasks USING(task_id) '
+                          "WHERE event_id=%s AND status='ready' ORDER BY size_bytes", (event_id,)).fetchall()
+    files = []
+    store = S3ObjectStore()
+    with httpx.Client(timeout=30, trust_env=False) as http:
+        for key,name,media in rows:
+            digest, size = hashlib.sha256(), 0
+            with http.stream('GET',store.presign_get(key,name,media,60)) as response:
+                require(response.status_code == 200, 'Вкладення не відновлено.')
+                for block in response.iter_bytes():
+                    digest.update(block)
+                    size += len(block)
+            files.append({'size_bytes':size,'sha256':digest.hexdigest()})
+    return {'files': files}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='action', required=True)
@@ -248,7 +267,7 @@ def main():
     seeding.add_argument('run_id')
     seeding.add_argument('participants', type=int)
     seeding.add_argument('event_seconds', type=int)
-    for command in ('watch', 'verify'):
+    for command in ('watch', 'verify', 'storage'):
         commands.add_parser(command).add_argument('event_id')
     args = parser.parse_args()
     try:
@@ -267,7 +286,7 @@ def main():
                         if result['state'] == 'finished':
                             return 0
                         time.sleep(1)
-            result = verify(args.event_id, json.load(sys.stdin))
+            result = storage(args.event_id) if args.action == 'storage' else verify(args.event_id, json.load(sys.stdin))
     except ProbeError as exc:
         result = {'ok': False, 'error': str(exc)}
     except Exception as exc:

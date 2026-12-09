@@ -14,7 +14,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from telemetry import ROOT, Stats, command, environment
 from integrated_report import render
@@ -110,6 +110,15 @@ class Experiment:
         meta['k6_version'] = command(['docker','exec',self.ids['k6'],'k6','version'])
         self.report['environment'] = meta
 
+    def b_runs(self):
+        # eid є UUID справжньої події; read-only запит лише до нашого disposable Compose.
+        eid = UUID(self.report['event']['event_id'])
+        sql = ("SELECT json_object_agg(ingress_run_id,json_build_object('status',status,'drained_at',drained_at,"
+               "'epoch',owner_epoch,'recovered_by',recovered_by_epoch)) FROM ingress_runs "
+               f"WHERE event_id='{eid}' AND ingress_id='B'")
+        return json.loads(self.compose_run('exec','-T','postgres','psql','-XAt','-U','competition',
+                                           '-d','competition','-c',sql,quiet=True)) or {}
+
     def fault(self, service, first):
         target = first + self.offsets[service]
         if self.stop.wait(max(0, target-time.time())):
@@ -117,7 +126,14 @@ class Experiment:
         record = self.report['faults'][service] = {'stop_requested':time.time()}
         cid = self.ids[service]
         try:
-            command(['docker','stop','-t','12',cid],timeout=20)
+            if service == 'api-b' and self.args.api_kill:
+                # Фіксуємо живий запуск і виключаємо автоматичний рестарт лише у власному стенді.
+                record['before_kill'] = self.b_runs()
+                command(['docker','update','--restart=no',cid])
+                command(['docker','kill','--signal=KILL',cid])
+                record['exit_code'] = int(command(['docker','inspect','--format','{{.State.ExitCode}}',cid]))
+            else:
+                command(['docker','stop','-t','12',cid],timeout=20)
             record['stopped'] = time.time()
             if command(['docker','inspect','--format','{{.State.Status}}',cid]) != 'exited':
                 raise RuntimeError(f'Контейнер {service} не зупинився')
@@ -126,6 +142,8 @@ class Experiment:
                 code = ('import httpx; r=httpx.get("http://gateway/health/live",timeout=6); '
                         'r.raise_for_status(); print(r.headers["x-ingress-id"])')
                 record['surviving_ingress'] = command(['docker','exec',self.ids['observer'],'python','-c',code])
+                if self.args.api_kill:
+                    record['before_restart'] = self.b_runs()
             self.stop.wait(max(0, target+8-time.time()))
         finally:
             record['restart_requested'] = time.time()
@@ -137,6 +155,9 @@ class Experiment:
                         raise RuntimeError('API B не повернувся у healthy')
                     time.sleep(0.25)
             record['restarted'] = time.time()
+            if service == 'api-b' and self.args.api_kill:
+                command(['docker','update','--restart=on-failure',cid])
+                record['after_restart'] = self.b_runs()
 
     def monitor(self, event_id):
         cmd = ['docker','exec',self.ids['observer'],'python','-u','-m','load.integrated_probe','watch',event_id]
@@ -266,6 +287,38 @@ class Experiment:
             self.report['k6_guard_respected'] = all(f['restarted'] <= self.report['mix_start']+self.offsets[s]+13
                                                      for s,f in faults.items())
             self.report['passed'] &= self.report['k6_guard_respected']
+        if self.args.api_kill:
+            old = {k for k,v in api['before_kill'].items() if v['status']=='accepting'}
+            after = api['after_restart']
+            successors = {v['epoch'] for k,v in after.items() if k not in api['before_kill'] and v['status']=='accepting'}
+            self.report['crash_recovered'] = bool(old and api['exit_code']==137 and all(
+                api['before_restart'][k]['status']=='accepting' and after[k]['status']=='drained' and after[k]['drained_at']
+                and after[k]['recovered_by'] in successors and after[k]['recovered_by'] > after[k]['epoch'] for k in old))
+            self.report['passed'] &= self.report['crash_recovered']
+
+    def cold_restart(self, fixture):
+        """SIGKILL стеку після фінішу, без пошкодження/видалення томів або зміни чужих сервісів."""
+        evidence = self.report['cold_restart'] = {'started': time.time()}
+        ids = [self.ids[s] for s in SERVICES]
+        command(['docker','update','--restart=no',*ids])
+        command(['docker','kill','--signal=KILL',*ids],timeout=45)
+        evidence['exit_codes'] = dict(zip(SERVICES, map(int, command([
+            'docker','inspect','--format','{{.State.ExitCode}}',*ids]).splitlines()), strict=True))
+        if any(code != 137 for code in evidence['exit_codes'].values()):
+            raise RuntimeError('Не підтверджено SIGKILL кожного сервісу')
+        command(['docker','update','--restart=on-failure',*(self.ids[s] for s in ('api-a','api-b','worker','publisher'))])
+        self.compose_run('up','-d','--wait','postgres','redis','files')
+        self.compose_run('up','-d','--wait','gateway','worker','publisher')
+        evidence['ready'] = time.time()
+        eid = fixture['event_id']
+        ids_json = (self.out/'receipts.json').read_text(encoding='utf-8')
+        after = self.probe('verify',eid,data=ids_json)
+        evidence['verification'] = after
+        evidence['files'] = self.probe('storage',eid)['files']
+        evidence['ok'] = (after['ok'] and after == self.report['verification']
+                          and sorted(evidence['files'],key=lambda f:f['size_bytes'])
+                          == sorted(self.report['files'],key=lambda f:f['size_bytes']))
+        self.report['passed'] &= evidence['ok']
 
     def run(self):
         print(f'Спільний стенд: {self.project}; результати: {self.out}', flush=True)
@@ -274,7 +327,10 @@ class Experiment:
             fixture=self.probe('seed', self.name,self.args.users,self.args.seconds+45,timeout=300)
             print(f'Згенеровано подію {fixture["event_id"]}; початок {fixture["start_at"]}',flush=True)
             self.measure(fixture)
+            if self.args.cold_restart:
+                self.cold_restart(fixture)
         except Exception as exc:
+            self.report['passed'] = False
             self.report['error']=f'{type(exc).__name__}: {exc}'
             raise
         finally:
@@ -299,8 +355,12 @@ if __name__=='__main__':
     p.add_argument('--users',type=int,default=80)
     p.add_argument('--burst',type=int,default=16,help='Одночасні учасники на старті')
     p.add_argument('--faults',choices=['both','worker','api','none'],default='both')
+    p.add_argument('--api-kill',action='store_true',help='SIGKILL замість SIGTERM для API B у власному стенді')
+    p.add_argument('--cold-restart',action='store_true',help='Після фінішу SIGKILL восьми сервісів і звірка з тих самих томів')
     p.add_argument('--keep',action='store_true',help='Зберегти лише власний стенд після діагностики')
     args=p.parse_args()
+    if args.api_kill and args.faults not in ('api','both'):
+        p.error('--api-kill потребує --faults api або both')
     if not (1<=args.rate<=250 and 60<=args.seconds<=180 and 16<=args.users<=500 and 2<=args.burst<=min(64,args.users)):
         p.error('Межі ноутбука: rate 1–250, seconds 60–180, users 16–500, burst 2–64 і не більше users')
     sys.exit(not Experiment(args).run())
