@@ -44,6 +44,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/test_catalog.ps1
 | T02 — три режими відкриття, закрита картка без умови, файл лише за підписом, цикл і вікно блокують публікацію | `test_catalog_access.py::test_t02_…` |
 | T03 — прогрес команди спільний, особистий — ні | `test_catalog_access.py::test_t03_…` |
 | T04 — реєстрація закривається на старті, посилання обмежене `end_at`, той самий старт у трьох поясах | `test_catalog_access.py::test_t04_…` |
+| Порти для приймання: моделі й коди помилок приймання, CSRF, сесія каталогу замість `X-User-Id`, правила відкриття та еталон у справжньому застосунку приймання, аудит повторної постановки в чергу | `tests/unit/test_catalog_intake_ports.py`, `test_catalog_intake_bridge.py` |
 
 ## HTTP і сторінки
 
@@ -61,6 +62,7 @@ task_config_reader = catalog.task_config_reader
 session_service = catalog.session_service # resolve_user(cookie competition_session) → author_id
 ```
 
+- **Учасник 2 — асинхронні порти** (`catalog/intake_bridge.py`). `build_intake_ports()` повертає `AsyncCatalogAccess`, `AsyncTaskConfigReader`, `CatalogSessionResolver` і `AsyncAuditWriter` для `create_intake_app`. Із `DEPLOYMENT_PROFILE=integrated` приймання підставляє їх саме (`intake/api.py`; worker бере звідти лише `AsyncTaskConfigReader`). Синхронні сервіси каталогу виконуються в окремому потоці. Відповіді перетворюються на моделі `contracts/models`, а `DomainError` — на `CompetitionError` з тим самим `reason_code`; недоступна БД каталогу дає `service_unavailable`. Сесія береться з cookie `competition_session`, а `X-User-Id` ігнорується. POST та інші методи, що змінюють стан, вимагають `X-CSRF-Token`. Аудит повторної постановки в чергу пишеться в `audit_records` у транзакції приймання. Пул каталогу приймає й `DATABASE_URL` у формі `postgresql+asyncpg://`.
 - **Учасник 2.** `resolve_access(task_id, author_id, received_at)` повертає `TaskAccessContext` з `access_status` на момент `received_at`; вікно `[start_at, end_at)` перевіряє приймання за полями контексту (до старту `access_status` теж `locked`, але правильний код — `event_not_open`). Помилки — `contracts.errors.DomainError` (`not_found`, `forbidden`) з готовим HTTP-статусом. Еталон — `task_config_reader.get_config(task_id, config_version)` → `CtfTaskConfig` (лише HMAC).
 - **CTF.** Каталог готує відбиток еталона, а приймання перевіряє відповідь. Для `exact_flag_v1` використовується UTF-8, `strip()` без зміни регістру й HMAC-SHA256. Для спільних даних потрібні однаковий `FLAG_HMAC_KEY` та узгоджена `FLAG_HMAC_KEY_VERSION`.
 - **Учасник 3.** Каталог читає `task_scores.unique_solves/ordinary_value` для карток завдань (в автономному профілі — підміна `tests/profile/catalog_external.sql`). `publish_event` встановлює `published_at` і вирівнює `tasks.config_version` з `events.config_version` — саме це перевіряє `ScoreLedger.apply_checked`.

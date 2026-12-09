@@ -106,6 +106,17 @@ def create_intake_app(
     repo = SubmissionRepository()
     tracker = IngressTracker(db_manager=db, repo=repo)
 
+    ports_missing = None in (catalog_access, task_config_reader, audit_writer, session_resolver)
+    if cfg.deployment_profile == "integrated" and ports_missing:
+        # Справжні порти каталогу (частина 1) замість тестових двійників і X-User-Id.
+        from competition_engine.catalog.intake_bridge import build_intake_ports
+
+        ports = build_intake_ports()
+        catalog_access = catalog_access or ports.catalog_access
+        task_config_reader = task_config_reader or ports.task_config_reader
+        audit_writer = audit_writer or ports.audit_writer
+        session_resolver = session_resolver or ports.session_resolver
+
     if catalog_access is None or task_config_reader is None or audit_writer is None:
         from tests.doubles import (
             FixtureCatalogAccess,

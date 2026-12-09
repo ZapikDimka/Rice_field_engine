@@ -17,6 +17,7 @@ from .zones import require_zone, utc_now
 
 SESSION_COOKIE = 'competition_session'
 CSRF_COOKIE = 'competition_csrf'
+CSRF_HEADER = 'X-CSRF-Token'
 SESSION_TTL = timedelta(hours=12)
 _SCRYPT = dict(n=2 ** 14, r=8, p=1, dklen=32)
 

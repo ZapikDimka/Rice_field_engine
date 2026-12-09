@@ -22,7 +22,7 @@ from competition_engine.contracts.types import (
 from competition_engine.modules.ctf.module import CtfModule
 from .access import CatalogAccessService, TaskConfigReader
 from .audit import AuditWriter
-from .auth import CSRF_COOKIE, SESSION_COOKIE, SESSION_TTL, SessionService, User
+from .auth import CSRF_COOKIE, CSRF_HEADER, SESSION_COOKIE, SESSION_TTL, SessionService, User
 from .context import current_request_id, set_request_id
 from .db import connect
 from .entries import EntryService
@@ -34,7 +34,7 @@ from .zones import utc_now
 
 log = logging.getLogger('competition.catalog')
 ID = Annotated[str, PathParam(min_length=1, max_length=128)]
-CSRF = Annotated[str | None, Header(alias='X-CSRF-Token', max_length=128)]
+CSRF = Annotated[str | None, Header(alias=CSRF_HEADER, max_length=128)]
 
 
 @dataclass
