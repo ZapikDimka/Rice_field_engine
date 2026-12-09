@@ -73,12 +73,10 @@ def test_lifespan_starts_ticker_after_modules_and_stops_it_first():
         return FastAPI(lifespan=lifespan)
 
     class Ticker:
-        async def run_forever(self):
+        async def run_forever(self, stop_event):
             journal.append('ticker up')
-            try:
-                await asyncio.Event().wait()
-            finally:
-                journal.append('ticker down')
+            await stop_event.wait()
+            journal.append('ticker down')
 
     node = IntegratedApp(module('catalog'), module('intake'), module('scoring'), Ticker(), 'A')
     with TestClient(node):

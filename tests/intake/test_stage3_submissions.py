@@ -134,13 +134,14 @@ async def test_idempotency_after_deadline_and_key_conflict_t08(intake_env) -> No
 
     # Перше подання до дедлайну
     first_receipt, created1 = await svc.accept_submission_with_outcome(
-        "T1", "U1", "CTF{reverse_alpha_1}", "idem-key-1", in_window, "A", run_id
+        "T1", "U1", "CTF{reverse_alpha_1}", "idem-key-1", in_window, "A"
     )
     assert created1 is True
+    await intake_env["tracker"].shutdown()
 
     # Повторний запит із тим самим ключем та вмістом ПІСЛЯ дедлайну -> повертає ту саму квитанцію (created=False -> HTTP 200)
     retry_receipt, created2 = await svc.accept_submission_with_outcome(
-        "T1", "U1", "CTF{reverse_alpha_1}", "idem-key-1", after_deadline, "B", run_id
+        "T1", "U1", "CTF{reverse_alpha_1}", "idem-key-1", after_deadline, "B"
     )
     assert created2 is False
     assert retry_receipt.id == first_receipt.id

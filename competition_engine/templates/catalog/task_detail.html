@@ -1,7 +1,9 @@
 {% extends "base.html" %}{% block title %}{{ detail.card.title }}{% endblock %}
 {% block main %}
 {% set zone = user.timezone %}
-<p><a href="/ui/events/{{ event.event_id }}">← {{ event.title }}</a></p>
+<nav><a id="task-event" href="/ui/events/{{ event.event_id }}">← {{ event.title }}</a>
+{% if integrated and not admin %} · <a id="submission-history" href="/events/{{ event.event_id }}/submissions/history?task_id={{ detail.card.task_id|urlencode }}">Мої подання та стан квитанцій</a>{% endif %}
+{% if integrated and event.state.value in ('live', 'finalizing', 'finished') %} · <a id="task-leaderboard" href="/events/{{ event.event_id }}/leaderboard/view">Рейтинг</a>{% endif %}</nav>
 <h1>{{ detail.card.title }}{% if admin %} <span class="tag">попередній перегляд організатора</span>{% endif %}</h1>
 <p>Розв’язань: {{ detail.card.unique_solves }} · Поточна вартість: {% if detail.card.unique_solves == 0 %}перший отримає {{ scoring.first_points }}{% elif detail.card.unique_solves == 1 %}наступний отримає {{ scoring.base_points }}{% else %}{{ detail.card.ordinary_value }}{% endif %}
 {% if detail.is_solved %} · <strong class="open">Уже зараховано вашій команді</strong>{% endif %}</p>
@@ -17,7 +19,8 @@
 {% for a in detail.attachments %}<form class="row" method="post" action="/ui/tasks/{{ detail.card.task_id }}/attachments/{{ a.attachment_id }}/download">
 <input type="hidden" name="csrf_token" value="{{ csrf }}"><span>{{ a.file_name }} · {{ a.size_bytes|size }}</span><button>Отримати посилання (5 хв)</button></form>
 {% else %}<p>Файлів немає.</p>{% endfor %}
-<p class="muted">Подання відповіді — форма профілю intake (submission-form).</p>
+{% if idempotency_key %}{% include "submission_form.html" %}
+{% elif integrated and not admin %}<p class="note">Приймання відповідей завершено. Квитанції та результати залишаються в історії подань.</p>{% endif %}
 {% endif %}
 {% if admin %}<h2>Налаштування (бачить лише власник)</h2>
 <p>{{ admin.checker_type }} v{{ admin.checker_version }} · відкриття: {{ admin.unlock_rule.value }} ·

@@ -4,7 +4,7 @@ import asyncio
 import uuid
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
 from fastapi import Request, Response
@@ -81,15 +81,12 @@ class ReceiptClockMiddleware(BaseHTTPMiddleware):
 @dataclass
 class _RunState:
     event_id: str
-    ingress_id: str
     status: IngressStatus
     active_requests: int = 0
-    zero_active_event: asyncio.Event | None = None
+    zero_active_event: asyncio.Event = field(default_factory=asyncio.Event)
 
     def __post_init__(self) -> None:
-        if self.zero_active_event is None:
-            self.zero_active_event = asyncio.Event()
-            self.zero_active_event.set()
+        self.zero_active_event.set()
 
 
 class IngressTracker:
@@ -108,8 +105,12 @@ class IngressTracker:
         self._lock = asyncio.Lock()
         self._runs: dict[str, _RunState] = {}
         self._active_run_by_event: dict[str, str] = {}
-        # Події, для яких вузол уже закрив приймання (drain_event): новий запуск для них не відкривається.
-        self._closed_events: dict[str, str] = {}
+        self._closed_events: set[str] = set()
+        self._stopping = False
+
+    def _check_open(self, event_id: str) -> None:
+        if self._stopping or event_id in self._closed_events:
+            raise CompetitionError(ReasonCode.SERVICE_UNAVAILABLE, "Приймання нових подань закрито")
 
     async def start_run(
         self,
@@ -117,27 +118,29 @@ class IngressTracker:
         ingress_id: str,
         ingress_run_id: str | None = None,
     ) -> IngressRunView:
+        async with self._lock:
+            self._check_open(event_id)
+            return await self._start_run_locked(event_id, ingress_id, ingress_run_id)
+
+    async def _start_run_locked(
+        self, event_id: str, ingress_id: str, ingress_run_id: str | None = None
+    ) -> IngressRunView:
         run_id = ingress_run_id or f"run-{ingress_id}-{uuid.uuid4().hex[:12]}"
         started_at = datetime.now(timezone.utc)
 
-        async with self._lock:
-            async with self._db.transaction() as tx:
-                model = IngressRunModel(
-                    ingress_run_id=run_id,
-                    event_id=event_id,
-                    ingress_id=ingress_id,
-                    status=IngressStatus.ACCEPTING.value,
-                    started_at=started_at,
-                    drained_at=None,
-                )
-                await self._repo.insert_ingress_run(model, tx)
-
-            self._runs[run_id] = _RunState(
+        async with self._db.transaction() as tx:
+            model = IngressRunModel(
+                ingress_run_id=run_id,
                 event_id=event_id,
                 ingress_id=ingress_id,
-                status=IngressStatus.ACCEPTING,
+                status=IngressStatus.ACCEPTING.value,
+                started_at=started_at,
+                drained_at=None,
             )
-            self._active_run_by_event[event_id] = run_id
+            await self._repo.insert_ingress_run(model, tx)
+
+        self._runs[run_id] = _RunState(event_id=event_id, status=IngressStatus.ACCEPTING)
+        self._active_run_by_event[event_id] = run_id
 
         return IngressRunView(
             ingress_run_id=run_id,
@@ -151,19 +154,11 @@ class IngressTracker:
     async def ensure_run_for_event(self, event_id: str, ingress_id: str) -> str:
         """Повертає активний ingress_run_id для події або створює новий при першому зверненні."""
         async with self._lock:
+            self._check_open(event_id)
             existing_id = self._active_run_by_event.get(event_id)
             if existing_id is not None:
-                state = self._runs.get(existing_id)
-                if state is not None and state.status == IngressStatus.ACCEPTING:
-                    return existing_id
-            closed_id = self._closed_events.get(event_id)
-            if closed_id is not None:
-                # Після drain_event повертаємо закритий запуск: повтор за ключем отримає свою квитанцію,
-                # а нове подання — відмову track_inflight замість нового запуску після дедлайну.
-                return closed_id
-
-        run_view = await self.start_run(event_id=event_id, ingress_id=ingress_id)
-        return run_view.ingress_run_id
+                return existing_id
+            return (await self._start_run_locked(event_id, ingress_id)).ingress_run_id
 
     @asynccontextmanager
     async def track_inflight(self, ingress_run_id: str) -> AsyncIterator[None]:
@@ -173,68 +168,50 @@ class IngressTracker:
         """
         async with self._lock:
             state = self._runs.get(ingress_run_id)
-            if state is not None and state.status != IngressStatus.ACCEPTING:
+            if state is None or state.status != IngressStatus.ACCEPTING:
                 raise CompetitionError(
                     ReasonCode.SERVICE_UNAVAILABLE,
-                    "Ingress node is draining and no longer accepts new submissions",
+                    "Немає відкритого запуску приймання цього процесу",
                 )
-            if state is not None:
-                state.active_requests += 1
-                assert state.zero_active_event is not None
-                state.zero_active_event.clear()
+            self._check_open(state.event_id)
+            state.active_requests += 1
+            state.zero_active_event.clear()
 
         try:
             yield
         finally:
             async with self._lock:
-                state = self._runs.get(ingress_run_id)
-                if state is not None and state.active_requests > 0:
-                    state.active_requests -= 1
-                    if state.active_requests == 0 and state.zero_active_event is not None:
-                        state.zero_active_event.set()
+                state.active_requests -= 1
+                if state.active_requests == 0:
+                    state.zero_active_event.set()
 
     async def drain_run(self, ingress_run_id: str) -> None:
         """
         Закриває допуск нових запитів під блокуванням, очікує завершення всіх
         активних COMMIT у БД і фіксує статус drained.
         """
-        wait_event: asyncio.Event | None = None
-
         async with self._lock:
             state = self._runs.get(ingress_run_id)
-            if state is not None:
-                if state.status == IngressStatus.DRAINED:
-                    return
+            if state is None or state.status == IngressStatus.DRAINED:
+                return
+            if state.status == IngressStatus.ACCEPTING:
+                async with self._db.transaction() as tx:
+                    await self._repo.update_ingress_run_status(
+                        ingress_run_id, IngressStatus.DRAINING, None, tx
+                    )
                 state.status = IngressStatus.DRAINING
                 if self._active_run_by_event.get(state.event_id) == ingress_run_id:
-                    self._active_run_by_event.pop(state.event_id, None)
-                if state.active_requests > 0:
-                    wait_event = state.zero_active_event
+                    del self._active_run_by_event[state.event_id]
 
-        async with self._db.transaction() as tx:
-            await self._repo.update_ingress_run_status(
-                ingress_run_id=ingress_run_id,
-                status=IngressStatus.DRAINING,
-                drained_at=None,
-                tx=tx,
-            )
+        await state.zero_active_event.wait()
 
-        if wait_event is not None:
-            await wait_event.wait()
-
-        drained_at = datetime.now(timezone.utc)
         async with self._lock:
-            state = self._runs.get(ingress_run_id)
-            if state is not None:
+            if state.status != IngressStatus.DRAINED:
+                async with self._db.transaction() as tx:
+                    await self._repo.update_ingress_run_status(
+                        ingress_run_id, IngressStatus.DRAINED, datetime.now(timezone.utc), tx
+                    )
                 state.status = IngressStatus.DRAINED
-
-        async with self._db.transaction() as tx:
-            await self._repo.update_ingress_run_status(
-                ingress_run_id=ingress_run_id,
-                status=IngressStatus.DRAINED,
-                drained_at=drained_at,
-                tx=tx,
-            )
 
     async def drain_event(self, event_id: str) -> list[str]:
         """
@@ -243,14 +220,20 @@ class IngressTracker:
         Запуски попередніх процесів вузла не чіпає: зниклий запуск не підтверджується.
         """
         async with self._lock:
+            self._closed_events.add(event_id)
             pending = [
                 run_id
                 for run_id, state in self._runs.items()
                 if state.event_id == event_id and state.status != IngressStatus.DRAINED
             ]
-            known = [run_id for run_id, state in self._runs.items() if state.event_id == event_id]
-            if known:
-                self._closed_events[event_id] = known[-1]
         for run_id in pending:
             await self.drain_run(run_id)
         return pending
+
+    async def shutdown(self) -> None:
+        """На штатній зупинці закриває весь допуск, але підтверджує лише запуски цього процесу."""
+        async with self._lock:
+            self._stopping = True
+            pending = [run_id for run_id, state in self._runs.items() if state.status != IngressStatus.DRAINED]
+        for run_id in pending:
+            await self.drain_run(run_id)

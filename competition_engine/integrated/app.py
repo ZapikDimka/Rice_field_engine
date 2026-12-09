@@ -23,7 +23,7 @@ from competition_engine.catalog.runtime import build_catalog, create_app as crea
 from competition_engine.config import Settings, get_settings
 from competition_engine.intake.api import create_intake_app
 from competition_engine.scoring.ledger import ScoreLedger
-from .lifecycle import LifecycleTicker
+from .lifecycle import IntegratedSubmissionRepository, LifecycleTicker
 
 log = logging.getLogger('competition.integrated')
 
@@ -77,15 +77,15 @@ class IntegratedApp:
         async with contextlib.AsyncExitStack() as stack:
             for app in (self.catalog_app, self.intake_app, self.scoring_app):
                 await stack.enter_async_context(app.router.lifespan_context(app))
-            task = asyncio.create_task(self._ticker.run_forever(), name='lifecycle-ticker') if self._ticker else None
+            stop_event = asyncio.Event()
+            task = asyncio.create_task(self._ticker.run_forever(stop_event), name='lifecycle-ticker') if self._ticker else None
             try:
                 yield
             finally:
-                # Годинник зупиняється раніше, ніж intake закриє свій пул (LIFO).
+                # Даємо поточній транзакції такту завершитися до закриття всіх запусків у lifespan intake.
                 if task is not None:
-                    task.cancel()
-                    with contextlib.suppress(asyncio.CancelledError):
-                        await task
+                    stop_event.set()
+                    await task
 
     async def _lifespan(self, scope, receive, send) -> None:
         message = await receive()
@@ -124,6 +124,7 @@ def create_app(settings: Settings | None = None, start_ticker: bool = True) -> I
         task_config_reader=AsyncTaskConfigReader(catalog.task_config_reader),
         session_resolver=CatalogSessionResolver(catalog.session_service),
         audit_writer=AsyncAuditWriter(),
+        repo=IntegratedSubmissionRepository(),
         # Схему створює одноразовий сервіс migrate (integrated/migrate.py), а не кожен із двох вузлів.
         run_migrations_on_startup=False,
     )

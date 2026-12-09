@@ -1,10 +1,13 @@
 <!doctype html>
 <html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Рейтинг · {{ board.event_id }}</title>
+<title>Рейтинг · {{ event_id }}</title>
 <style>
 :root { color-scheme:light dark; font:100%/1.5 system-ui,sans-serif } body { max-width:54rem; margin:5vh auto; padding:0 1rem } h1 { margin-bottom:0 } p { margin:.4rem 0 1rem } table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums } th,td { text-align:right; padding:.5em; border-bottom:1px solid GrayText } th:nth-child(2),td:nth-child(2) { text-align:left } nav { display:flex; flex-wrap:wrap; gap:1rem; margin-top:1em } .scroll { overflow-x:auto }
 </style></head><body><main>
-<h1>Рейтинг · {{ board.event_id }}</h1>
+{% if integrated %}<a id="leaderboard-event" href="/ui/events/{{ event_id }}">← До події</a>{% endif %}
+<h1>Рейтинг · {{ event_id }}</h1>
+{% if error %}<p role="status">{{ error }}. <a href="?page=1">Перевірити останню версію</a></p>
+{% else %}
 <p><strong>{{ 'Фінальний' if board.final else 'Попередній' }}</strong> · Версія {{ board.version }} · <time datetime="{{ board.built_at.isoformat() }}">{{ board.built_at.strftime('%d.%m.%Y %H:%M:%S UTC') }}</time></p>
 <div class="scroll"><table><thead><tr><th>Місце</th><th>Учасник / команда</th><th>Бали</th><th>First blood</th><th>Розв’язання</th></tr></thead>
 <tbody>{% for row in board.rows %}<tr><td>{{ row.rank }}</td><td>{{ row.display_name }}</td><td>{{ row.points }}</td><td>{{ row.firsts }}</td><td>{{ row.solves }}</td></tr>{% else %}<tr><td colspan="5">На цій сторінці немає учасників.</td></tr>{% endfor %}</tbody></table></div>
@@ -14,4 +17,5 @@
 {% if board.page * board.page_size < board.total_entries %}<a href="?page={{ board.page + 1 }}&amp;version={{ board.version }}">Наступна →</a>{% endif %}
 <a href="?page=1">Остання версія</a></nav>
 <p>F5 перечитує сторінку. Посилання між сторінками зберігають версію; автоматичних запитів немає.</p>
+{% endif %}
 </main></body></html>

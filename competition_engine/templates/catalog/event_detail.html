@@ -3,7 +3,8 @@
 {% set zone = user.timezone if user else event.timezone %}
 <h1>{{ event.title }}</h1>
 <p><span class="tag">{{ event.state.value }}</span> <span class="tag">{{ event.mode.value }}</span> <span class="tag">{{ event.module_key }} v{{ event.module_version }}</span>
- · <a href="/events/{{ event.event_id }}/leaderboard/view">Рейтинг</a></p>
+{% if integrated and event.state.value in ('live', 'finalizing', 'finished') %} · <a id="event-leaderboard" href="/events/{{ event.event_id }}/leaderboard/view">Рейтинг</a>{% endif %}
+{% if integrated and entry and cards %} · <a id="event-history" href="/events/{{ event.event_id }}/submissions/history?task_id={{ cards[0].task_id|urlencode }}">Мої подання</a>{% endif %}</p>
 <table><tr><th></th><th>Початок (включно)</th><th>Фініш (виключно)</th></tr>
 <tr><td>Ваш час ({{ zone }})</td><td>{{ event.start_at|local(zone) }}</td><td>{{ event.end_at|local(zone) }}</td></tr>
 <tr><td>Час події ({{ event.timezone }})</td><td>{{ event.start_at|local(event.timezone) }}</td><td>{{ event.end_at|local(event.timezone) }}</td></tr>

@@ -1,0 +1,64 @@
+<h2>Подати прапор</h2>
+<form id="submission-form" class="stack" method="post" action="/tasks/{{ detail.card.task_id }}/submissions">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}">
+  <label>Ваша відповідь <input name="answer" required autocomplete="off" spellcheck="false"></label>
+  <button type="submit" disabled>Подати відповідь</button>
+</form>
+<noscript>Увімкніть JavaScript, щоб надіслати відповідь. Історія та рейтинг доступні без нього.</noscript>
+<p id="submission-result" role="status"></p>
+<a id="new-attempt" hidden href="/ui/tasks/{{ detail.card.task_id }}">Відкрити форму для нової відповіді</a>
+<script>
+(() => {
+  const form = document.getElementById('submission-form');
+  const button = form.querySelector('button');
+  const answer = form.elements.answer;
+  const result = document.getElementById('submission-result');
+  const historyLink = document.getElementById('submission-history');
+  const messages = {
+    unauthenticated: 'Сесія завершилася. Увійдіть знову через каталог.',
+    forbidden: 'Немає доступу або застарів захисний токен. Відкрийте завдання заново.',
+    not_found: 'Завдання не знайдено.',
+    event_not_open: 'Змагання ще не почалося.',
+    event_closed: 'Час змагання завершився.',
+    task_locked: 'Завдання ще не відкрито для вас.',
+    key_conflict: 'Ця спроба вже має квитанцію для іншої відповіді. Перевірте історію.',
+    invalid_input: 'Перевірте формат відповіді.',
+    quota_exceeded: 'Відповідь завелика. Скоротіть її у новій формі.'
+  };
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (button.disabled) return;
+    button.disabled = true;
+    answer.readOnly = true; // Повтор на цій формі завжди має той самий ключ і вміст.
+    result.textContent = 'Надсилаємо відповідь…';
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST', credentials: 'same-origin',
+        headers: {'Content-Type': 'application/json', 'X-CSRF-Token': form.elements.csrf_token.value,
+                  'Idempotency-Key': form.elements.idempotency_key.value},
+        body: JSON.stringify({answer: answer.value})
+      });
+      const data = await response.json().catch(() => ({}));
+      if (response.status === 200 || response.status === 202) {
+        if (!data.id || !data.received_at) throw new Error();
+        answer.value = '';
+        result.textContent = `Квитанція ${data.id} · прийнято ${data.received_at}`;
+        document.getElementById('new-attempt').hidden = false;
+        historyLink.hash = `receipt-${data.id}`;
+        location.assign(historyLink.href); // Тепер F5 перечитує квитанцію, не повторюючи POST.
+        return;
+      }
+      if (response.status >= 500) throw new Error();
+      result.textContent = 'Нову відповідь не зареєстровано. ' +
+        (messages[data.reason_code] || (response.status === 413 ? messages.quota_exceeded : `Сервер відхилив запит (HTTP ${response.status}).`));
+    } catch {
+      result.textContent = 'Квитанцію не отримано. Перевірте історію або повторіть цю спробу з тим самим ключем.';
+      button.textContent = 'Повторити цю спробу';
+      button.disabled = false;
+    }
+    document.getElementById('new-attempt').hidden = false;
+  });
+  button.disabled = false;
+})();
+</script>

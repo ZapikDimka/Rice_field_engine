@@ -6,6 +6,8 @@ import json
 import uuid
 from datetime import datetime, timezone
 
+from sqlalchemy import text
+
 from competition_engine.config import Settings, get_settings
 from competition_engine.contracts.enums import (
     AccessStatus,
@@ -99,7 +101,7 @@ class SubmissionService:
         idempotency_key: str,
         received_at: datetime,
         ingress_id: str,
-        ingress_run_id: str,
+        ingress_run_id: str | None = None,
     ) -> tuple[SubmissionReceipt, bool]:
         """
         Реєструє відповідь або повертає наявну квитанцію при повторі.
@@ -176,6 +178,12 @@ class SubmissionService:
             config_version=access_ctx.config_version,
         )
         prepared = self._module.prepare_answer(answer=answer, task_config=task_config)
+
+        # Повтори та запити поза вікном не потребують запуску нового процесу після рестарту.
+        if ingress_run_id is None:
+            if self._tracker is None:
+                raise RuntimeError("Для нового подання потрібен запуск вузла приймання")
+            ingress_run_id = await self._tracker.ensure_run_for_event(access_ctx.event_id, ingress_id)
 
         submission_id = str(uuid.uuid4())
         new_record = SubmissionModel(
@@ -314,6 +322,7 @@ class SubmissionService:
                     ReasonCode.NOT_FOUND,
                     f"Submission '{submission_id}' not found",
                 )
+            await self._require_event_owner(record.event_id, owner_id, tx)
             if record.status != SubmissionStatus.PROCESSING_ERROR.value:
                 raise CompetitionError(
                     ReasonCode.INVALID_TRANSITION,
@@ -335,13 +344,31 @@ class SubmissionService:
 
         return self._to_view(updated)
 
+    async def _require_event_owner(self, event_id, owner_id, tx):
+        if self._settings.deployment_profile != 'integrated':
+            return  # Автономний intake не має таблиці events; роль перевіряє його HTTP-порт.
+        row = (await tx.session.execute(text(
+            'SELECT owner_id, published_at FROM events WHERE event_id=:eid'
+        ), {'eid':event_id})).first()
+        if row is None or (row.published_at is None and row.owner_id != owner_id):
+            raise CompetitionError(ReasonCode.NOT_FOUND, 'Подію не знайдено.')
+        if row.owner_id != owner_id:
+            raise CompetitionError(ReasonCode.FORBIDDEN, 'Дія доступна лише власнику події.')
+
     async def get_event_monitor(
         self,
         event_id: str,
-        latest_snapshot_at: datetime | None = None,
+        *, owner_id: str | None = None,
     ) -> EventMonitor:
         """Зведення черги події для панелі організатора."""
         async with self._db.transaction() as tx:
+            await self._require_event_owner(event_id, owner_id, tx)
+            latest_snapshot_at = None
+            if self._settings.deployment_profile == 'integrated':
+                latest_snapshot_at = (await tx.session.execute(text(
+                    "SELECT built_at FROM leaderboard_snapshots WHERE event_id=:eid AND status='ready' "
+                    "ORDER BY version DESC LIMIT 1"
+                ), {'eid':event_id})).scalar_one_or_none()
             stats = await self._repo.get_event_queue_stats(event_id=event_id, tx=tx)
 
         return EventMonitor(

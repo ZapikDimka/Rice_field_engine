@@ -95,6 +95,8 @@ class Stats:
                 try:
                     item = json.loads(line)
                     svc = self.ids[item['ID'][:12]]
+                    if item['CPUPerc'] == '--':
+                        continue  # Зупинений контейнер не має виміру CPU; це не 0% CPU.
                     cpu = float(item['CPUPerc'].rstrip('%'))
                 except (ValueError, KeyError):
                     self.errors.append(line)

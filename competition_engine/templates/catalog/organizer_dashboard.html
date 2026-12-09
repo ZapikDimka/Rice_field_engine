@@ -4,11 +4,11 @@
 <p><a href="/ui/organizer/events/new">+ Нова подія</a></p>
 <div class="scroll"><table><thead><tr><th>Подія</th><th>Стан</th><th>Початок / фініш (UTC)</th><th>Завдань</th><th>Учасників заліку</th><th>Остання зміна</th></tr></thead><tbody>
 {% for e in events %}{% set s = stats[e.event_id] %}<tr>
-<td><a href="/ui/organizer/events/{{ e.event_id }}">{{ e.title }}</a> · <a href="/ui/events/{{ e.event_id }}">сторінка</a></td>
+<td><a href="/ui/organizer/events/{{ e.event_id }}">{{ e.title }}</a> · <a href="/ui/events/{{ e.event_id }}">сторінка</a>
+{% if integrated %} · <a href="/events/{{ e.event_id }}/monitor">Стан черги подань (JSON)</a>{% endif %}</td>
 <td>{{ e.state.value }}</td><td>{{ e.start_at|utc }}<br>{{ e.end_at|utc }}</td><td>{{ s[0] }}</td><td>{{ s[1] }}</td>
 <td>{{ s[2]|utc if s[2] else '—' }}</td></tr>
 {% else %}<tr><td colspan="6">Подій ще немає.</td></tr>{% endfor %}</tbody></table></div>
 <h2>Зареєстровані модулі</h2>
 <ul>{% for m in modules %}<li><strong>{{ m.module_key }}</strong> v{{ m.version }} · перевірки: {{ m.checker_types|join(', ') }}</li>{% endfor %}</ul>
-<p class="muted">Стан черги подань і рейтингу — у профілях intake/scoring (GET /events/{id}/monitor).</p>
 {% endblock %}

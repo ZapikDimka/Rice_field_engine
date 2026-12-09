@@ -23,8 +23,13 @@ import os
 
 from sqlalchemy import text
 
+from competition_engine.contracts.async_transaction import Transaction
+from competition_engine.contracts.enums import ReasonCode
+from competition_engine.contracts.errors import CompetitionError
 from competition_engine.intake.db import DatabaseManager
 from competition_engine.intake.ingress import IngressTracker
+from competition_engine.intake.models import IngressRunModel
+from competition_engine.intake.repository import SubmissionRepository
 
 log = logging.getLogger('competition.integrated.lifecycle')
 
@@ -45,6 +50,17 @@ SELECT e.event_id, e.state,
  WHERE e.state IN ('live', 'finalizing')
  ORDER BY e.event_id
 ''')
+_LOCK_EVENT = text('SELECT state FROM events WHERE event_id = :event_id FOR KEY SHARE')
+
+
+class IntegratedSubmissionRepository(SubmissionRepository):
+    async def insert_ingress_run(self, run: IngressRunModel, tx: Transaction) -> IngressRunModel:
+        # Фіналізатор тримає FOR UPDATE. Після штатного рестарту він міг уже врахувати
+        # попередній drained: новий запуск або видимий його бар'єру, або не відкривається.
+        state = await tx.session.scalar(_LOCK_EVENT, {'event_id': run.event_id})
+        if state == 'finished':
+            raise CompetitionError(ReasonCode.EVENT_CLOSED, 'Подія вже має фінальний рейтинг')
+        return await super().insert_ingress_run(run, tx)
 
 
 class LifecycleTicker:
@@ -68,17 +84,20 @@ class LifecycleTicker:
             rows = (await tx.session.execute(_ACTIVE, {'grace': self._grace_s,
                                                        'ingress_id': self._ingress_id})).all()
         for event_id, state, drain_due, has_run in rows:
-            if state == 'live':
-                await self._tracker.ensure_run_for_event(event_id=event_id, ingress_id=self._ingress_id)
-            elif drain_due:
-                if not has_run:
-                    await self._tracker.start_run(event_id=event_id, ingress_id=self._ingress_id)
+            if state == 'live' or (drain_due and not has_run):
+                try:
+                    await self._tracker.ensure_run_for_event(event_id=event_id, ingress_id=self._ingress_id)
+                except CompetitionError as exc:
+                    if exc.reason_code != ReasonCode.EVENT_CLOSED:
+                        raise
+                    continue
+            if state == 'finalizing' and drain_due:
                 drained = await self._tracker.drain_event(event_id)
                 if drained:
                     log.info('Подія %s: вузол %s закрив приймання, drained %s', event_id, self._ingress_id, drained)
 
-    async def run_forever(self) -> None:
-        while True:
+    async def run_forever(self, stop_event: asyncio.Event) -> None:
+        while not stop_event.is_set():
             started = asyncio.get_running_loop().time()
             try:
                 await self.tick()
@@ -87,4 +106,7 @@ class LifecycleTicker:
             except Exception:  # БД тимчасово недоступна тощо: наступний такт повторить ідемпотентні кроки
                 log.exception('Такт життєвого циклу подій не вдався')
             elapsed = asyncio.get_running_loop().time() - started
-            await asyncio.sleep(max(0.0, self._interval_s - elapsed))
+            try:
+                await asyncio.wait_for(stop_event.wait(), timeout=max(0.0, self._interval_s - elapsed))
+            except asyncio.TimeoutError:
+                pass

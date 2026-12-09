@@ -17,14 +17,26 @@
     .status-already_solved { background: #dbeafe; color: #1e40af; }
     .status-incorrect { background: #fee2e2; color: #991b1b; }
     .status-processing_error { background: #f3e8ff; color: #6b21a8; }
+    tr:target { outline: 3px solid #1565c0; background: #eff6ff; }
+    .selected-receipt { display: none; } tr:target .selected-receipt { display: block; }
     .empty { padding: 1.5rem; background: #f9fafb; border: 1px dashed #d1d5db; text-align: center; color: #6b7280; }
   </style>
 </head>
 <body>
+  {% if integrated %}<nav>
+    <a href="/ui">Каталог</a> · <a id="history-event" href="/ui/events/{{ event_id }}">Подія</a>
+    · <a id="history-task" href="/ui/tasks/{{ task_id|urlencode }}">До завдання</a>
+    · <a id="history-leaderboard" href="/events/{{ event_id }}/leaderboard/view">Рейтинг</a>
+  </nav>{% endif %}
   <h1>Історія подань · Подія {{ event_id }}</h1>
+  {% if error %}<p role="alert">{{ error }}</p>{% else %}
   <div class="meta">
     Учасник: <strong>{{ viewer.public_name }}</strong> ({{ viewer.user_id }}) · Час відображення: {{ rendered_at }}
   </div>
+  <p>Оновіть сторінку (F5), щоб побачити результат перевірки. Повторно надсилати прапор не потрібно.</p>
+  {% set statuses = {'pending': 'Прийнято до перевірки', 'incorrect': 'Неправильна відповідь',
+                     'correct': 'Правильно', 'already_solved': 'Уже зараховано',
+                     'processing_error': 'Помилка перевірки — зверніться до організатора'} %}
 
   {% if items %}
   <table>
@@ -32,7 +44,7 @@
       <tr>
         <th>Квитанція (ID)</th>
         <th>Завдання</th>
-        <th>Залік (Entry)</th>
+        <th>Учасник заліку</th>
         <th>Автор</th>
         <th>Час приймання (UTC)</th>
         <th>Стан</th>
@@ -40,14 +52,14 @@
     </thead>
     <tbody>
       {% for item in items %}
-      <tr>
-        <td><code>{{ item.id }}</code></td>
-        <td>{{ item.task_id }}</td>
+      <tr id="receipt-{{ item.id }}">
+        <td><strong class="selected-receipt">Вибрана квитанція</strong><a href="#receipt-{{ item.id }}"><code>{{ item.id }}</code></a></td>
+        <td>{% if integrated %}<a href="/ui/tasks/{{ item.task_id|urlencode }}">{{ item.task_id }}</a>{% else %}{{ item.task_id }}{% endif %}</td>
         <td>{{ item.entry_id }}</td>
         <td>{{ item.author_id }}</td>
         <td>{{ item.received_at }}</td>
         <td>
-          <span class="badge status-{{ item.status }}">{{ item.status }}</span>
+          <span class="badge status-{{ item.status }}">{{ statuses[item.status] }}</span>
         </td>
       </tr>
       {% endfor %}
@@ -55,6 +67,7 @@
   </table>
   {% else %}
   <div class="empty">Подань для цієї події ще немає. Оновіть сторінку (F5) після надсилання відповіді.</div>
+  {% endif %}
   {% endif %}
 </body>
 </html>

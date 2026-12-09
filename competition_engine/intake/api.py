@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Protocol
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
+from fastapi import Depends, FastAPI, Header, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
@@ -100,10 +100,11 @@ def create_intake_app(
     session_resolver: SessionResolverPort | None = None,
     audit_writer: AuditWriterPort | None = None,
     run_migrations_on_startup: bool = True,
+    repo: SubmissionRepository | None = None,
 ) -> FastAPI:
     cfg = settings or get_settings()
     db = db_manager or DatabaseManager(settings=cfg)
-    repo = SubmissionRepository()
+    repo = repo or SubmissionRepository()
     tracker = IngressTracker(db_manager=db, repo=repo)
 
     ports_missing = None in (catalog_access, task_config_reader, audit_writer, session_resolver)
@@ -154,15 +155,17 @@ def create_intake_app(
     )
 
     resolver = session_resolver or FixtureSessionResolver()
-    templates_dir = Path("templates")
-    templates = Jinja2Templates(directory=str(templates_dir)) if templates_dir.exists() else None
+    templates = Jinja2Templates(directory=Path(__file__).resolve().parents[2] / "templates" / "intake")
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         if run_migrations_on_startup:
             await db.apply_migrations("db/migrations/intake")
-        yield
-        await db.dispose()
+        try:
+            yield
+            await tracker.shutdown()
+        finally:
+            await db.dispose()
 
     app = FastAPI(
         title="Competition Engine — Intake API",
@@ -243,17 +246,6 @@ def create_intake_app(
         start_perf = time.perf_counter()
         received_at: datetime = getattr(request.state, "received_at", datetime.now(timezone.utc))
 
-        # Визначаємо event_id із контексту каталогу для прив'язки запуску вузла
-        ctx = await catalog_access.resolve_access(
-            task_id=task_id,
-            author_id=user.user_id,
-            received_at=received_at,
-        )
-        ingress_run_id = await tracker.ensure_run_for_event(
-            event_id=ctx.event_id,
-            ingress_id=cfg.ingress_id,
-        )
-
         outcome = "error"
         try:
             receipt, created = await service.accept_submission_with_outcome(
@@ -263,7 +255,6 @@ def create_intake_app(
                 idempotency_key=idempotency_key or "",
                 received_at=received_at,
                 ingress_id=cfg.ingress_id,
-                ingress_run_id=ingress_run_id,
             )
             if created:
                 response.status_code = 202
@@ -319,25 +310,29 @@ def create_intake_app(
         event_id: str,
         request: Request,
         task_id: str = "T1",
-        user: SessionView = Depends(get_current_user),
     ) -> HTMLResponse:
-        if templates is None:
-            raise HTTPException(status_code=500, detail="Templates directory not found")
-        my_subs = await service.list_my_submissions(
-            event_id=event_id,
-            viewer_id=user.user_id,
-            reference_task_id=task_id,
-        )
-        dumped_items = my_subs.model_dump(mode="json")["items"]
+        integrated = cfg.deployment_profile == "integrated"
+        context = {"integrated": integrated, "event_id": event_id, "task_id": task_id}
+        status = 200
+        try:
+            user = await get_current_user(request)
+            my_subs = await service.list_my_submissions(
+                event_id=event_id, viewer_id=user.user_id, reference_task_id=task_id,
+            )
+            context.update(viewer=user, items=my_subs.model_dump(mode="json")["items"],
+                           rendered_at=format_utc_z(datetime.now(timezone.utc)))
+        except CompetitionError as exc:
+            if not integrated:
+                raise
+            status = exc.status_code
+            context["error"] = {
+                ReasonCode.UNAUTHENTICATED: "Сесія завершилася. Увійдіть у каталог, щоб прочитати історію.",
+                ReasonCode.FORBIDDEN: "Історія доступна лише учасникам цього змагання.",
+                ReasonCode.NOT_FOUND: "Подію або завдання не знайдено.",
+            }.get(exc.reason_code, "Не вдалося прочитати історію. Спробуйте оновити сторінку.")
         return templates.TemplateResponse(
-            request=request,
-            name="intake/submission_history.html",
-            context={
-                "event_id": event_id,
-                "viewer": user,
-                "items": dumped_items,
-                "rendered_at": format_utc_z(datetime.now(timezone.utc)),
-            },
+            request=request, name="submission_history.html", context=context, status_code=status,
+            headers={"Cache-Control": "no-store"},
         )
 
     @app.post(
@@ -368,7 +363,7 @@ def create_intake_app(
         event_id: str,
         organizer: SessionView = Depends(require_organizer),
     ) -> EventMonitor:
-        monitor = await service.get_event_monitor(event_id=event_id)
+        monitor = await service.get_event_monitor(event_id=event_id, owner_id=organizer.user_id)
         PENDING_SUBMISSIONS.labels(event_id=event_id).set(monitor.pending_count)
         if monitor.oldest_pending_at is not None:
             age = max(0.0, (datetime.now(timezone.utc) - monitor.oldest_pending_at).total_seconds())

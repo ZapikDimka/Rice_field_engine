@@ -54,8 +54,16 @@ def get_leaderboard(event_id: EventID, page: Positive = 1, version: Positive | N
 
 @app.get('/events/{event_id}/leaderboard/view', response_class=HTMLResponse, include_in_schema=False)
 def leaderboard_page(request: Request, event_id: EventID, page: Positive = 1, version: Positive | None = None):
-    board = leaderboard_reader.get_page(event_id, page, version)
-    return templates.TemplateResponse(request=request, name='leaderboard_page.html', context={'board': board})
+    integrated = os.getenv('DEPLOYMENT_PROFILE') == 'integrated'
+    context = {'event_id': event_id, 'integrated': integrated}
+    status = 200
+    try:
+        context['board'] = leaderboard_reader.get_page(event_id, page, version)
+    except SnapshotNotFound as exc:
+        if not integrated:
+            raise
+        context['error'], status = str(exc), 404
+    return templates.TemplateResponse(request=request, name='leaderboard_page.html', context=context, status_code=status)
 
 
 @app.get('/metrics', include_in_schema=False)

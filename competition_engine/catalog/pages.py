@@ -2,9 +2,11 @@
 
 Форма перетворюється на ту саму команду сервісу, що й JSON API, з тією самою перевіркою CSRF.
 """
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
+from uuid import uuid4
 
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -121,6 +123,7 @@ def _form_scoring(form: FormData) -> ScoringConfig:
 def build_router(catalog, optional_user: Callable[[Request], User | None]) -> APIRouter:
     router = APIRouter()
     sessions = catalog.session_service
+    integrated = os.getenv('DEPLOYMENT_PROFILE') == 'integrated'
 
     def viewer(request: Request) -> User | None:
         request.state.user = optional_user(request)
@@ -197,7 +200,8 @@ def build_router(catalog, optional_user: Callable[[Request], User | None]) -> AP
         titles = {c.task_id: c.title for c in cards or []}
         return render(request, 'event_detail.html', status=status, event=event, entry=entry, cards=cards,
                       tracks=tracks, task_rows=task_rows, titles=titles, is_owner=is_owner, invite_code=invite_code,
-                      registration_open=event.state == EventState.SCHEDULED, AccessStatus=AccessStatus)
+                      registration_open=event.state == EventState.SCHEDULED, AccessStatus=AccessStatus,
+                      integrated=integrated)
 
     @router.get('/events/{event_id}')
     def event_detail(request: Request, event_id: str):
@@ -235,8 +239,14 @@ def build_router(catalog, optional_user: Callable[[Request], User | None]) -> AP
             scoring, prerequisite = tx.execute(
                 '''SELECT t.scoring_config, p.title FROM tasks t
                    LEFT JOIN tasks p ON p.task_id=t.prerequisite_task_id WHERE t.task_id=%s''', (task_id,)).fetchone()
-        return render(request, 'task_detail.html', detail=detail, event=event, admin=admin,
-                      owner_attachments=attachments, prerequisite=prerequisite, scoring=scoring, AccessStatus=AccessStatus)
+        can_submit = (integrated and admin is None and event.state == EventState.LIVE
+                      and detail.card.access_status == AccessStatus.OPEN)
+        response = render(request, 'task_detail.html', detail=detail, event=event, admin=admin,
+                          owner_attachments=attachments, prerequisite=prerequisite, scoring=scoring,
+                          AccessStatus=AccessStatus, integrated=integrated,
+                          idempotency_key=uuid4().hex if can_submit else None)
+        response.headers['Cache-Control'] = 'no-store'
+        return response
 
     @router.post('/tasks/{task_id}/attachments/{attachment_id}/download')
     async def download(request: Request, task_id: str, attachment_id: str):
@@ -260,7 +270,7 @@ def build_router(catalog, optional_user: Callable[[Request], User | None]) -> AP
         stats = {r[0]: r[1:] for r in rows}
         events = [e for e in catalog.event_service.list_events(user.user_id).items if e.event_id in stats]
         return render(request, 'organizer_dashboard.html', events=events, stats=stats,
-                      modules=catalog.module_registry.list_modules().items)
+                      modules=catalog.module_registry.list_modules().items, integrated=integrated)
 
     def event_form_page(request: Request, user: User, event_id: str | None, status: int = 200,
                         edit_task: str | None = None, **extra):

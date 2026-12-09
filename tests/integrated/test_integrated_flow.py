@@ -6,6 +6,7 @@ INTEGRATED_BASE_URL — адреса gateway (з мережі стенда http:
 T08 (повтор з тим самим Idempotency-Key на обох вузлах), дедлайн і фінальний знімок зі станом finished.
 """
 import os
+import re
 import time
 from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
@@ -83,6 +84,17 @@ class Person:
         return response.json()['card']['access_status']
 
 
+def form_key(person: Person, task_id: str) -> str:
+    page = person.get(f'/ui/tasks/{task_id}')
+    assert page.status_code == 200, page.text
+    form = re.search(r'<form id="submission-form"[^>]*>.*?</form>', page.text, re.S)
+    assert form and f'action="/tasks/{task_id}/submissions"' in form[0]
+    assert f'name="csrf_token" value="{person.csrf}"' in form[0] and 'name="answer"' in form[0]
+    key = re.search(r'name="idempotency_key" value="([^"]+)"', form[0])
+    assert key
+    return key[1]
+
+
 def accepted(response: httpx.Response) -> dict:
     assert response.status_code == 202, response.text
     receipt = response.json()
@@ -150,11 +162,18 @@ def test_competition_through_gateway():
     assert joined.status_code == 201, joined.text
     assert datetime.now(timezone.utc) < start, 'реєстрація мала завершитися до старту; збільшіть INTEGRATED_START_DELAY_S'
 
+    assert 'id="submission-form"' not in u1.get(f'/ui/tasks/{task_a}').text
     rejected(u1.submit(task_a, FLAG_A), 409, 'event_not_open')
     wait_for(lambda: u1.access(task_a) == 'open' or None, START_DELAY_S + 10, 'старт події')
 
     # --- спроби під час змагання ------------------------------------------------------------------------
     rejected(u3.submit(task_b, FLAG_B), 409, 'task_locked')                    # B закрите без розв'язання A
+    locked = u3.get(f'/ui/tasks/{task_b}')
+    assert locked.status_code == 200 and 'id="submission-form"' not in locked.text
+    preview = organizer.get(f'/ui/tasks/{task_a}')
+    assert preview.status_code == 200 and 'id="submission-form"' not in preview.text
+    dashboard = organizer.get('/ui/organizer')
+    assert dashboard.status_code == 200 and f'href="/events/{event_id}/monitor"' in dashboard.text
     assert u2.verdict(accepted(u2.submit(task_a, 'flag-wrong'))) == 'incorrect'
     assert u1.verdict(accepted(u1.submit(task_a, f'  {FLAG_A}\n'))) == 'correct'  # нормалізація: strip
     assert u2.verdict(accepted(u2.submit(task_a, FLAG_A))) == 'already_solved'
@@ -164,9 +183,20 @@ def test_competition_through_gateway():
     assert u4.access(task_b) == 'locked'
     assert u2.verdict(accepted(u2.submit(task_b, FLAG_B))) == 'correct'
 
-    key = str(uuid4())
+    key = form_key(u3, task_a)
+    assert form_key(u3, task_a) != key  # нова форма — окрема логічна спроба
+    no_csrf = u3.http.post(f'/tasks/{task_a}/submissions', json={'answer': FLAG_A}, headers={'Idempotency-Key': key})
+    rejected(no_csrf, 403, 'forbidden')
     first = accepted(u3.submit(task_a, FLAG_A, key))
     assert u3.verdict(first) == 'correct'
+    history_path = f'/events/{event_id}/submissions/history?task_id={task_a}'
+    history = u3.get(history_path)
+    row_id = f'id="receipt-{first["id"]}"'
+    assert history.status_code == 200 and row_id in history.text and 'Правильно' in history.text
+    assert f'href="/ui/tasks/{task_a}"' in history.text and f'href="/ui/events/{event_id}"' in history.text
+    assert f'href="/events/{event_id}/leaderboard/view"' in history.text and FLAG_A not in history.text
+    other_history = u2.get(history_path)
+    assert other_history.status_code == 200 and row_id not in other_history.text
     # T08: повтор тієї самої логічної спроби повертає ту саму квитанцію з будь-якого вузла.
     retry_nodes = set()
     for _ in range(4):
@@ -188,6 +218,9 @@ def test_competition_through_gateway():
     # --- дедлайн і фіналізація ---------------------------------------------------------------------------
     time.sleep(max(0.0, (end - datetime.now(timezone.utc)).total_seconds()) + 0.5)
     rejected(u4.submit(task_a, FLAG_A), 409, 'event_closed')
+    closed = u3.get(f'/ui/tasks/{task_a}')
+    assert closed.status_code == 200 and 'id="submission-form"' not in closed.text
+    assert 'id="submission-history"' in closed.text
     after = u3.submit(task_a, FLAG_A, key)   # повтор за ключем після дедлайну — та сама квитанція
     assert after.status_code == 200 and after.json()['id'] == first['id'], after.text
 
@@ -203,7 +236,8 @@ def test_competition_through_gateway():
     monitor = organizer.get(f'/events/{event_id}/monitor')
     assert monitor.status_code == 200, monitor.text
     assert (monitor.json()['pending_count'], monitor.json()['processing_error_count']) == (0, 0)
-    assert u4.get(f'/events/{event_id}/leaderboard/view').status_code == 200
+    leaderboard_html = u4.get(f'/events/{event_id}/leaderboard/view')
+    assert leaderboard_html.status_code == 200 and f'href="/ui/events/{event_id}"' in leaderboard_html.text
     assert 'competition_submissions_received_total' in organizer.get('/metrics').text
     assert 'competition_snapshot_cache_hits_total' in organizer.get('/metrics/leaderboard').json()
     assert Person.nodes == {'A', 'B'}
