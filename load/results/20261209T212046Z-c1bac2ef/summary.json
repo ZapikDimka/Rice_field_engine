@@ -1,0 +1,730 @@
+{
+  "run_id": "20261209T212046Z-c1bac2ef",
+  "project": "rice-mixed-20261209t212046z-c1bac2ef",
+  "profile": "integrated",
+  "rate": 70,
+  "seconds": 60,
+  "participants": 80,
+  "burst_users": 16,
+  "fault_mode": "none",
+  "faults": {},
+  "passed": false,
+  "environment": {
+    "host": {
+      "os": "Windows-10-10.0.19045-SP0",
+      "logical_cpu": 16,
+      "cpu_model": "AMD Ryzen 7 6800H with Radeon Graphics         ",
+      "ram_bytes": 16371564544,
+      "disks": [
+        {
+          "FriendlyName": "NVMe INTEL SSDPEKNU512GZ",
+          "MediaType": "SSD",
+          "BusType": "NVMe"
+        },
+        {
+          "FriendlyName": "M.2 SSD GTL POSEIDON 2Tb NVMe",
+          "MediaType": "SSD",
+          "BusType": "NVMe"
+        }
+      ],
+      "storage_note": null
+    },
+    "engine": {
+      "ServerVersion": "29.10.1",
+      "OSType": "linux",
+      "OperatingSystem": "Docker Desktop",
+      "Architecture": "x86_64",
+      "NCPU": 16,
+      "MemTotal": 8327663616,
+      "Driver": "overlay2"
+    },
+    "containers": {
+      "gateway": {
+        "image": "nginx:1.27-alpine",
+        "image_id": "sha256:6769dc3a703c719c1d2756bda113659be28ae16cf0da58dd5fd823d6b9a050ea",
+        "networks": [
+          "rice-mixed-20261209t212046z-c1bac2ef_default"
+        ],
+        "limits": {
+          "NanoCpus": 0,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-mixed-20261209t212046z-c1bac2ef_default"
+        }
+      },
+      "api-a": {
+        "image": "rice-mixed-20261209t212046z-c1bac2ef-app:local",
+        "image_id": "sha256:77e9be4e3988530eed9b1cbec17e2ff520468e5d64eafd2be87d8659639e730b",
+        "networks": [
+          "rice-mixed-20261209t212046z-c1bac2ef_default"
+        ],
+        "limits": {
+          "NanoCpus": 1000000000,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-mixed-20261209t212046z-c1bac2ef_default"
+        }
+      },
+      "api-b": {
+        "image": "rice-mixed-20261209t212046z-c1bac2ef-app:local",
+        "image_id": "sha256:77e9be4e3988530eed9b1cbec17e2ff520468e5d64eafd2be87d8659639e730b",
+        "networks": [
+          "rice-mixed-20261209t212046z-c1bac2ef_default"
+        ],
+        "limits": {
+          "NanoCpus": 1000000000,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-mixed-20261209t212046z-c1bac2ef_default"
+        }
+      },
+      "worker": {
+        "image": "rice-mixed-20261209t212046z-c1bac2ef-app:local",
+        "image_id": "sha256:77e9be4e3988530eed9b1cbec17e2ff520468e5d64eafd2be87d8659639e730b",
+        "networks": [
+          "rice-mixed-20261209t212046z-c1bac2ef_default"
+        ],
+        "limits": {
+          "NanoCpus": 0,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-mixed-20261209t212046z-c1bac2ef_default"
+        }
+      },
+      "publisher": {
+        "image": "rice-mixed-20261209t212046z-c1bac2ef-app:local",
+        "image_id": "sha256:77e9be4e3988530eed9b1cbec17e2ff520468e5d64eafd2be87d8659639e730b",
+        "networks": [
+          "rice-mixed-20261209t212046z-c1bac2ef_default"
+        ],
+        "limits": {
+          "NanoCpus": 0,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-mixed-20261209t212046z-c1bac2ef_default"
+        }
+      },
+      "postgres": {
+        "image": "postgres:17.12-bookworm",
+        "image_id": "sha256:39d36505873241b90584a61078c0a3af0a226a363854fcc2d722a72ce7a00500",
+        "networks": [
+          "rice-mixed-20261209t212046z-c1bac2ef_default"
+        ],
+        "limits": {
+          "NanoCpus": 0,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-mixed-20261209t212046z-c1bac2ef_default"
+        }
+      },
+      "redis": {
+        "image": "redis:7.4.2-alpine",
+        "image_id": "sha256:8f5c54441eb93183170be8c9fc2d8e8275171a6866ca1b4ae682a2ced6a98889",
+        "networks": [
+          "rice-mixed-20261209t212046z-c1bac2ef_default"
+        ],
+        "limits": {
+          "NanoCpus": 0,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-mixed-20261209t212046z-c1bac2ef_default"
+        }
+      },
+      "files": {
+        "image": "chrislusf/seaweedfs:3.97",
+        "image_id": "sha256:ebb528e4b10c99974dbfbe0bb699f40e487c09346e324d5791ba05060c0eaac0",
+        "networks": [
+          "rice-mixed-20261209t212046z-c1bac2ef_default"
+        ],
+        "limits": {
+          "NanoCpus": 0,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-mixed-20261209t212046z-c1bac2ef_default"
+        }
+      },
+      "observer": {
+        "image": "rice-mixed-20261209t212046z-c1bac2ef-app:local",
+        "image_id": "sha256:77e9be4e3988530eed9b1cbec17e2ff520468e5d64eafd2be87d8659639e730b",
+        "networks": [
+          "rice-mixed-20261209t212046z-c1bac2ef_default"
+        ],
+        "limits": {
+          "NanoCpus": 0,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-mixed-20261209t212046z-c1bac2ef_default"
+        }
+      },
+      "k6": {
+        "image": "grafana/k6:1.0.0",
+        "image_id": "sha256:5f4ce38d0f255612e349585cc23fb25f94be405fdcc547ff284227ab6b4b8a14",
+        "networks": [
+          "rice-mixed-20261209t212046z-c1bac2ef_default"
+        ],
+        "limits": {
+          "NanoCpus": 0,
+          "CpuQuota": 0,
+          "CpuPeriod": 0,
+          "CpusetCpus": "",
+          "Memory": 0,
+          "MemorySwap": 0,
+          "NetworkMode": "rice-mixed-20261209t212046z-c1bac2ef_default"
+        }
+      }
+    },
+    "compose_version": "5.8.1",
+    "git_commit": "a16dfb919e606b76e41671eeb7f2ef1c209b987a",
+    "git_status": "M load/INTEGRATED.md\n?? .idea/\n?? load/results/20261209T210146Z-6c5308a8/\n?? load/results/20261209T210743Z-1f827364/\n?? load/results/20261209T211354Z-ec3ab821/\n?? load/results/20261209T211716Z-a48c5578/\n?? load/results/capacity-20261209T211354Z-3e3090/",
+    "source_sha256": "4eb372b0ebcfe98c6836b8f20130fd1de3a66adbe219f8da68fd960e43466078",
+    "integrated_compose_sha256": "9c1d1bb5b37428d55a334e2f0afb19b60851651d1764ae4fa085704195b45b18",
+    "nginx_sha256": "9d2112e4c97a2b230fa49a834336dd92cb39d3dab7ccff19d36de202ebb7ca79",
+    "k6_version": "k6 v1.0.0 (commit/41b4984b75-dirty, go1.24.2, linux/amd64)"
+  },
+  "event": {
+    "event_id": "f9e8589f-dc32-431b-a5b4-2480a21193fa",
+    "start_at": "2026-12-09T21:22:15.020389Z",
+    "end_at": "2026-12-09T21:24:00.020389Z"
+  },
+  "files": [
+    {
+      "size_bytes": 1048576,
+      "sha256": "c36e4e76af08b373b53f369207e4df067765179e00b9ada90efe3f6cb4e138e9"
+    },
+    {
+      "size_bytes": 26214400,
+      "sha256": "9d9741387124d40cc26ae7eef89935e898542bb47aa307e7468256b368a5a372"
+    }
+  ],
+  "k6_exit": 99,
+  "ack_responses": 2499,
+  "unique_acks": 2080,
+  "workload_start": 1796851335.092213,
+  "mix_start": 1796851339.251,
+  "workload_end": 1796851399.941877,
+  "freshness_observations": [
+    {
+      "received_ms": 1796851339253,
+      "visible_ms": 1796851340305
+    },
+    {
+      "received_ms": 1796851343967,
+      "visible_ms": 1796851344246
+    },
+    {
+      "received_ms": 1796851348825,
+      "visible_ms": 1796851349373
+    },
+    {
+      "received_ms": 1796851353681,
+      "visible_ms": 1796851354223
+    },
+    {
+      "received_ms": 1796851358539,
+      "visible_ms": 1796851359359
+    },
+    {
+      "received_ms": 1796851363396,
+      "visible_ms": 1796851364196
+    },
+    {
+      "received_ms": 1796851368253,
+      "visible_ms": 1796851369318
+    },
+    {
+      "received_ms": 1796851372967,
+      "visible_ms": 1796851373514
+    },
+    {
+      "received_ms": 1796851377824,
+      "visible_ms": 1796851379845
+    },
+    {
+      "received_ms": 1796851383367,
+      "visible_ms": 1796851383854
+    },
+    {
+      "received_ms": 1796851388239,
+      "visible_ms": 1796851389685
+    },
+    {
+      "received_ms": 1796851393081,
+      "visible_ms": 1796851393683
+    }
+  ],
+  "resources": {
+    "gateway": {
+      "samples": 127,
+      "mean_cpu_percent": 8.958425196850394,
+      "max_cpu_percent": 82.59
+    },
+    "api-a": {
+      "samples": 127,
+      "mean_cpu_percent": 46.86976377952756,
+      "max_cpu_percent": 120.4
+    },
+    "api-b": {
+      "samples": 127,
+      "mean_cpu_percent": 52.01826771653543,
+      "max_cpu_percent": 103.29
+    },
+    "worker": {
+      "samples": 127,
+      "mean_cpu_percent": 22.235590551181105,
+      "max_cpu_percent": 33.08
+    },
+    "publisher": {
+      "samples": 127,
+      "mean_cpu_percent": 0.544724409448819,
+      "max_cpu_percent": 1.05
+    },
+    "postgres": {
+      "samples": 127,
+      "mean_cpu_percent": 39.4788188976378,
+      "max_cpu_percent": 172.59
+    },
+    "redis": {
+      "samples": 127,
+      "mean_cpu_percent": 5.823622047244094,
+      "max_cpu_percent": 83.86
+    },
+    "files": {
+      "samples": 127,
+      "mean_cpu_percent": 4.901496062992126,
+      "max_cpu_percent": 125.87
+    },
+    "observer": {
+      "samples": 127,
+      "mean_cpu_percent": 0.36511811023622043,
+      "max_cpu_percent": 0.95
+    },
+    "k6": {
+      "samples": 127,
+      "mean_cpu_percent": 13.181023622047244,
+      "max_cpu_percent": 72.91
+    }
+  },
+  "telemetry_errors": 0,
+  "verification": {
+    "event_id": "f9e8589f-dc32-431b-a5b4-2480a21193fa",
+    "snapshot_version": 108,
+    "attempts": 2080,
+    "correct_attempts": 834,
+    "solves": 81,
+    "winners": {
+      "20ca2b01-bd9c-4281-8aa0-1d94c19ddcb6": "9d99a623-b7d3-4726-8ef0-5e34bc959e41",
+      "46dbc467-0508-4d72-941e-1372b4325d6c": "9d99a623-b7d3-4726-8ef0-5e34bc959e41"
+    },
+    "rows": 80,
+    "points": 1978,
+    "acknowledged_checked": 2080,
+    "differences": [],
+    "ok": true,
+    "acknowledged_unique": 2080,
+    "ack_without_journal": 0,
+    "journal_without_ack": 0,
+    "statuses": {
+      "incorrect": 1246,
+      "correct": 81,
+      "already_solved": 753
+    },
+    "distinct_entries": 80,
+    "solving_entries": 80,
+    "final_snapshots": 1,
+    "public_pages_checked": 2
+  },
+  "queue": {
+    "max_pending": 23,
+    "max_age_s": 1.911343,
+    "max_processing_error": 0,
+    "last": {
+      "time": 1796851444.567084,
+      "pending": 0,
+      "processing_error": 0,
+      "oldest_pending_s": 0.0,
+      "checked": 2080,
+      "max_check_lag_s": 2.924058,
+      "state": "finished",
+      "solves": 81,
+      "version": 108,
+      "final": true,
+      "final_version": 108,
+      "postgres": {
+        "numbackends": 42,
+        "xact_commit": 43583,
+        "xact_rollback": 9154,
+        "blks_read": 429,
+        "blks_hit": 606617,
+        "tup_returned": 3096459,
+        "tup_fetched": 182955,
+        "tup_inserted": 12913,
+        "tup_updated": 2633,
+        "tup_deleted": 84,
+        "temp_files": 0,
+        "temp_bytes": 0,
+        "deadlocks": 0
+      },
+      "cache": {
+        "A": {
+          "competition_snapshot_cache_hits_total": 687,
+          "competition_snapshot_cache_misses_total": 0
+        },
+        "B": {
+          "competition_snapshot_cache_hits_total": 633,
+          "competition_snapshot_cache_misses_total": 0
+        }
+      }
+    },
+    "samples": 106
+  },
+  "cache_observed": {
+    "competition_snapshot_cache_hits_total": 1279,
+    "competition_snapshot_cache_misses_total": 0
+  },
+  "pg_delta": {
+    "numbackends": 23,
+    "xact_commit": 40898,
+    "xact_rollback": 7498,
+    "blks_read": 17,
+    "blks_hit": 552014,
+    "tup_returned": 3060271,
+    "tup_fetched": 155004,
+    "tup_inserted": 10929,
+    "tup_updated": 2294,
+    "tup_deleted": 5,
+    "temp_files": 0,
+    "temp_bytes": 0,
+    "deadlocks": 0
+  },
+  "k6_metrics": {
+    "http_req_blocked": {
+      "count": 4299,
+      "min": 0.0025,
+      "med": 0.0067,
+      "p(95)": 0.01380999999999999,
+      "max": 33.6071
+    },
+    "http_reqs": {
+      "count": 4299,
+      "rate": 67.10641597209384
+    },
+    "healthy_tech_failures": {
+      "rate": 0,
+      "passes": 0,
+      "fails": 4151
+    },
+    "mix_submit": {
+      "count": 2491,
+      "rate": 38.88394561211579
+    },
+    "latest_verified": {
+      "count": 415,
+      "rate": 6.478055973114433
+    },
+    "dropped_iterations": {
+      "count": 50,
+      "rate": 0.7804886714595702
+    },
+    "vus_max": {
+      "value": 80,
+      "min": 52,
+      "max": 80
+    },
+    "fresh_timeouts": {
+      "count": 0,
+      "rate": 0
+    },
+    "data_sent": {
+      "count": 1258394,
+      "rate": 19643.24522465389
+    },
+    "pinned_verified": {
+      "count": 830,
+      "rate": 12.956111946228866
+    },
+    "vus": {
+      "value": 17,
+      "min": 0,
+      "max": 50
+    },
+    "network_errors": {
+      "count": 0,
+      "rate": 0
+    },
+    "control_ok": {
+      "count": 1,
+      "rate": 0.015609773429191405
+    },
+    "iteration_duration": {
+      "max": 3254.557468,
+      "count": 4168,
+      "min": 2.8103,
+      "med": 18.3229505,
+      "p(95)": 918.6960300999996
+    },
+    "unlock_verified{node:B}": {
+      "count": 75,
+      "rate": 1.1707330071893554
+    },
+    "fresh_observations": {
+      "count": 12,
+      "rate": 0.18731728115029686
+    },
+    "replay_verified{node:B}": {
+      "count": 202,
+      "rate": 3.1531742326966636
+    },
+    "http_req_waiting": {
+      "min": 1.7625,
+      "med": 17.5399,
+      "p(95)": 879.2977328999998,
+      "max": 3253.697268,
+      "count": 4299
+    },
+    "download_duration_ms": {
+      "min": 7,
+      "med": 59.5,
+      "p(95)": 160.25,
+      "max": 203,
+      "count": 16
+    },
+    "api_b": {
+      "count": 2138,
+      "rate": 33.373695591611224
+    },
+    "baseline_freshness_ms": {
+      "min": 279,
+      "med": 701,
+      "p(95)": 1704.7499999999995,
+      "max": 2021,
+      "count": 12
+    },
+    "unlock_verified{node:A}": {
+      "count": 68,
+      "rate": 1.0614645931850155
+    },
+    "download_start_epoch_ms": {
+      "min": 1796851336419,
+      "med": 1796851336459.5,
+      "p(95)": 1796851336521.75,
+      "max": 1796851336530,
+      "count": 16
+    },
+    "http_req_connecting": {
+      "min": 0,
+      "med": 0,
+      "p(95)": 0,
+      "max": 33.5334,
+      "count": 4299
+    },
+    "download_ttfb_ms": {
+      "med": 13.5222,
+      "p(95)": 34.06827575,
+      "max": 35.8829,
+      "count": 16,
+      "min": 4.6024
+    },
+    "replay_verified{node:A}": {
+      "count": 217,
+      "rate": 3.3873208341345347
+    },
+    "download_started": {
+      "count": 16,
+      "rate": 0.24975637486706248
+    },
+    "download_bytes": {
+      "rate": 3404551.0269238637,
+      "count": 218103808
+    },
+    "receipt_ms": {
+      "max": 3254,
+      "count": 2491,
+      "min": 9,
+      "med": 20,
+      "p(95)": 1268.5
+    },
+    "http_req_tls_handshaking": {
+      "med": 0,
+      "p(95)": 0,
+      "max": 0,
+      "count": 4299,
+      "min": 0
+    },
+    "mix_board": {
+      "count": 1245,
+      "rate": 19.4341679193433
+    },
+    "download_end_epoch_ms": {
+      "count": 16,
+      "min": 1796851336427,
+      "med": 1796851336566,
+      "p(95)": 1796851336615.5,
+      "max": 1796851336641
+    },
+    "freshness_ms": {
+      "max": 2021,
+      "count": 12,
+      "min": 279,
+      "med": 701,
+      "p(95)": 1704.7499999999995
+    },
+    "http_req_failed": {
+      "rate": 0.0006978367062107466,
+      "passes": 3,
+      "fails": 4296
+    },
+    "ack_replayed": {
+      "rate": 6.540495066831198,
+      "count": 419
+    },
+    "baseline_fresh_observations": {
+      "rate": 0.18731728115029686,
+      "count": 12
+    },
+    "semantic_errors": {
+      "rate": 0,
+      "count": 0
+    },
+    "http_5xx": {
+      "count": 0,
+      "rate": 0
+    },
+    "baseline_tech_failures": {
+      "passes": 0,
+      "fails": 4151,
+      "rate": 0
+    },
+    "healthy_fresh_observations": {
+      "rate": 0.18731728115029686,
+      "count": 12
+    },
+    "download_ok": {
+      "rate": 0.24975637486706248,
+      "count": 16
+    },
+    "iterations": {
+      "count": 4168,
+      "rate": 65.06153565286978
+    },
+    "burst_control_receipt_ms": {
+      "min": 24,
+      "med": 24,
+      "p(95)": 192.29999999999998,
+      "max": 211,
+      "count": 3
+    },
+    "http_req_receiving": {
+      "min": 0.0197,
+      "med": 0.0953,
+      "p(95)": 0.15700999999999998,
+      "max": 195.361001,
+      "count": 4299
+    },
+    "ack_created": {
+      "count": 2080,
+      "rate": 32.46832873271812
+    },
+    "healthy_receipt_ms": {
+      "min": 9,
+      "med": 20,
+      "p(95)": 1268.5,
+      "max": 3254,
+      "count": 2491
+    },
+    "http_req_sending": {
+      "p(95)": 0.06021999999999998,
+      "max": 6.5786,
+      "count": 4299,
+      "min": 0.0071,
+      "med": 0.0342
+    },
+    "replay_verified": {
+      "count": 419,
+      "rate": 6.540495066831198
+    },
+    "healthy_freshness_ms": {
+      "min": 279,
+      "med": 701,
+      "p(95)": 1704.7499999999995,
+      "max": 2021,
+      "count": 12
+    },
+    "burst_link_ms": {
+      "min": 67,
+      "med": 115.5,
+      "p(95)": 167.25,
+      "max": 171,
+      "count": 16
+    },
+    "baseline_receipt_ms": {
+      "count": 2491,
+      "min": 9,
+      "med": 20,
+      "p(95)": 1268.5,
+      "max": 3254
+    },
+    "api_a": {
+      "count": 2145,
+      "rate": 33.482964005615564
+    },
+    "download_hashes_verified": {
+      "count": 2,
+      "rate": 0.03121954685838281
+    },
+    "data_received": {
+      "count": 228544348,
+      "rate": 3567525.4908022736
+    },
+    "mix_catalog": {
+      "count": 415,
+      "rate": 6.478055973114433
+    },
+    "http_req_duration": {
+      "p(95)": 879.4299728999998,
+      "max": 3253.808468,
+      "count": 4299,
+      "min": 1.8494,
+      "med": 17.6908
+    },
+    "tech_failures": {
+      "fails": 4151,
+      "rate": 0,
+      "passes": 0
+    },
+    "download_aborted": {
+      "count": 0,
+      "rate": 0
+    },
+    "unlock_verified": {
+      "count": 143,
+      "rate": 2.232197600374371
+    }
+  }
+}
