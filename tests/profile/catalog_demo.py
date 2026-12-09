@@ -48,8 +48,11 @@ def seed(event_id: str = 'E1', start_in_minutes: int | None = None) -> None:
         raise SystemExit('Задайте DEMO_PASSWORD у .env')
 
     with connect() as tx:
-        if not tx.execute("SELECT 1 FROM catalog_migrations WHERE name='tests/profile/catalog_external.sql'").fetchone():
-            raise SystemExit('Seed дозволено лише в автономній схемі профілю catalog')
+        # Спільна БД integrated має справжні таблиці заліку замість підміни catalog_external.sql.
+        integrated = os.getenv('DEPLOYMENT_PROFILE') == 'integrated'
+        if not integrated and not tx.execute(
+                "SELECT 1 FROM catalog_migrations WHERE name='tests/profile/catalog_external.sql'").fetchone():
+            raise SystemExit('Seed дозволено лише в автономній схемі профілю catalog або в профілі integrated')
         for user_id, public_name in PUBLIC_NAMES.items():
             role = AccountRole.ORGANIZER if user_id == ORGANIZER else AccountRole.PARTICIPANT
             tx.execute('''INSERT INTO users (user_id, login, public_name, password_hash, role, timezone)
