@@ -55,7 +55,10 @@ class ScoreLedger:
             winner_id, first_id = fact.entry_id, fact.submission_id
         if new_solve:
             count += 1
-        ordinary_value = self._scoring_policy.score(count, False, ScoringConfig.model_validate(config))
+        # psycopg повертає jsonb як dict, транзакція worker-а (SQLAlchemy + asyncpg) — як текст JSON.
+        scoring = ScoringConfig.model_validate_json(config) if isinstance(config, str) \
+            else ScoringConfig.model_validate(config)
+        ordinary_value = self._scoring_policy.score(count, False, scoring)
 
         if new_solve:
             tx.execute('''INSERT INTO solves (event_id, task_id, entry_id, earliest_correct_submission_id)
