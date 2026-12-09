@@ -212,9 +212,9 @@ class CtfTaskConfig(ContractModel):
 class NumericTaskConfig(ContractModel):
     task_id: str
     module_key: str = "numeric"
-    module_version: str = "1.0.0"
+    module_version: str = "1"
     checker_type: Literal["numeric_v1"] = "numeric_v1"
-    checker_version: str = "1.0.0"
+    checker_version: str = "1"
     config_version: int = Field(ge=1)
     expected_value: str
     absolute_tolerance: str

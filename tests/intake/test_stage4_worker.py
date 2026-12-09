@@ -15,8 +15,6 @@ from competition_engine.intake.ingress import IngressTracker
 from competition_engine.intake.repository import SubmissionRepository
 from competition_engine.intake.submissions import SubmissionService
 from competition_engine.intake.worker import VerificationWorker
-from competition_engine.modules.ctf.checker import ExactFlagChecker
-from competition_engine.modules.ctf.module import CtfModule
 from tests.doubles import (
     FixtureCatalogAccess,
     FixtureProgressReader,
@@ -63,8 +61,6 @@ async def worker_env():
         key_version=settings.flag_hmac_key_version,
     )
     fact_sink = RecordingFactSink(progress_reader=progress)
-    checker = ExactFlagChecker(settings=settings)
-    module = CtfModule(checker=checker)
     repo = SubmissionRepository()
     tracker = IngressTracker(db_manager=db, repo=repo)
     audit = InMemoryAuditWriter()
@@ -77,7 +73,6 @@ async def worker_env():
         catalog_access=catalog,
         task_config_reader=config_reader,
         repo=repo,
-        module=module,
         ingress_tracker=tracker,
         audit_writer=audit,
         settings=settings,
@@ -87,7 +82,6 @@ async def worker_env():
         task_config_reader=config_reader,
         checked_fact_sink=fact_sink,
         repo=repo,
-        module=module,
         settings=settings,
         base_retry_delay_seconds=0.0,
     )
@@ -101,7 +95,6 @@ async def worker_env():
         "catalog": catalog,
         "config_reader": config_reader,
         "fact_sink": fact_sink,
-        "module": module,
         "audit": audit,
         "run_a": run_a.ingress_run_id,
         "run_b": run_b.ingress_run_id,
@@ -224,7 +217,6 @@ async def test_worker_retries_processing_error_and_requeue(worker_env) -> None:
     svc: SubmissionService = worker_env["service"]
     repo: SubmissionRepository = worker_env["repo"]
     fact_sink: RecordingFactSink = worker_env["fact_sink"]
-    module: CtfModule = worker_env["module"]
     audit: InMemoryAuditWriter = worker_env["audit"]
     run_a: str = worker_env["run_a"]
 
@@ -235,7 +227,6 @@ async def test_worker_retries_processing_error_and_requeue(worker_env) -> None:
         task_config_reader=flaky_reader,
         checked_fact_sink=fact_sink,
         repo=repo,
-        module=module,
         settings=settings,
         base_retry_delay_seconds=0.0,
     )

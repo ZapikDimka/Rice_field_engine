@@ -32,7 +32,7 @@ from competition_engine.intake.db import DatabaseManager
 from competition_engine.intake.ingress import IngressTracker
 from competition_engine.intake.models import SubmissionModel
 from competition_engine.intake.repository import SubmissionRepository
-from competition_engine.modules.ctf.module import CtfModule, ctf_module
+from competition_engine.catalog.modules import ModuleRegistry, build_module_registry
 
 
 def compute_request_fingerprint(task_id: str, raw_answer: str, request_hmac_key: str) -> bytes:
@@ -61,7 +61,7 @@ class SubmissionService:
         catalog_access: CatalogAccessPort,
         task_config_reader: TaskConfigReader,
         repo: SubmissionRepository | None = None,
-        module: CtfModule | None = None,
+        module_registry: ModuleRegistry | None = None,
         ingress_tracker: IngressTracker | None = None,
         audit_writer: AuditWriterPort | None = None,
         settings: Settings | None = None,
@@ -70,10 +70,10 @@ class SubmissionService:
         self._catalog = catalog_access
         self._config_reader = task_config_reader
         self._repo = repo or SubmissionRepository()
-        self._module = module or ctf_module
         self._tracker = ingress_tracker
         self._audit = audit_writer
         self._settings = settings or get_settings()
+        self._modules = module_registry or build_module_registry(self._settings)
 
     def _to_receipt(self, model: SubmissionModel) -> SubmissionReceipt:
         return SubmissionReceipt(
@@ -172,12 +172,19 @@ class SubmissionService:
                 "Task is locked for this participant",
             )
 
-        # Крок 3. Отримуємо закріплену конфігурацію та готуємо відповідь (без збереження сирого прапора)
+        # Крок 3. Приватна конфігурація визначає версію модуля та формат відповіді для черги.
         task_config = await self._config_reader.get_config(
             task_id=task_id,
             config_version=access_ctx.config_version,
         )
-        prepared = self._module.prepare_answer(answer=answer, task_config=task_config)
+        if (task_config.module_key != access_ctx.module_key or task_config.checker_type != access_ctx.checker_type
+                or task_config.checker_version != access_ctx.checker_version):
+            raise CompetitionError(ReasonCode.INVALID_INPUT, 'Конфігурація перевірки не відповідає завданню.')
+        module = self._modules.for_intake_config(task_config)
+        try:
+            prepared = module.prepare_answer(answer=answer, task_config=task_config)
+        except ValueError as exc:
+            raise CompetitionError(ReasonCode.INVALID_INPUT, str(exc)) from exc
 
         # Повтори та запити поза вікном не потребують запуску нового процесу після рестарту.
         if ingress_run_id is None:
@@ -287,20 +294,15 @@ class SubmissionService:
         self,
         event_id: str,
         viewer_id: str,
-        reference_task_id: str,
     ) -> MySubmissions:
         """
         Повертає історію спроб учасника або його команди в межах події.
         """
-        ctx = await self._catalog.resolve_access(
-            task_id=reference_task_id,
-            author_id=viewer_id,
-            received_at=datetime.now(timezone.utc),
-        )
+        entry_id = await self._catalog.resolve_event_entry(event_id=event_id, author_id=viewer_id)
         async with self._db.transaction() as tx:
             records = await self._repo.list_by_entry(
                 event_id=event_id,
-                entry_id=ctx.entry_id,
+                entry_id=entry_id,
                 tx=tx,
             )
 

@@ -26,6 +26,10 @@ class CatalogAccessPort(Protocol):
     ) -> TaskAccessContext:
         ...
 
+    async def resolve_event_entry(self, event_id: str, author_id: str) -> str:
+        """Заліковий запис у події для читання власної історії без прив’язки до завдання."""
+        ...
+
 
 @runtime_checkable
 class TaskConfigReader(Protocol):

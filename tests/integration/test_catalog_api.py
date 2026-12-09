@@ -130,7 +130,8 @@ def test_modules_are_listed_for_organizers_only(stand):
     org = stand.client(stand.user('org', 'organizer'))
     body = org.get('/modules').json()
     validate('Modules', body)
-    assert [(m['module_key'], m['checker_types']) for m in body['items']] == [('ctf', ['exact_flag_v1'])]
+    assert [(m['module_key'], m['version'], m['checker_types']) for m in body['items']] == [
+        ('ctf', '1', ['exact_flag_v1']), ('numeric', '1', ['numeric_v1'])]
     assert stand.client(stand.user('p')).get('/modules').status_code == 403
     assert stand.client().get('/health/ready').json() == {'status': 'ok'}
 

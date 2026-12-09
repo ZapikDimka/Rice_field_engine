@@ -8,8 +8,6 @@ from competition_engine.config import get_settings
 from competition_engine.intake.db import DatabaseManager
 from competition_engine.intake.repository import SubmissionRepository
 from competition_engine.intake.worker import VerificationWorker
-from competition_engine.modules.ctf.checker import ExactFlagChecker
-from competition_engine.modules.ctf.module import CtfModule
 from tests.doubles import (
     FixtureProgressReader,
     FixtureTaskConfigReader,
@@ -37,8 +35,6 @@ async def main() -> None:
         key_version=settings.flag_hmac_key_version,
     )
     fact_sink = RecordingFactSink(progress_reader=progress)
-    checker = ExactFlagChecker(settings=settings)
-    module = CtfModule(checker=checker)
     repo = SubmissionRepository()
 
     worker = VerificationWorker(
@@ -46,7 +42,6 @@ async def main() -> None:
         task_config_reader=config_reader,
         checked_fact_sink=fact_sink,
         repo=repo,
-        module=module,
         settings=settings,
     )
 

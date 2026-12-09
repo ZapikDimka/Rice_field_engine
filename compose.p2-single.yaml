@@ -1,0 +1,26 @@
+# Лише одноразовий P2: звичайний integrated, але один API та одна обов’язкова drain-позначка.
+x-single: &single
+  EXPECTED_INGRESS_IDS: A
+
+services:
+  gateway:
+    depends_on: !override
+      api-a: {condition: service_healthy}
+    volumes:
+      - type: bind
+        source: ${P2_NGINX_SINGLE:?Потрібна конфігурація одного upstream від load/p2.py}
+        target: /etc/nginx/nginx.conf
+        read_only: true
+  api-a:
+    cpus: 2
+    environment: *single
+  api-b:
+    profiles: !override [p2-unused]
+  migrate:
+    environment: *single
+  seed:
+    environment: *single
+  worker:
+    environment: *single
+  publisher:
+    environment: *single

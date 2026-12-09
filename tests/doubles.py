@@ -18,6 +18,7 @@ from competition_engine.contracts.models import (
     ApplyResult,
     CheckedSubmission,
     CtfTaskConfig,
+    NumericTaskConfig,
     ScoringConfig,
     SolvedTaskSet,
     StoredTaskConfig,
@@ -47,11 +48,16 @@ def build_default_contract_fixture() -> dict[str, Any]:
             "end_at": "2026-12-01T20:00:00Z",
             "state": "live",
         },
+        "events": [
+            {"event_id": "EN", "module_key": "numeric", "module_version": "1", "config_version": 1,
+             "start_at": "2026-12-01T18:00:00Z", "end_at": "2030-01-01T00:00:00Z", "state": "live"},
+        ],
         "members": [
             {"event_id": "E1", "user_id": "U1", "entry_id": "G1"},
             {"event_id": "E1", "user_id": "U2", "entry_id": "G2"},
             {"event_id": "E1", "user_id": "U3", "entry_id": "G2"},
             {"event_id": "E1", "user_id": "U4", "entry_id": "G3"},
+            {"event_id": "EN", "user_id": "U1", "entry_id": "GN"},
         ],
         "tasks": [
             {
@@ -105,6 +111,8 @@ def build_default_contract_fixture() -> dict[str, Any]:
                     "floor": 1,
                 },
             },
+            {"task_id": "TN", "event_id": "EN", "checker_type": "numeric_v1", "checker_version": "1",
+             "module_version": "1", "config_version": 1, "expected_value": "-2.5", "absolute_tolerance": "0.01"},
         ],
         "solved_tasks": {},
     }
@@ -165,6 +173,14 @@ class FixtureCatalogAccess:
 
         self.progress_reader = progress_reader or FixtureProgressReader()
 
+    async def resolve_event_entry(self, event_id: str, author_id: str) -> str:
+        if event_id not in self.events:
+            raise CompetitionError(ReasonCode.NOT_FOUND, 'Подію не знайдено.')
+        entry_id = self.members.get((event_id, author_id))
+        if entry_id is None:
+            raise CompetitionError(ReasonCode.FORBIDDEN, 'Автор не зареєстрований у цій події.')
+        return entry_id
+
     async def resolve_access(
         self,
         task_id: str,
@@ -177,16 +193,8 @@ class FixtureCatalogAccess:
             raise CompetitionError(ReasonCode.NOT_FOUND, f"Task '{task_id}' not found")
 
         event_id = task["event_id"]
-        event = self.events.get(event_id)
-        if event is None:
-            raise CompetitionError(ReasonCode.NOT_FOUND, f"Event '{event_id}' not found")
-
-        entry_id = self.members.get((event_id, author_id))
-        if entry_id is None:
-            raise CompetitionError(
-                ReasonCode.FORBIDDEN,
-                f"User '{author_id}' is not registered in event '{event_id}'",
-            )
+        entry_id = await self.resolve_event_entry(event_id, author_id)
+        event = self.events[event_id]
 
         start_at = ensure_utc(datetime.fromisoformat(event["start_at"].replace("Z", "+00:00")))
         end_at = ensure_utc(datetime.fromisoformat(event["end_at"].replace("Z", "+00:00")))
@@ -217,13 +225,13 @@ class FixtureCatalogAccess:
             access_status=access_status,
             module_key=event.get("module_key", "ctf"),
             checker_type=task.get("checker_type", "exact_flag_v1"),
-            checker_version=task.get("checker_version", "1.0.0"),
+            checker_version=task.get("checker_version", "1" if task.get("checker_type") == "numeric_v1" else "1.0.0"),
             config_version=int(task.get("config_version", 1)),
         )
 
 
 class FixtureTaskConfigReader:
-    """Створює приватну CTF-конфігурацію з демоданих."""
+    """Читає закріплені конфігурації автономного intake; для демопрапорів обчислює HMAC."""
 
     def __init__(
         self,
@@ -234,7 +242,7 @@ class FixtureTaskConfigReader:
         data = fixture if fixture is not None else load_fixture_data()
         self.hmac_key = hmac_key
         self.key_version = key_version
-        self._configs: dict[tuple[str, int], CtfTaskConfig] = {}
+        self._configs: dict[tuple[str, int], StoredTaskConfig] = {}
 
         for t in data.get("tasks", []):
             task_id = t["task_id"]
@@ -244,6 +252,17 @@ class FixtureTaskConfigReader:
                 {"first_points": 120, "base_points": 100, "decay": 1, "floor": 1},
             )
             scoring = ScoringConfig.model_validate(scoring_raw)
+
+            checker_type = t.get("checker_type", "exact_flag_v1")
+            if checker_type == "numeric_v1":
+                self._configs[(task_id, cfg_ver)] = NumericTaskConfig(
+                    task_id=task_id, module_version=t.get("module_version", "1"),
+                    checker_version=t.get("checker_version", "1"), config_version=cfg_ver,
+                    expected_value=t["expected_value"], absolute_tolerance=t.get("absolute_tolerance", "0"),
+                    scoring_config=scoring)
+                continue
+            if checker_type != "exact_flag_v1":
+                raise ValueError(f"Невідомий тип перевірки завдання {task_id}")
 
             if "reference_digest" in t:
                 ref_digest = t["reference_digest"]

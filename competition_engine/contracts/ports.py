@@ -7,6 +7,7 @@ from .types import ApplyResult, CheckedSubmission, SolvedTaskSet, TaskAccessCont
 
 class CatalogAccessPort(Protocol):
     def resolve_access(self, task_id: str, author_id: str, received_at: datetime) -> TaskAccessContext: ...
+    def resolve_event_entry(self, event_id: str, author_id: str) -> str: ...
 
 
 class CheckedFactSink(Protocol):

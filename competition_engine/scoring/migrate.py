@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def migrate(tx, standalone=False):
     scripts = sorted((ROOT / 'db/migrations/scoring').glob('*.sql'))
     if standalone:
-        scripts.insert(0, ROOT / 'tests/profile/external.sql')
+        scripts[:0] = [ROOT / 'tests/profile/external.sql', ROOT / 'tests/profile/scoring_module_pins.sql']
     tx.execute("SELECT pg_advisory_xact_lock(hashtext('rice.scoring.migrations'))")
     tx.execute('CREATE TABLE IF NOT EXISTS scoring_migrations (name text PRIMARY KEY, digest text NOT NULL)')
     for path in scripts:

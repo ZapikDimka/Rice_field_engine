@@ -87,7 +87,7 @@ class TaskCatalog:
         return [TrackView(track_id=t, event_id=event_id, title=title) for t, title in rows]
 
     def save_task(self, event_id: str, owner_id: str, data: TaskWrite, task_id: str | None = None) -> TaskAdminView:
-        """Створити (task_id=None) або повністю замінити завдання чернетки. Еталон зберігається лише як HMAC."""
+        """Створити або замінити завдання чернетки. Еталон лишається у приватній конфігурації модуля."""
         with connect() as tx:
             event = store.owned_event(tx, event_id, owner_id, lock=True)
             _require_draft(event)

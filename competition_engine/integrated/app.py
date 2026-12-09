@@ -141,6 +141,7 @@ def create_app(settings: Settings | None = None, start_ticker: bool = True) -> I
         db_manager=db,
         catalog_access=AsyncCatalogAccess(catalog.catalog_access),
         task_config_reader=AsyncTaskConfigReader(catalog.task_config_reader),
+        module_registry=catalog.module_registry,
         session_resolver=CatalogSessionResolver(catalog.session_service),
         audit_writer=AsyncAuditWriter(),
         repo=IntegratedSubmissionRepository(owner),

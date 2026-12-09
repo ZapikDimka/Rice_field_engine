@@ -13,8 +13,6 @@ from competition_engine.intake.api import create_intake_app
 from competition_engine.intake.db import DatabaseManager
 from competition_engine.intake.repository import SubmissionRepository
 from competition_engine.intake.worker import VerificationWorker
-from competition_engine.modules.ctf.checker import ExactFlagChecker
-from competition_engine.modules.ctf.module import CtfModule
 from tests.doubles import (
     FixtureCatalogAccess,
     FixtureProgressReader,
@@ -53,8 +51,8 @@ async def http_env():
 
     fixture = build_default_contract_fixture()
     # Розширюємо вікно події на поточний рік, щоб реальний серверний годинник middleware був усередині вікна
-    fixture["event"]["start_at"] = "2020-01-01T00:00:00Z"
-    fixture["event"]["end_at"] = "2030-01-01T00:00:00Z"
+    for event in (fixture["event"], *fixture["events"]):
+        event.update(start_at="2020-01-01T00:00:00Z", end_at="2030-01-01T00:00:00Z")
 
     progress = FixtureProgressReader()
     catalog = FixtureCatalogAccess(fixture=fixture, progress_reader=progress)
@@ -80,7 +78,6 @@ async def http_env():
         task_config_reader=config_reader,
         checked_fact_sink=fact_sink,
         repo=SubmissionRepository(),
-        module=CtfModule(checker=ExactFlagChecker(settings=settings)),
         settings=settings,
     )
 
@@ -180,3 +177,30 @@ async def test_full_http_submission_lifecycle_and_html_history(http_env) -> None
     metrics_res = await client.get("/metrics")
     assert metrics_res.status_code == 200
     assert "competition_submissions_received_total" in metrics_res.text
+
+
+@pytest.mark.asyncio
+async def test_numeric_intake_uses_the_same_queue_and_worker(http_env) -> None:
+    client, worker = http_env["client"], http_env["worker"]
+    user = {"X-User-Id": "U1"}
+    invalid = await client.post("/tasks/TN/submissions", json={"answer": "1e9999999"},
+                                headers=user | {"Idempotency-Key": "bad"})
+    assert invalid.status_code == 422 and invalid.json()["reason_code"] == "invalid_input"
+    assert await worker.run_batch() == 0
+    receipts = []
+    for key, value in (("right", "-2.51"), ("wrong", "-2.48")):
+        response = await client.post("/tasks/TN/submissions", json={"answer": value},
+                                     headers=user | {"Idempotency-Key": key})
+        assert response.status_code == 202 and response.json()["status"] == "pending"
+        receipts.append(response.json()["status_url"])
+    assert await worker.run_batch() == 2
+    for url, status in zip(receipts, ("correct", "incorrect"), strict=True):
+        response = await client.get(url, headers=user)
+        assert response.status_code == 200 and response.json()["status"] == status
+        assert "expected_value" not in response.text and "absolute_tolerance" not in response.text
+    history = await client.get("/events/EN/submissions/me", headers=user)
+    assert history.status_code == 200
+    assert {item["id"] for item in history.json()["items"]} == {url.rsplit("/", 1)[1] for url in receipts}
+    # Членство у CTF-події E1 не дає доступу до історії числової EN, навіть з посиланням на T1.
+    outsider = await client.get("/events/EN/submissions/me?task_id=T1", headers={"X-User-Id": "U3"})
+    assert outsider.status_code == 403

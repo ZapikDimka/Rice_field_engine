@@ -19,7 +19,7 @@ from competition_engine.contracts.async_transaction import Transaction
 from competition_engine.intake.db import DatabaseManager
 from competition_engine.intake.models import SubmissionModel
 from competition_engine.intake.repository import SubmissionRepository
-from competition_engine.modules.ctf.module import CtfModule, ctf_module
+from competition_engine.catalog.modules import ModuleRegistry, build_module_registry
 
 logger = logging.getLogger(__name__)
 
@@ -38,7 +38,7 @@ class VerificationWorker:
         task_config_reader: TaskConfigReader,
         checked_fact_sink: CheckedFactSink,
         repo: SubmissionRepository | None = None,
-        module: CtfModule | None = None,
+        module_registry: ModuleRegistry | None = None,
         settings: Settings | None = None,
         base_retry_delay_seconds: float = 1.0,
         clock: Callable[[], datetime] | None = None,
@@ -47,8 +47,8 @@ class VerificationWorker:
         self._config_reader = task_config_reader
         self._fact_sink = checked_fact_sink
         self._repo = repo or SubmissionRepository()
-        self._module = module or ctf_module
         self._settings = settings or get_settings()
+        self._modules = module_registry or build_module_registry(self._settings)
         self._base_retry_delay_seconds = base_retry_delay_seconds
         self._clock = clock or (lambda: datetime.now(timezone.utc))
 
@@ -70,7 +70,10 @@ class VerificationWorker:
             config_version=submission.config_version,
         )
         prepared = _PREPARED_ANSWER_ADAPTER.validate_python(submission.prepared_answer)
-        is_correct = self._module.check(answer=prepared, task_config=task_config)
+        if submission.checker_version != task_config.checker_version:
+            raise ValueError('Версія перевірки подання не відповідає конфігурації завдання.')
+        module = self._modules.for_intake_config(task_config)
+        is_correct = module.check(answer=prepared, task_config=task_config)
 
         received_at = ensure_utc(submission.received_at)
         fact = CheckedSubmission(

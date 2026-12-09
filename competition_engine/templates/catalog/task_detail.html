@@ -66,7 +66,7 @@
         <div><dt>Перевірка</dt><dd><code>{{ admin.checker_type }}</code>, версія {{ admin.checker_version }}</dd></div>
         <div><dt>Умова відкриття</dt><dd>{% if admin.unlock_rule.value == 'at_time' %}За розкладом: {{ admin.opens_at|local(zone) }} ({{ admin.opens_at|utc }}){% elif admin.unlock_rule.value == 'after_solve' %}Після розв’язання «{{ prerequisite }}»{% else %}На старті події{% endif %}</dd></div>
       </dl>
-      <p class="muted">Еталон відповіді зберігається лише як HMAC. Попередній перегляд не створює спроб.</p>
+      <p class="muted">Еталон не відображається учасникам. Попередній перегляд не створює спроб.</p>
       {% for file, status in owner_attachments if status.value != 'ready' %}
       <div class="participant-file"><strong>{{ file.file_name }}</strong><span class="badge">{{ 'Обробляється' if status.value == 'staged' else 'Помилка завантаження' }}</span></div>
       {% endfor %}

@@ -1,13 +1,13 @@
+from competition_engine.catalog.modules import ModuleRegistry, build_module_registry
 from competition_engine.contracts.transaction import Transaction
 from competition_engine.contracts.types import ApplyResult, CheckedSubmission, ScoringConfig, SolvedTaskSet
-from competition_engine.modules.ctf.scoring import CtfScoringPolicy
 
 from .db import connect
 
 
 class ScoreLedger:
-    def __init__(self, scoring_policy: CtfScoringPolicy | None = None):
-        self._scoring_policy = scoring_policy if scoring_policy is not None else CtfScoringPolicy()
+    def __init__(self, module_registry: ModuleRegistry | None = None):
+        self._modules = module_registry or build_module_registry()
 
     def apply_checked(self, fact: CheckedSubmission, tx: Transaction) -> ApplyResult:
         """Залік у транзакції worker. Статус подання і COMMIT належать caller-у."""
@@ -27,7 +27,7 @@ class ScoreLedger:
         # Окремий запит ПІСЛЯ блокування: за READ COMMITTED бачить також Solve,
         # який щойно зафіксував worker, завершення якого ми чекали.
         context = tx.execute('''
-            SELECT t.scoring_config, prev.received_at, prev.ingress_id, prev.submission_id,
+            SELECT e.module_key, e.module_version, t.scoring_config, prev.received_at, prev.ingress_id, prev.submission_id,
                    first_attempt.received_at, first_attempt.ingress_id
               FROM submissions AS incoming
               JOIN tasks AS t USING (event_id, task_id)
@@ -41,7 +41,7 @@ class ScoreLedger:
         ''', (first_id, *task, fact.entry_id, fact.submission_id, fact.received_at, fact.ingress_id)).fetchone()
         if context is None:
             raise ValueError('Факт не відповідає поданню або опублікованій конфігурації завдання')
-        config, prev_at, prev_ingress, prev_id, first_at, first_ingress = context
+        module_key, module_version, config, prev_at, prev_ingress, prev_id, first_at, first_ingress = context
 
         # Unicode-порядок Python збігається з побайтовим COLLATE "C" для UTF-8.
         earliest_key = (fact.received_at, fact.ingress_id, fact.submission_id)
@@ -58,7 +58,8 @@ class ScoreLedger:
         # psycopg повертає jsonb як dict, транзакція worker-а (SQLAlchemy + asyncpg) — як текст JSON.
         scoring = ScoringConfig.model_validate_json(config) if isinstance(config, str) \
             else ScoringConfig.model_validate(config)
-        ordinary_value = self._scoring_policy.score(count, False, scoring)
+        module = self._modules.get_module(module_key, module_version)
+        ordinary_value = module.score(count, False, scoring)
 
         if new_solve:
             tx.execute('''INSERT INTO solves (event_id, task_id, entry_id, earliest_correct_submission_id)

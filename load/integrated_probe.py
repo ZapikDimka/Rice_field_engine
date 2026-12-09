@@ -24,6 +24,7 @@ from competition_engine.scoring.db import connect
 GATEWAY = 'http://gateway'
 MIB = 1024 ** 2
 SCORING = {'first_points': 120, 'base_points': 100, 'decay': 1, 'floor': 1}
+P2_TASKS = 8
 UUID_PATTERN = re.compile(r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}')
 
 
@@ -53,7 +54,7 @@ def iso(value):
     return value.isoformat().replace('+00:00', 'Z')
 
 
-def seed(run_id, participants, event_seconds):
+def seed(run_id, participants, event_seconds, *, p2=False):
     from competition_engine.catalog.auth import CSRF_COOKIE, CSRF_HEADER, SESSION_COOKIE, hash_password
 
     check_profile()
@@ -100,19 +101,28 @@ def seed(run_id, participants, event_seconds):
                 'checker_type': 'exact_flag_v1', 'checker_version': '1', 'checker_config': {'expected_answer': flag},
                 'scoring_config': SCORING, **rule})['task_id']
 
-        flag_a, flag_b = secrets.token_hex(16), secrets.token_hex(16)
-        task_a = task('A', flag_a, unlock_rule='at_start')
-        task_b = task('B', flag_b, unlock_rule='after_solve', prerequisite_task_id=task_a)
-        attachments = []
-        for size in (MIB, 25 * MIB):
-            # Фіксований несекретний вміст незалежний від ID запуску, сесій та відповідей завдань.
-            data = hashlib.shake_256(f'integrated-attachment-v1:{size}'.encode('ascii')).digest(size)
-            attachment = post(owner, f'/tasks/{task_a}/attachments', 201,
-                              files={'file': (f'{size // MIB}MiB.bin', data, 'application/octet-stream')})
-            require(attachment['size_bytes'] == size, 'Розмір прийнятого вкладення не збігається з оригіналом.')
-            attachments.append({'attachment_id': attachment['attachment_id'], 'size_bytes': size,
-                                'sha256': hashlib.sha256(data).hexdigest()})
-            del data
+        if p2:
+            open_tasks = []
+            for i in range(P2_TASKS):
+                flag = secrets.token_hex(16)
+                open_tasks.append({'task_id': task(f'P2-{i + 1}', flag, unlock_rule='at_start'), 'flag': flag})
+            fixture = {'tasks': open_tasks}
+        else:
+            flag_a, flag_b = secrets.token_hex(16), secrets.token_hex(16)
+            task_a = task('A', flag_a, unlock_rule='at_start')
+            task_b = task('B', flag_b, unlock_rule='after_solve', prerequisite_task_id=task_a)
+            attachments = []
+            for size in (MIB, 25 * MIB):
+                # Фіксований несекретний вміст незалежний від ID запуску, сесій та відповідей завдань.
+                data = hashlib.shake_256(f'integrated-attachment-v1:{size}'.encode('ascii')).digest(size)
+                attachment = post(owner, f'/tasks/{task_a}/attachments', 201,
+                                  files={'file': (f'{size // MIB}MiB.bin', data, 'application/octet-stream')})
+                require(attachment['size_bytes'] == size, 'Розмір прийнятого вкладення не збігається з оригіналом.')
+                attachments.append({'attachment_id': attachment['attachment_id'], 'size_bytes': size,
+                                    'sha256': hashlib.sha256(data).hexdigest()})
+                del data
+            fixture = {'task_a': task_a, 'task_b': task_b, 'flag_a': flag_a, 'flag_b': flag_b,
+                       'attachments': attachments}
         require(post(owner, path + '/publish', 200)['state'] == 'scheduled', 'Подія не перейшла до scheduled.')
 
         def register(person):
@@ -123,11 +133,10 @@ def seed(run_id, participants, event_seconds):
         users = list(pool.map(register, users))
         require(len({user['entry_id'] for user in users}) == participants and datetime.now(timezone.utc) < start,
                 'До початку події не зареєстровано потрібну кількість різних учасників.')
-    return {'event_id': event_id, 'task_a': task_a, 'task_b': task_b, 'flag_a': flag_a, 'flag_b': flag_b,
-            'attachments': attachments, 'users': users, 'start_at': iso(start), 'end_at': iso(end)}
+    return {**fixture, 'event_id': event_id, 'users': users, 'start_at': iso(start), 'end_at': iso(end)}
 
 
-def sample(event_id, http):
+def sample(event_id, http, nodes=('A', 'B')):
     """Один зріз журналу події; накопичувальні лічильники postgres стосуються всієї її БД."""
     with connect() as tx, tx.cursor(row_factory=dict_row) as cursor:
         cursor.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY')
@@ -148,14 +157,17 @@ def sample(event_id, http):
         event = cursor.fetchone()
         require(event is not None, 'Подію не знайдено.')
         result.update(event)
+        # deadlocks — накопичувальний лічильник; lock_waiting_sessions — миттєвий зріз, не сума очікувань.
         cursor.execute('''SELECT numbackends,xact_commit,xact_rollback,blks_read,blks_hit,tup_returned,tup_fetched,
-            tup_inserted,tup_updated,tup_deleted,temp_files,temp_bytes,deadlocks FROM pg_stat_database
+            tup_inserted,tup_updated,tup_deleted,temp_files,temp_bytes,deadlocks,
+            (SELECT count(*) FROM pg_stat_activity WHERE datname=current_database() AND wait_event_type='Lock'
+                AND pid<>pg_backend_pid()) AS lock_waiting_sessions FROM pg_stat_database
             WHERE datname=current_database()''')
         result['postgres'] = cursor.fetchone()
     # Це діагностика процесів, а не трафік змагання: gateway не дає адресно прочитати обидва вузли.
     result['cache'] = {}
     keys = ('competition_snapshot_cache_hits_total', 'competition_snapshot_cache_misses_total')
-    for node in ('A', 'B'):
+    for node in nodes:
         try:
             response = http.get(f'http://api-{node.lower()}:8000/metrics/leaderboard')
             response.raise_for_status()
@@ -184,7 +196,22 @@ def check_public_pages(http, event_id, snapshot, rows, differences):
     return pages
 
 
-def verify(event_id, receipts):
+def _p2_accounting(tx, event_id, differences):
+    # Однакові ключі контрольного повтору повинні залишити лише один запис-якір на завдання.
+    # Перевіряємо також реальний вердикт КОЖНОЇ заявки за класом відповіді генератора.
+    groups = tx.execute('''SELECT task_id, count(*), count(*) FILTER (WHERE idempotency_key ~ '^p2-anchor-[0-9]+$'),
+        bool_and(CASE WHEN idempotency_key ~ '^p2-good-[0-9]+$' THEN correct IS TRUE
+                      WHEN idempotency_key ~ '^p2-(bad|anchor)-[0-9]+$' THEN correct IS FALSE
+                      ELSE false END), max(received_at), max(checked_at)
+        FROM submissions WHERE event_id=%s GROUP BY task_id''', (event_id,)).fetchall()
+    if len(groups) != P2_TASKS or any(anchors != 1 or not verdicts for _, _, anchors, verdicts, _, _ in groups):
+        differences.append('Кількість P2-якорів або вердикти для відправлених відповідей відрізняються.')
+    return {'task_attempts': {task: count for task, count, *_ in groups},
+            'db_last_received_epoch': max((r[4].timestamp() for r in groups), default=None),
+            'db_last_checked_epoch': max((r[5].timestamp() for r in groups if r[5]), default=None)}
+
+
+def verify(event_id, receipts, *, p2=False):
     from competition_engine.scoring.reconcile import reconcile
 
     require(isinstance(receipts, list) and all(isinstance(s, str) and UUID_PATTERN.fullmatch(s) for s in receipts),
@@ -211,6 +238,7 @@ def verify(event_id, receipts):
             rows = tx.execute('''SELECT entry_id, display_name, points, firsts, solves, rank
                 FROM leaderboard_snapshot_rows WHERE snapshot_id=%s ORDER BY rank, entry_id COLLATE "C"''',
                               (finals[0][0],)).fetchall() if len(finals) == 1 else []
+            p2_evidence = _p2_accounting(tx, event_id, differences) if p2 else {}
 
         # reconcile незалежно обчислює бали, first blood і всі місця; додатково доводимо повноту
         # квитанцій У ДВОХ напрямках та наявність справжніх результатів для обох правил відкриття.
@@ -223,10 +251,14 @@ def verify(event_id, receipts):
         if not statuses['correct'] or not statuses['incorrect'] or solving_entries < 2:
             differences.append('Потрібні правильні й хибні спроби та щонайменше два різні розв’язники.')
         initial = [t for t, rule, _ in tasks if rule == 'at_start']
-        dependent = [t for t, rule, pre in tasks if rule == 'after_solve' and pre in initial]
-        if (len(tasks) != 2 or len(initial) != 1 or len(dependent) != 1
-                or set(report['winners']) != set(initial + dependent)):
-            differences.append('Не підтверджено first blood на A та розв’язаному після A завданні B.')
+        if p2:
+            if len(tasks) != P2_TASKS or len(initial) != P2_TASKS or set(initial) != set(p2_evidence['task_attempts']):
+                differences.append('Потрібні спроби на всіх восьми відкритих зі старту завданнях P2.')
+        else:
+            dependent = [t for t, rule, pre in tasks if rule == 'after_solve' and pre in initial]
+            if (len(tasks) != 2 or len(initial) != 1 or len(dependent) != 1
+                    or set(report['winners']) != set(initial + dependent)):
+                differences.append('Не підтверджено first blood на A та розв’язаному після A завданні B.')
         pages = 0
         if len(finals) != 1:
             differences.append('Потрібен рівно один готовий фінальний знімок.')
@@ -235,7 +267,7 @@ def verify(event_id, receipts):
             if version != report['snapshot_version'] or total != len(rows) or total != report['rows']:
                 differences.append('Фінальна версія чи кількість рядків не збігаються зі звіркою.')
             pages = check_public_pages(http, event_id, finals[0][1:], rows, differences)
-    return {**report, 'ok': not differences, 'acknowledged_unique': len(acknowledged),
+    return {**report, **p2_evidence, 'ok': not differences, 'acknowledged_unique': len(acknowledged),
             'ack_without_journal': len(acknowledged - journal), 'journal_without_ack': len(journal - acknowledged),
             'statuses': dict(statuses), 'distinct_entries': distinct_entries, 'solving_entries': solving_entries,
             'final_snapshots': len(finals), 'public_pages_checked': pages}
@@ -267,12 +299,18 @@ def main():
     seeding.add_argument('run_id')
     seeding.add_argument('participants', type=int)
     seeding.add_argument('event_seconds', type=int)
-    for command in ('watch', 'verify', 'storage'):
-        commands.add_parser(command).add_argument('event_id')
+    seeding.add_argument('--p2', action='store_true', help='Фінішний мікс: вісім відкритих завдань без вкладень.')
+    watch = commands.add_parser('watch')
+    watch.add_argument('event_id')
+    watch.add_argument('--nodes', type=int, choices=(1, 2), default=2)
+    verification = commands.add_parser('verify')
+    verification.add_argument('event_id')
+    verification.add_argument('--p2', action='store_true', help='Звірити всі вердикти та розподіл заявок фінішу.')
+    commands.add_parser('storage').add_argument('event_id')
     args = parser.parse_args()
     try:
         if args.action == 'seed':
-            result = seed(args.run_id, args.participants, args.event_seconds)
+            result = seed(args.run_id, args.participants, args.event_seconds, p2=args.p2)
         else:
             check_profile()
             require(UUID_PATTERN.fullmatch(args.event_id), 'Очікується ID події, створеної через API.')
@@ -281,12 +319,13 @@ def main():
                 # новий Python та десятки імпортів кожну секунду поряд із сервером.
                 with httpx.Client(timeout=0.4, trust_env=False) as http:
                     while True:
-                        result = sample(args.event_id, http)
+                        result = sample(args.event_id, http, ('A', 'B')[:args.nodes])
                         print(json.dumps(result, separators=(',', ':')), flush=True)
                         if result['state'] == 'finished':
                             return 0
                         time.sleep(1)
-            result = storage(args.event_id) if args.action == 'storage' else verify(args.event_id, json.load(sys.stdin))
+            result = (storage(args.event_id) if args.action == 'storage'
+                      else verify(args.event_id, json.load(sys.stdin), p2=args.p2))
     except ProbeError as exc:
         result = {'ok': False, 'error': str(exc)}
     except Exception as exc:

@@ -17,7 +17,7 @@
   </div>
   {% if integrated and not error %}
   <div class="actions">
-    <a class="btn secondary" id="history-task" href="/ui/tasks/{{ task_id|urlencode }}">До завдання</a>
+    {% if task_id %}<a class="btn secondary" id="history-task" href="/ui/tasks/{{ task_id|urlencode }}">До завдання</a>{% endif %}
     <a class="btn quiet" id="history-leaderboard" href="/events/{{ event_id|urlencode }}/leaderboard/view">Рейтинг події</a>
   </div>
   {% endif %}
@@ -30,7 +30,7 @@
   <section class="panel" aria-labelledby="history-heading">
     <div class="panel-head">
       <div><p class="eyebrow">{{ viewer.public_name }}</p><h2 id="history-heading">Квитанції <span class="badge">{{ items|length }}</span></h2></div>
-      <a class="btn secondary" href="?task_id={{ task_id|urlencode }}">Оновити історію</a>
+      <a class="btn secondary" href="/events/{{ event_id|urlencode }}/submissions/history{% if task_id %}?task_id={{ task_id|urlencode }}{% endif %}">Оновити історію</a>
     </div>
     {% if items %}
       {% set statuses = {'pending': 'Прийнято до перевірки', 'incorrect': 'Неправильна відповідь',

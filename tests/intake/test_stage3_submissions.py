@@ -14,8 +14,6 @@ from competition_engine.intake.db import DatabaseManager
 from competition_engine.intake.ingress import IngressTracker
 from competition_engine.intake.repository import SubmissionRepository
 from competition_engine.intake.submissions import SubmissionService
-from competition_engine.modules.ctf.checker import ExactFlagChecker
-from competition_engine.modules.ctf.module import CtfModule
 from tests.doubles import (
     FixtureCatalogAccess,
     FixtureProgressReader,
@@ -58,8 +56,6 @@ async def intake_env():
         hmac_key=settings.flag_hmac_key,
         key_version=settings.flag_hmac_key_version,
     )
-    checker = ExactFlagChecker(settings=settings)
-    module = CtfModule(checker=checker)
     repo = SubmissionRepository()
     tracker = IngressTracker(db_manager=db, repo=repo)
     audit = InMemoryAuditWriter()
@@ -71,7 +67,6 @@ async def intake_env():
         catalog_access=catalog,
         task_config_reader=config_reader,
         repo=repo,
-        module=module,
         ingress_tracker=tracker,
         audit_writer=audit,
         settings=settings,

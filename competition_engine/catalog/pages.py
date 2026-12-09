@@ -301,6 +301,7 @@ def build_router(catalog, optional_user: Callable[[Request], User | None]) -> AP
         tasks, tracks = [], []
         track_tasks, task_titles = {}, {}
         attachments: dict = {}
+        tolerance = '0'
         if event_id is not None:
             owned(user, event_id)
             event = catalog.event_service.get_event(event_id, user.user_id)
@@ -315,10 +316,14 @@ def build_router(catalog, optional_user: Callable[[Request], User | None]) -> AP
                 editing = next((t for t in tasks if t.task_id == edit_task), None)
                 if editing is None:
                     raise DomainError(ReasonCode.NOT_FOUND, 'Завдання не належить цій події.')
+                if editing.checker_type == 'numeric_v1':
+                    config = catalog.task_config_reader.get_config(editing.task_id, event.config_version)
+                    tolerance = config.absolute_tolerance
             attachments = {t.task_id: catalog.attachment_service.list_attachments(t.task_id, user.user_id)
                            for t in tasks}
         return render(request, 'event_form.html', status=status, event=event, tracks=tracks, tasks=tasks,
                       attachments=attachments, modules=catalog.module_registry.list_modules().items,
+                      tolerance=tolerance,
                       module=module, editing=editing, scoring=editing.scoring_config if editing else DEFAULT_SCORING,
                       track_tasks=track_tasks, task_titles=task_titles, file_count=sum(map(len, attachments.values())),
                       zone=(event.timezone if event else user.timezone), integrated=integrated, **extra)
@@ -332,7 +337,7 @@ def build_router(catalog, optional_user: Callable[[Request], User | None]) -> AP
         # Відновлюємо тільки публічні поля редактора. Не передаємо Jinja конфігурацію перевірки чи файл.
         fields = ('title', 'description', 'timezone', 'mode', 'module_key', 'start_at', 'start_at_fold',
                   'end_at', 'end_at_fold', 'track_id', 'statement', 'unlock_rule', 'opens_at', 'opens_at_fold',
-                  'prerequisite_task_id', 'checker_type', *ScoringConfig.model_fields)
+                  'prerequisite_task_id', 'checker_type', 'absolute_tolerance', *ScoringConfig.model_fields)
         values = {k: form[k] for k in fields if form is not None and isinstance(form.get(k), str)}
         return event_form_page(request, user, event_id, status=exc.status, edit_task=edit_task,
                                problem=exc.message, problem_at=anchor, form_values=values)
@@ -404,7 +409,8 @@ def build_router(catalog, optional_user: Callable[[Request], User | None]) -> AP
             data = _model(TaskWrite, track_id=form.get('track_id'), title=form.get('title'),
                           statement=form.get('statement') or '', checker_type=form.get('checker_type'),
                           checker_version=form.get('checker_version'),
-                          checker_config={k: form[k] for k in module.config_schema['properties'] if k in form},
+                          checker_config={k: form[k] for k in module.config_schema['properties']
+                                          if k in form and (k != 'absolute_tolerance' or form[k] != '')},
                           scoring_config=_form_scoring(form), unlock_rule=rule,
                           opens_at=(_parse_local(form, 'opens_at', event.timezone, previous_open)
                                     if rule == 'at_time' else None),

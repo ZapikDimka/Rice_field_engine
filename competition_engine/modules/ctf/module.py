@@ -71,14 +71,14 @@ class CtfModule:
     def prepare_answer(
         self,
         answer: str,
-        task_config: intake.StoredTaskConfig | catalog.CtfTaskConfig,
+        task_config: intake.StoredTaskConfig | catalog.StoredTaskConfig,
     ) -> intake.PreparedCtfAnswer | catalog.PreparedCtfAnswer:
         return self.checker.prepare_answer(answer=answer, task_config=task_config)
 
     def check(
         self,
-        answer: intake.PreparedAnswer | catalog.PreparedCtfAnswer,
-        task_config: intake.StoredTaskConfig | catalog.CtfTaskConfig,
+        answer: intake.PreparedAnswer | catalog.PreparedAnswer,
+        task_config: intake.StoredTaskConfig | catalog.StoredTaskConfig,
     ) -> bool:
         return self.checker.check(answer=answer, task_config=task_config)
 

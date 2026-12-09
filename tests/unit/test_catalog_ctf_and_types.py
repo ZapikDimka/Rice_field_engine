@@ -13,6 +13,7 @@ from competition_engine.contracts import models as intake
 from competition_engine.contracts import types as T
 from competition_engine.modules.ctf.checker import ExactFlagChecker, normalize_flag
 from competition_engine.modules.ctf.module import DEFAULT_SCORING, CtfModule
+from competition_engine.modules.numeric.module import NumericModule
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = json.loads((ROOT / 'examples/Competition_Contract_Examples.json').read_text(encoding='utf-8'))
@@ -96,6 +97,16 @@ def test_catalog_pins_key_and_intake_verifies_the_same_wire_digest():
         assert isinstance(answer, intake.PreparedCtfAnswer)
         assert (answer.checker_version, answer.key_version, answer.digest) == (version, 'old', digest)
         assert reader.check(answer, intake_cfg)
+
+
+def test_private_numeric_payloads_conform_to_official_discriminated_unions():
+    module = NumericModule()
+    config = module.build_task_config('TN', 1, 'numeric_v1', '1', T.CheckerInput(expected_answer='1.50'),
+                                      DEFAULT_SCORING)
+    answer = module.prepare_answer('1.5e0', config)
+    assert type(config) is T.NumericTaskConfig and type(answer) is T.PreparedNumericAnswer
+    assert valid('NumericTaskConfig', config.model_dump()) and valid('StoredTaskConfig', config.model_dump())
+    assert valid('PreparedNumericAnswer', answer.model_dump()) and valid('PreparedAnswer', answer.model_dump())
 
 
 def test_catalog_env_requires_its_own_key(monkeypatch):

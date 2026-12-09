@@ -43,8 +43,7 @@ from competition_engine.intake.metrics import (
 )
 from competition_engine.intake.repository import SubmissionRepository
 from competition_engine.intake.submissions import SubmissionService
-from competition_engine.modules.ctf.checker import ExactFlagChecker
-from competition_engine.modules.ctf.module import CtfModule
+from competition_engine.catalog.modules import ModuleRegistry
 
 
 class SessionResolverPort(Protocol):
@@ -100,6 +99,7 @@ def create_intake_app(
     audit_writer: AuditWriterPort | None = None,
     run_migrations_on_startup: bool = True,
     repo: SubmissionRepository | None = None,
+    module_registry: ModuleRegistry | None = None,
 ) -> FastAPI:
     cfg = settings or get_settings()
     db = db_manager or DatabaseManager(settings=cfg)
@@ -139,15 +139,12 @@ def create_intake_app(
         if audit_writer is None:
             audit_writer = InMemoryAuditWriter()
 
-    checker = ExactFlagChecker(settings=cfg)
-    module = CtfModule(checker=checker)
-
     service = SubmissionService(
         db_manager=db,
         catalog_access=catalog_access,
         task_config_reader=task_config_reader,
         repo=repo,
-        module=module,
+        module_registry=module_registry,
         ingress_tracker=tracker,
         audit_writer=audit_writer,
         settings=cfg,
@@ -297,13 +294,11 @@ def create_intake_app(
     )
     async def list_my_submissions(
         event_id: str,
-        task_id: str = "T1",
         user: SessionView = Depends(get_current_user),
     ) -> MySubmissions:
         return await service.list_my_submissions(
             event_id=event_id,
             viewer_id=user.user_id,
-            reference_task_id=task_id,
         )
 
     @app.get(
@@ -314,7 +309,7 @@ def create_intake_app(
     async def render_submission_history_page(
         event_id: str,
         request: Request,
-        task_id: str = "T1",
+        task_id: str | None = None,
     ) -> HTMLResponse:
         integrated = cfg.deployment_profile == "integrated"
         context = {"integrated": integrated, "event_id": event_id, "task_id": task_id}
@@ -323,7 +318,7 @@ def create_intake_app(
             user = await get_current_user(request)
             context["viewer"] = user
             my_subs = await service.list_my_submissions(
-                event_id=event_id, viewer_id=user.user_id, reference_task_id=task_id,
+                event_id=event_id, viewer_id=user.user_id,
             )
             context["items"] = my_subs.items
         except CompetitionError as exc:

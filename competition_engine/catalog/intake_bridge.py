@@ -14,6 +14,7 @@ from uuid import uuid4
 
 import psycopg
 from fastapi import Request
+from pydantic import TypeAdapter
 from sqlalchemy import text
 
 from competition_engine.contracts import models as intake
@@ -25,6 +26,7 @@ from .access import CatalogAccessService, TaskConfigReader
 from .auth import CSRF_HEADER, SESSION_COOKIE, SessionService, User
 
 T = TypeVar('T')
+_STORED_CONFIG = TypeAdapter(intake.StoredTaskConfig)
 # Методи, що не змінюють стан, не потребують CSRF (архітектура, §9).
 SAFE_METHODS = frozenset({'GET', 'HEAD', 'OPTIONS'})
 
@@ -48,6 +50,9 @@ class AsyncCatalogAccess:
     def __init__(self, service: CatalogAccessService):
         self._service = service
 
+    async def resolve_event_entry(self, event_id: str, author_id: str) -> str:
+        return await _in_thread(self._service.resolve_event_entry, event_id, author_id)
+
     async def resolve_access(self, task_id: str, author_id: str, received_at) -> intake.TaskAccessContext:
         context = await _in_thread(self._service.resolve_access, task_id, author_id, received_at)
         return intake.TaskAccessContext.model_validate(context.model_dump(mode='json'))
@@ -59,9 +64,9 @@ class AsyncTaskConfigReader:
     def __init__(self, reader: TaskConfigReader | None = None):
         self._reader = reader or TaskConfigReader()
 
-    async def get_config(self, task_id: str, config_version: int) -> intake.CtfTaskConfig:
+    async def get_config(self, task_id: str, config_version: int) -> intake.StoredTaskConfig:
         config = await _in_thread(self._reader.get_config, task_id, config_version)
-        return intake.CtfTaskConfig.model_validate(config.model_dump(mode='json'))
+        return _STORED_CONFIG.validate_python(config.model_dump())
 
 
 class CatalogSessionResolver:

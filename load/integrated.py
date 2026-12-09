@@ -53,11 +53,11 @@ def private_env(path):
     return {k: str(v) for k,v in values.items()}
 
 
-class Experiment:
-    def __init__(self, args):
-        self.args = args
-        self.name = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + uuid4().hex[:8]
-        self.project = 'rice-mixed-' + self.name.lower()
+class LocalStack:
+    """Приватний Compose-проєкт, спільний для інтегрованих вимірів."""
+    def __init__(self, name, project):
+        self.name = name
+        self.project = project
         self.out = ROOT/'load'/'results'/self.name
         self.out.mkdir(parents=True)
         self.private = ROOT/'.runtime'/self.name
@@ -68,11 +68,6 @@ class Experiment:
         self.env = {**os.environ, **values, 'COMPOSE_PROJECT_NAME': self.project}
         self.compose = ['docker','compose','--env-file',str(path),'-p',self.project,'-f',COMPOSE_FILE,
                         '--profile','integrated','--profile','load']
-        self.offsets = {'worker': max(12, args.seconds-58), 'api-b': max(34, args.seconds-36)}
-        self.report = {'run_id':self.name,'project':self.project,'profile':'integrated', 'rate':args.rate,
-                       'seconds':args.seconds,'participants':args.users,'burst_users':args.burst,
-                       'fault_mode':args.faults,'fault_hold_s':FAULT_HOLD_S,
-                       'recovery_grace_s':RECOVERY_GRACE_S,'faults':{},'passed':False}
         self.ids = {}
         self.disposable = []
         self.samples = []
@@ -96,10 +91,11 @@ class Experiment:
             raise RuntimeError(result.get('error', f'Проба {action}: код {proc.returncode}'))
         return result
 
-    def boot(self):
-        self.compose_run('build','migrate',timeout=300)
+    def boot(self, *, build=True, services=SERVICES):
+        if build:
+            self.compose_run('build','migrate',timeout=300)
         self.compose_run('up','-d','--wait','gateway','worker','publisher',timeout=180)
-        for svc in SERVICES:
+        for svc in services:
             self.ids[svc] = self.compose_run('ps','-q',svc,quiet=True)
         for svc, image, entry in [('observer','migrate','sleep'),('k6','k6','sleep')]:
             cid = self.compose_run('run','-d','--no-deps','--entrypoint',entry,image,'1800',quiet=True)
@@ -112,6 +108,36 @@ class Experiment:
         meta['nginx_sha256'] = hashlib.sha256((ROOT/'nginx.integrated.conf').read_bytes()).hexdigest()
         meta['k6_version'] = command(['docker','exec',self.ids['k6'],'k6','version'])
         self.report['environment'] = meta
+
+    def monitor(self, event_id, *options):
+        cmd = ['docker','exec',self.ids['observer'],'python','-u','-m','load.integrated_probe','watch',event_id,*options]
+        with subprocess.Popen(cmd,stdout=subprocess.PIPE,text=True,encoding='utf-8') as proc, \
+                (self.out/'queue.jsonl').open('w',encoding='utf-8') as f:
+            try:
+                for line in proc.stdout:
+                    row = json.loads(line)
+                    if 'state' not in row:
+                        raise RuntimeError(row.get('error', 'Неповна відповідь монітора БД'))
+                    self.samples.append(row)
+                    f.write(line); f.flush()
+                    if self.stop.is_set() or row['state']=='finished':
+                        return
+                raise RuntimeError('Монітор БД зупинився до фіналізації')
+            finally:
+                if proc.poll() is None:
+                    proc.terminate()
+
+
+class Experiment(LocalStack):
+    def __init__(self, args):
+        self.args = args
+        name = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + uuid4().hex[:8]
+        super().__init__(name, 'rice-mixed-' + name.lower())
+        self.offsets = {'worker': max(12, args.seconds-58), 'api-b': max(34, args.seconds-36)}
+        self.report = {'run_id':self.name,'project':self.project,'profile':'integrated', 'rate':args.rate,
+                       'seconds':args.seconds,'participants':args.users,'burst_users':args.burst,
+                       'fault_mode':args.faults,'fault_hold_s':FAULT_HOLD_S,
+                       'recovery_grace_s':RECOVERY_GRACE_S,'faults':{},'passed':False}
 
     def b_runs(self):
         # eid є UUID справжньої події; read-only запит лише до нашого disposable Compose.
@@ -162,23 +188,6 @@ class Experiment:
                 command(['docker','update','--restart=on-failure',cid])
                 record['after_restart'] = self.b_runs()
 
-    def monitor(self, event_id):
-        cmd = ['docker','exec',self.ids['observer'],'python','-u','-m','load.integrated_probe','watch',event_id]
-        with subprocess.Popen(cmd,stdout=subprocess.PIPE,text=True,encoding='utf-8') as proc, \
-                (self.out/'queue.jsonl').open('w',encoding='utf-8') as f:
-            try:
-                for line in proc.stdout:
-                    row = json.loads(line)
-                    if 'state' not in row:
-                        raise RuntimeError(row.get('error', 'Неповна відповідь монітора БД'))
-                    self.samples.append(row)
-                    f.write(line); f.flush()
-                    if self.stop.is_set() or row['state']=='finished':
-                        return
-                raise RuntimeError('Монітор БД зупинився до фіналізації')
-            finally:
-                if proc.poll() is None:
-                    proc.terminate()
 
     def measure(self, fixture):
         eid = fixture['event_id']

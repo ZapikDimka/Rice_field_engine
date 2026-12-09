@@ -1,0 +1,5 @@
+OK: 28 HTTP operations, 57 types, 15 database entities, 30 classes and ports. Fixture total: 318.
+Verified contract data and independent reference calculations. Runtime and load tests are separate.
+T11 {"event_id": "95a15ca6-8090-4be3-9b81-86d1e8189574", "module": "numeric", "checker": "numeric_v1", "deadline": "2026-12-09T23:28:20.527335+00:00", "receipts": 5, "verdicts": ["incorrect", "correct", "already_solved", "correct", "correct"], "progress_after_correct": "open", "points": [135, 65], "ranks": [1, 2], "final_version": 23, "final": true}
+..
+2 passed in 62.19s (0:01:02)

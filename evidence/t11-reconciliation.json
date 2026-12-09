@@ -1,0 +1,15 @@
+{
+  "event_id": "95a15ca6-8090-4be3-9b81-86d1e8189574",
+  "snapshot_version": 23,
+  "attempts": 5,
+  "correct_attempts": 4,
+  "solves": 3,
+  "winners": {
+    "9127b442-7bb0-4632-8fcf-e2c3b33ea199": "5d58be3c-9217-402b-b9d3-18ab48a6784f",
+    "a4b7fb0e-bb17-4af8-94c6-21acd864301c": "5d58be3c-9217-402b-b9d3-18ab48a6784f"
+  },
+  "rows": 2,
+  "points": 200,
+  "acknowledged_checked": null,
+  "differences": []
+}

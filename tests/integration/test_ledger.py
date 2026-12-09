@@ -12,10 +12,12 @@ from uuid import uuid4
 import pytest
 from psycopg.types.json import Jsonb
 
+from competition_engine.catalog.modules import ModuleRegistry
 from competition_engine.contracts.ports import CheckedFactSink, ProgressPort
 from competition_engine.contracts.transaction import Transaction
 from competition_engine.contracts.types import ApplyResult, CheckedSubmission, SolvedTaskSet
 from competition_engine.scoring.db import connect
+from competition_engine.modules.numeric.module import NumericModule
 from competition_engine.scoring.ledger import ScoreLedger
 from competition_engine.scoring.publisher import LeaderboardPublisher
 from competition_engine.scoring.query import LeaderboardReader
@@ -130,6 +132,27 @@ def test_canonical_after_every_fact(profile):
     with connect() as tx:
         statuses = dict(tx.execute('SELECT submission_id, status FROM submissions WHERE event_id=%s', (profile.event_id,)))
         assert [statuses[f.submission_id] for f in facts] == ['correct', 'correct', 'already_solved', 'incorrect', 'correct']
+
+
+def test_ledger_calls_the_pinned_numeric_module(profile, monkeypatch):
+    module = NumericModule()
+    calls = []
+    score = module.score
+
+    def record(unique_solves, is_first, scoring_config):
+        calls.append((unique_solves, is_first))
+        return score(unique_solves, is_first, scoring_config)
+
+    monkeypatch.setattr(module, 'score', record)
+    ledger = ScoreLedger(ModuleRegistry([module]))
+    facts = [profile.fact(f'S{i}', f'G{i}') for i in range(2)]
+    profile.stage(facts)
+    with connect() as tx:
+        tx.execute("UPDATE events SET module_key='numeric', module_version='1' WHERE event_id=%s", (profile.event_id,))
+        for fact in facts:
+            assert worker_apply(ledger, fact, tx).new_solve
+    assert calls == [(1, False), (2, False)]
+    assert profile.score_state()[3] == 100
 
 
 @pytest.mark.parametrize('order', [(4, 3, 2, 1, 0), (2, 0, 4, 3, 1)])

@@ -1,10 +1,10 @@
 <section id="answer-section" class="panel participant-answer" aria-labelledby="answer-title">
-  <p class="eyebrow">Подання відповіді</p><h2 id="answer-title">Подати прапор</h2>
+  <p class="eyebrow">Подання відповіді</p><h2 id="answer-title">{{ 'Подати число' if event.module_key == 'numeric' else 'Подати прапор' }}</h2>
   <form id="submission-form" class="stack" method="post" action="/tasks/{{ detail.card.task_id }}/submissions">
     <input type="hidden" name="csrf_token" value="{{ csrf }}">
     <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}">
-    <label>Ваша відповідь <input name="answer" required autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="answer-hint"></label>
-    <small id="answer-hint" class="muted">Регістр має значення. Пробіли на початку та в кінці відповіді не враховуються.</small>
+    <label>Ваша відповідь <input name="answer" required autocomplete="off" autocapitalize="none" spellcheck="false" {% if event.module_key == 'numeric' %}inputmode="decimal"{% endif %} aria-describedby="answer-hint"></label>
+    <small id="answer-hint" class="muted">{% if event.module_key == 'numeric' %}Введіть скінченне десяткове число з крапкою, наприклад 12.5. Можна використовувати знак або науковий запис. Межа вказаної в умові похибки включна.{% else %}Регістр має значення. Пробіли на початку та в кінці відповіді не враховуються.{% endif %}</small>
     <button class="btn" type="submit" disabled>Подати відповідь</button>
   </form>
   <noscript><p class="note">Увімкніть JavaScript, щоб надіслати відповідь. Історія та рейтинг доступні без нього.</p></noscript>

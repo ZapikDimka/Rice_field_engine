@@ -2,15 +2,19 @@
 from dataclasses import dataclass
 from datetime import datetime
 
+from pydantic import TypeAdapter
+
 from competition_engine.contracts.errors import DomainError
 from competition_engine.contracts.ports import ProgressPort
 from competition_engine.contracts.transaction import Transaction
 from competition_engine.contracts.types import (
-    AccessStatus, CtfTaskConfig, ReasonCode, StoredTaskConfig, TaskAccessContext,
+    AccessStatus, ReasonCode, StoredTaskConfig, TaskAccessContext,
 )
 from . import store
 from .db import connect
 from .rules import task_access
+
+_STORED_CONFIG = TypeAdapter(StoredTaskConfig)
 
 
 @dataclass(frozen=True)
@@ -41,9 +45,24 @@ def access_for(viewer: Viewer, task: store.TaskRow, event: store.EventRow, solve
     return AccessStatus.OPEN if viewer.is_owner else task_access(task.unlock, event.window, solved, at)
 
 
+def _published_membership(tx: Transaction, event_id: str, author_id: str) -> tuple[store.EventRow, str]:
+    event = store.find_event(tx, event_id)
+    if event is None or not event.published:
+        raise DomainError(ReasonCode.NOT_FOUND, 'Подію не знайдено.')
+    entry_id = store.entry_of(tx, event_id, author_id)
+    if entry_id is None:
+        raise DomainError(ReasonCode.FORBIDDEN, 'Автор не зареєстрований у цій події.')
+    return event, entry_id
+
+
 class CatalogAccessService:
     def __init__(self, progress_reader: ProgressPort):
         self._progress = progress_reader
+
+    def resolve_event_entry(self, event_id: str, author_id: str) -> str:
+        with connect() as tx:
+            _, entry_id = _published_membership(tx, event_id, author_id)
+            return entry_id
 
     def resolve_access(self, task_id: str, author_id: str, received_at: datetime) -> TaskAccessContext:
         """Права та передумови на received_at. Вікно [start_at, end_at) перевіряє приймання за полями контексту."""
@@ -51,12 +70,7 @@ class CatalogAccessService:
             task = store.find_task(tx, task_id)
             if task is None:
                 raise DomainError(ReasonCode.NOT_FOUND, 'Завдання не знайдено.')
-            event = store.find_event(tx, task.event_id)
-            if not event.published:
-                raise DomainError(ReasonCode.NOT_FOUND, 'Завдання не знайдено.')
-            entry_id = store.entry_of(tx, event.event_id, author_id)
-        if entry_id is None:
-            raise DomainError(ReasonCode.FORBIDDEN, 'Автор не зареєстрований у цій події.')
+            event, entry_id = _published_membership(tx, task.event_id, author_id)
         solved = self._progress.get_solved_tasks(event.event_id, entry_id).solved_tasks
         return TaskAccessContext(
             event_id=event.event_id, task_id=task.task_id, entry_id=entry_id, author_id=author_id,
@@ -75,4 +89,4 @@ class TaskConfigReader:
                              (task_id, config_version)).fetchone()
         if row is None:
             raise DomainError(ReasonCode.NOT_FOUND, 'Конфігурацію завдання не знайдено.')
-        return CtfTaskConfig.model_validate(row[0])
+        return _STORED_CONFIG.validate_python(row[0])

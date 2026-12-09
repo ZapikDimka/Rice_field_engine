@@ -11,12 +11,11 @@ import logging
 import signal
 
 from competition_engine.catalog.intake_bridge import AsyncTaskConfigReader
+from competition_engine.catalog.modules import build_module_registry
 from competition_engine.config import get_settings
 from competition_engine.intake.db import DatabaseManager
 from competition_engine.intake.repository import SubmissionRepository
 from competition_engine.intake.worker import VerificationWorker
-from competition_engine.modules.ctf.checker import ExactFlagChecker
-from competition_engine.modules.ctf.module import CtfModule
 from competition_engine.scoring.ledger import ScoreLedger
 from .scoring_sink import LedgerFactSink
 
@@ -28,13 +27,14 @@ async def main() -> None:
     if settings.deployment_profile != 'integrated':
         raise RuntimeError('competition_engine.integrated.worker потребує DEPLOYMENT_PROFILE=integrated')
     db = DatabaseManager(settings=settings)
-    score_ledger = ScoreLedger()
+    modules = build_module_registry(settings)
+    score_ledger = ScoreLedger(modules)
     verification_worker = VerificationWorker(
         db_manager=db,
         task_config_reader=AsyncTaskConfigReader(),
         checked_fact_sink=LedgerFactSink(score_ledger),
         repo=SubmissionRepository(),
-        module=CtfModule(checker=ExactFlagChecker(settings=settings)),
+        module_registry=modules,
         settings=settings,
     )
 

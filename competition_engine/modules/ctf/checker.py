@@ -112,7 +112,7 @@ class ExactFlagChecker:
     def prepare_answer(
         self,
         answer: str,
-        task_config: intake.StoredTaskConfig | catalog.CtfTaskConfig,
+        task_config: intake.StoredTaskConfig | catalog.StoredTaskConfig,
     ) -> intake.PreparedCtfAnswer | catalog.PreparedCtfAnswer:
         if not isinstance(task_config, (intake.CtfTaskConfig, catalog.CtfTaskConfig)):
             raise CompetitionError(
@@ -145,8 +145,8 @@ class ExactFlagChecker:
 
     def check(
         self,
-        answer: intake.PreparedAnswer | catalog.PreparedCtfAnswer,
-        task_config: intake.StoredTaskConfig | catalog.CtfTaskConfig,
+        answer: intake.PreparedAnswer | catalog.PreparedAnswer,
+        task_config: intake.StoredTaskConfig | catalog.StoredTaskConfig,
     ) -> bool:
         if not isinstance(answer, (intake.PreparedCtfAnswer, catalog.PreparedCtfAnswer)):
             raise ValueError(

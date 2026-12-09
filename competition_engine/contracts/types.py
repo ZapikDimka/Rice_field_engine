@@ -428,6 +428,12 @@ class PreparedCtfAnswer(_Contract):
     digest: str
 
 
+class PreparedNumericAnswer(_Contract):
+    checker_type: Literal['numeric_v1']
+    checker_version: Identifier
+    value: str
+
+
 class CtfTaskConfig(_Contract):
     """Приватна конфігурація CTF; еталонний відбиток не потрапляє у відповіді API."""
     task_id: Identifier
@@ -441,6 +447,18 @@ class CtfTaskConfig(_Contract):
     scoring_config: ScoringConfig
 
 
-# Числовий модуль (T11) додасть свої варіанти до цих об’єднань.
-PreparedAnswer = PreparedCtfAnswer
-StoredTaskConfig = CtfTaskConfig
+class NumericTaskConfig(_Contract):
+    """Приватні параметри числової перевірки; у відповіді каталогу вони не входять."""
+    task_id: Identifier
+    module_key: Identifier
+    module_version: Identifier
+    checker_type: Literal['numeric_v1']
+    checker_version: Identifier
+    config_version: Positive
+    expected_value: str
+    absolute_tolerance: str
+    scoring_config: ScoringConfig
+
+
+PreparedAnswer = Annotated[PreparedCtfAnswer | PreparedNumericAnswer, Field(discriminator='checker_type')]
+StoredTaskConfig = Annotated[CtfTaskConfig | NumericTaskConfig, Field(discriminator='checker_type')]

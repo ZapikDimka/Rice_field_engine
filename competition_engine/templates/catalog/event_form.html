@@ -150,8 +150,8 @@
         <label>Тип перевірки <select name="checker_type">{% for c in module.checker_types %}<option value="{{ c }}" {% if task_values.get('checker_type', editing.checker_type if editing else '') == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
         <input type="hidden" name="checker_version" value="{{ module.checker_version }}">
         {% for key, spec in module.config_schema.properties.items() %}
-        <label>{{ 'Еталонна відповідь' if key == 'expected_answer' else spec.title|default(key) }}
-          <input name="{{ key }}" type="{{ 'password' if spec.writeOnly or key == 'expected_answer' else 'text' }}" autocomplete="off" {% if key in module.config_schema.required %}required{% endif %} {% if spec.minLength is defined %}minlength="{{ spec.minLength }}"{% endif %}>
+        <label>{{ spec.title|default({'expected_answer':'Еталонна відповідь','absolute_tolerance':'Абсолютна похибка'}.get(key,key)) }}
+          <input name="{{ key }}" type="{{ 'password' if spec.writeOnly or key == 'expected_answer' else 'text' }}" autocomplete="off" {% if key == 'absolute_tolerance' %}inputmode="decimal" value="{{ task_values.get(key, tolerance) }}"{% endif %} {% if key in module.config_schema.required %}required{% endif %} {% if spec.minLength is defined %}minlength="{{ spec.minLength }}"{% endif %}>
           {% if spec.description %}<small>{{ spec.description }}</small>{% endif %}
         </label>
         {% endfor %}

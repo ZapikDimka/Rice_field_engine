@@ -14,6 +14,7 @@ from competition_engine.contracts import types as catalog
 from competition_engine.contracts.async_ports import CatalogAccessPort, TaskConfigReader
 from competition_engine.contracts.enums import AccessStatus, AccountRole, ReasonCode
 from competition_engine.contracts.errors import REASON_TO_HTTP_STATUS, CompetitionError, DomainError
+from competition_engine.catalog.modules import build_module_registry
 from competition_engine.modules.ctf.checker import ExactFlagChecker
 from competition_engine.modules.ctf.module import DEFAULT_SCORING
 
@@ -129,6 +130,28 @@ async def test_config_reader_output_is_accepted_by_the_intake_checker():
     assert type(right) is intake.PreparedCtfAnswer and right.checker_version == '1'
     assert intake_checker.check(right, config) is True
     assert intake_checker.check(wrong, config) is False
+
+
+async def test_numeric_bridge_preserves_pins_and_dispatches_both_intake_operations():
+    registry = build_module_registry()
+    module = registry.get_module('numeric', '1')
+    stored = module.build_task_config('TN', 7, 'numeric_v1', '1',
+                                      catalog.CheckerInput(expected_answer='-2.50', absolute_tolerance='1e-2'),
+                                      DEFAULT_SCORING)
+    config = await AsyncTaskConfigReader(FakeConfigs(stored)).get_config('TN', 7)
+    assert isinstance(config, intake.NumericTaskConfig)
+    assert config.model_dump() == stored.model_dump()
+    assert config.config_version == 7 and config.expected_value == '-2.5' and config.absolute_tolerance == '0.01'
+    checker = registry.for_intake_config(config)
+    assert checker is module
+    answer = checker.prepare_answer('-2.510', config)
+    assert type(answer) is intake.PreparedNumericAnswer and answer.value == '-2.51'
+    assert checker.check(answer, config)
+    assert not checker.check(checker.prepare_answer('-2.511', config), config)
+    for invalid in ({'module_version': '2'}, {'checker_version': '2'}, {'module_version': '1.0.0'}, {'module_key': 'ctf'}):
+        with pytest.raises(CompetitionError) as caught:
+            registry.for_intake_config(config.model_copy(update=invalid))
+        assert caught.value.status_code == 422
 
 
 async def test_checker_refuses_when_key_versions_differ():

@@ -19,7 +19,6 @@ from competition_engine.contracts.types import (
     EventView, Events, HealthView, LoginRequest, Modules, ReasonCode, SessionView, TaskAdminView, TaskCards,
     TaskDetail, TaskTextEdit, TaskWrite, TrackInput, TrackView, ZoneUpdate,
 )
-from competition_engine.modules.ctf.module import CtfModule
 from competition_engine.ui import mount_ui_assets
 from .access import CatalogAccessService, TaskConfigReader
 from .audit import AuditWriter
@@ -29,7 +28,7 @@ from .db import connect
 from .entries import EntryService
 from .events import EventService
 from .files import AttachmentService, ObjectStore, S3ObjectStore
-from .modules import ModuleRegistry
+from .modules import ModuleRegistry, build_module_registry
 from .tasks import TaskCatalog
 from .zones import utc_now
 
@@ -67,7 +66,7 @@ def build_catalog(progress_reader: ProgressPort | None = None, object_store: Obj
                   session_secret: bytes | None = None) -> Catalog:
     progress_reader = progress_reader or build_progress_reader(os.getenv('DEPLOYMENT_PROFILE', 'catalog'))
     audit_writer = AuditWriter()
-    module_registry = ModuleRegistry([CtfModule()])
+    module_registry = build_module_registry()
     return Catalog(
         session_service=SessionService(session_secret),
         event_service=EventService(module_registry, audit_writer),
