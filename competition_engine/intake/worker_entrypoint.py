@@ -31,17 +31,11 @@ async def main() -> None:
 
     fixture = load_fixture_data()
     progress = FixtureProgressReader()
-    if settings.deployment_profile == "integrated":
-        # Закріплений еталон із tasks.checker_config_private каталогу (частина 1).
-        from competition_engine.catalog.intake_bridge import AsyncTaskConfigReader
-
-        config_reader = AsyncTaskConfigReader()
-    else:
-        config_reader = FixtureTaskConfigReader(
-            fixture=fixture,
-            hmac_key=settings.flag_hmac_key,
-            key_version=settings.flag_hmac_key_version,
-        )
+    config_reader = FixtureTaskConfigReader(
+        fixture=fixture,
+        hmac_key=settings.flag_hmac_key,
+        key_version=settings.flag_hmac_key_version,
+    )
     fact_sink = RecordingFactSink(progress_reader=progress)
     checker = ExactFlagChecker(settings=settings)
     module = CtfModule(checker=checker)
