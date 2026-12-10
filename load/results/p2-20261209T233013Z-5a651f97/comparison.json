@@ -1,0 +1,242 @@
+{
+  "test": "P2",
+  "suite": "p2-20261209T233013Z-5a651f97",
+  "trial_count_planned": 12,
+  "measurement_complete": true,
+  "passed": true,
+  "rate": 40,
+  "seconds": 60,
+  "users": 80,
+  "seed": 17,
+  "single_override_sha256": "2ac4bab8e61d5644e7449c37046001740f80dfa6157403cd5d2eb70691c6ae2d",
+  "groups": {
+    "spread-1": {
+      "trials": [
+        "01-spread-pair1-1api",
+        "04-spread-pair2-1api",
+        "05-spread-pair3-1api"
+      ],
+      "passed": 3,
+      "median_of_p95_ms": 27.049999999999955,
+      "min_p95_ms": 26.049999999999955,
+      "max_p95_ms": 136.0999999999999,
+      "median_p50_ms": 19,
+      "median_started_ops_s": 40.0,
+      "median_api_cpu_percent_sum": 49.774833333333326,
+      "peak_queue": 5,
+      "lock_samples_nonzero": 0,
+      "lock_samples": 180
+    },
+    "spread-2": {
+      "trials": [
+        "02-spread-pair1-2api",
+        "03-spread-pair2-2api",
+        "06-spread-pair3-2api"
+      ],
+      "passed": 3,
+      "median_of_p95_ms": 34,
+      "min_p95_ms": 29,
+      "max_p95_ms": 36,
+      "median_p50_ms": 19,
+      "median_started_ops_s": 40.0,
+      "median_api_cpu_percent_sum": 62.23916666666666,
+      "peak_queue": 3,
+      "lock_samples_nonzero": 0,
+      "lock_samples": 179
+    },
+    "hot-1": {
+      "trials": [
+        "08-hot-pair1-1api",
+        "09-hot-pair2-1api",
+        "12-hot-pair3-1api"
+      ],
+      "passed": 3,
+      "median_of_p95_ms": 24,
+      "min_p95_ms": 23,
+      "max_p95_ms": 25,
+      "median_p50_ms": 18,
+      "median_started_ops_s": 40.0,
+      "median_api_cpu_percent_sum": 47.84441666666667,
+      "peak_queue": 3,
+      "lock_samples_nonzero": 0,
+      "lock_samples": 180
+    },
+    "hot-2": {
+      "trials": [
+        "07-hot-pair1-2api",
+        "10-hot-pair2-2api",
+        "11-hot-pair3-2api"
+      ],
+      "passed": 3,
+      "median_of_p95_ms": 34.049999999999955,
+      "min_p95_ms": 30,
+      "max_p95_ms": 47,
+      "median_p50_ms": 19,
+      "median_started_ops_s": 40.0,
+      "median_api_cpu_percent_sum": 62.741083333333336,
+      "peak_queue": 3,
+      "lock_samples_nonzero": 0,
+      "lock_samples": 178
+    }
+  },
+  "pairs": [
+    {
+      "case": "spread",
+      "pair": 1,
+      "one": "01-spread-pair1-1api",
+      "two": "02-spread-pair1-2api",
+      "p95_two_minus_one_ms": 1.9500000000000455,
+      "identical_task_mix": true
+    },
+    {
+      "case": "spread",
+      "pair": 2,
+      "one": "04-spread-pair2-1api",
+      "two": "03-spread-pair2-2api",
+      "p95_two_minus_one_ms": 7.9500000000000455,
+      "identical_task_mix": true
+    },
+    {
+      "case": "spread",
+      "pair": 3,
+      "one": "05-spread-pair3-1api",
+      "two": "06-spread-pair3-2api",
+      "p95_two_minus_one_ms": -100.09999999999991,
+      "identical_task_mix": true
+    },
+    {
+      "case": "hot",
+      "pair": 1,
+      "one": "08-hot-pair1-1api",
+      "two": "07-hot-pair1-2api",
+      "p95_two_minus_one_ms": 22,
+      "identical_task_mix": true
+    },
+    {
+      "case": "hot",
+      "pair": 2,
+      "one": "09-hot-pair2-1api",
+      "two": "10-hot-pair2-2api",
+      "p95_two_minus_one_ms": 7,
+      "identical_task_mix": true
+    },
+    {
+      "case": "hot",
+      "pair": 3,
+      "one": "12-hot-pair3-1api",
+      "two": "11-hot-pair3-2api",
+      "p95_two_minus_one_ms": 10.049999999999955,
+      "identical_task_mix": true
+    }
+  ],
+  "trials": [
+    {
+      "trial": "01-spread-pair1-1api",
+      "pair": 1,
+      "case": "spread",
+      "nodes": 1,
+      "measurement_complete": true,
+      "passed": true,
+      "evidence": "01-spread-pair1-1api/summary.json"
+    },
+    {
+      "trial": "02-spread-pair1-2api",
+      "pair": 1,
+      "case": "spread",
+      "nodes": 2,
+      "measurement_complete": true,
+      "passed": true,
+      "evidence": "02-spread-pair1-2api/summary.json"
+    },
+    {
+      "trial": "03-spread-pair2-2api",
+      "pair": 2,
+      "case": "spread",
+      "nodes": 2,
+      "measurement_complete": true,
+      "passed": true,
+      "evidence": "03-spread-pair2-2api/summary.json"
+    },
+    {
+      "trial": "04-spread-pair2-1api",
+      "pair": 2,
+      "case": "spread",
+      "nodes": 1,
+      "measurement_complete": true,
+      "passed": true,
+      "evidence": "04-spread-pair2-1api/summary.json"
+    },
+    {
+      "trial": "05-spread-pair3-1api",
+      "pair": 3,
+      "case": "spread",
+      "nodes": 1,
+      "measurement_complete": true,
+      "passed": true,
+      "evidence": "05-spread-pair3-1api/summary.json"
+    },
+    {
+      "trial": "06-spread-pair3-2api",
+      "pair": 3,
+      "case": "spread",
+      "nodes": 2,
+      "measurement_complete": true,
+      "passed": true,
+      "evidence": "06-spread-pair3-2api/summary.json"
+    },
+    {
+      "trial": "07-hot-pair1-2api",
+      "pair": 1,
+      "case": "hot",
+      "nodes": 2,
+      "measurement_complete": true,
+      "passed": true,
+      "evidence": "07-hot-pair1-2api/summary.json"
+    },
+    {
+      "trial": "08-hot-pair1-1api",
+      "pair": 1,
+      "case": "hot",
+      "nodes": 1,
+      "measurement_complete": true,
+      "passed": true,
+      "evidence": "08-hot-pair1-1api/summary.json"
+    },
+    {
+      "trial": "09-hot-pair2-1api",
+      "pair": 2,
+      "case": "hot",
+      "nodes": 1,
+      "measurement_complete": true,
+      "passed": true,
+      "evidence": "09-hot-pair2-1api/summary.json"
+    },
+    {
+      "trial": "10-hot-pair2-2api",
+      "pair": 2,
+      "case": "hot",
+      "nodes": 2,
+      "measurement_complete": true,
+      "passed": true,
+      "evidence": "10-hot-pair2-2api/summary.json"
+    },
+    {
+      "trial": "11-hot-pair3-2api",
+      "pair": 3,
+      "case": "hot",
+      "nodes": 2,
+      "measurement_complete": true,
+      "passed": true,
+      "evidence": "11-hot-pair3-2api/summary.json"
+    },
+    {
+      "trial": "12-hot-pair3-1api",
+      "pair": 3,
+      "case": "hot",
+      "nodes": 1,
+      "measurement_complete": true,
+      "passed": true,
+      "evidence": "12-hot-pair3-1api/summary.json"
+    }
+  ]
+}
